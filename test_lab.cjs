@@ -424,3 +424,78 @@ test("the robustness panels show all orientations and unfamiliar-action rates",(
     assert.equal(nodes.scoresByAxis.children[0].children[2].children[1].textContent,"473");
   }
 });
+
+function openRecovery(data = JSON.parse(read("restart.json"))) {
+  const page = read("restart.html");
+  const nodes = {};
+  for (const [,kind,id] of page.matchAll(/<(\w+)\b[^>]*\bid="([^"]+)"[^>]*>/g)) {
+    assert.ok(!nodes[id], "duplicate ID " + id);
+    nodes[id] = new Element(kind);
+  }
+  const ctx = vm.createContext({module:{exports:{}},
+    document:{getElementById:id=>nodes[id],createElement:tag=>new Element(tag)}});
+  vm.runInContext(read("restart.js"), ctx);
+  ctx.module.exports.startRecovery(data);
+  return nodes;
+}
+
+test("sender recovery distinguishes the boot backlog from the final deadline", () => {
+  assert.match(html, /href="restart.html"/);
+  assert.match(read("restart.html"), /src="restart.js"/);
+  const ui = openRecovery();
+  assert.equal(ui.evidence.hidden, false);
+  assert.equal(ui.pending.textContent, "20");
+  assert.equal(ui.stored.textContent, "12");
+  assert.equal(ui.next.textContent, "#33");
+  assert.equal(ui.remaining.textContent, "0 pending at end");
+  assert.equal(ui.tally.textContent, "72 requests · 72 unique · 29 late");
+  assert.equal(ui.grid.children.length, 72);
+  for (const [seq,delay] of [[13,20],[41,6],[42,5],[72,0]]) {
+    ui.grid.children[seq - 1].onclick();
+    assert.equal(ui.delay.textContent, delay + " s to storage");
+    assert.equal(ui.status.textContent, delay > 5 ? "Late" : "On time");
+    assert.equal(ui.grid.children.filter(b => b.attrs["aria-pressed"] === "true").length, 1);
+  }
+});
+
+test("all lost replies show an overlapping sender and receiver row", () => {
+  const ui = openRecovery();
+  ui.choices.children[1].onclick();
+  assert.equal(ui.checkpoint.children.length, 6);
+  assert.equal(ui.tally.textContent, "78 requests · 72 unique · 0 late");
+  for (const [i,seq] of [7,16,28,35,59,69].entries()) {
+    ui.checkpoint.value = String(i);
+    ui.checkpoint.onchange();
+    assert.equal(ui.pending.textContent, "1");
+    assert.equal(ui.stored.textContent, String(seq));
+    assert.equal(ui.next.textContent, "#" + (seq + 1));
+    assert.equal(ui.grid.children[seq-1].attrs["aria-pressed"], "true");
+    assert.equal(ui.reply.textContent, "No reply → HTTP 200");
+    assert.equal(ui.delay.textContent, "0 s to storage");
+  }
+});
+
+test("an idle restart keeps the next ID and switching scenarios clears stale rows", () => {
+  const ui = openRecovery();
+  ui.choices.children[2].onclick();
+  assert.equal(ui.pending.textContent, "0");
+  assert.match(ui.eventTitle.textContent, /^#72 /);
+  ui.checkpoint.value = "1";
+  ui.checkpoint.onchange();
+  assert.equal(ui.next.textContent, "#73");
+  assert.equal(ui.eventTitle.textContent, "#73 · walk");
+  assert.equal(ui.reply.textContent, "HTTP 201");
+  ui.choices.children[0].onclick();
+  assert.equal(ui.grid.children.length, 72);
+  assert.equal(ui.checkpoint.children.length, 1);
+  assert.match(ui.eventTitle.textContent, /^#13 /);
+});
+
+test("inconsistent recovery reports do not render", () => {
+  for (const change of [c => c.late++, c => c.checkpoints[0].pending.push(99),
+                        c => c.events[0].responses[0] = 409, c => c.events[0].status = "late"]) {
+    const data = JSON.parse(read("restart.json"));
+    change(data.cases[0]);
+    assert.throws(() => openRecovery(data), /Inconsistent delivery evidence/);
+  }
+});

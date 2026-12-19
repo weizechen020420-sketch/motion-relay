@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'">
+<title>Motion Relay · Sender recovery</title>
+<link rel="stylesheet" href="lab.css">
+<style>
+main{padding-top:32px}.check{background:var(--ink);color:white;border:none;margin-bottom:16px}
+.check .eyebrow,.counter strong{color:var(--lime)}.check p{max-width:780px;color:#d8e7e7}
+.counter{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+.counter div{border-top:1px solid #537272;padding-top:10px;font-size:.89rem}
+.counter strong{font-size:1.85rem;display:block;line-height:1.3}
+#grid button.retry,.legend span.retry{color:var(--ink);background:#d8e5ff}
+#grid button[aria-pressed=true]{background:var(--ink);color:white}
+#results{margin-top:20px}.receipt{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#reply{font-size:1.15rem;font-weight:650}#eventTitle{overflow-wrap:anywhere}
+#tally{font-size:1.05rem;font-weight:630}#details{margin-top:16px}
+#failure{color:#892e25;margin-top:15px}.small a{font-weight:600}
+@media(max-width:620px){main{padding-top:20px}.counter{gap:8px}.counter div{font-size:.8rem}.counter strong{font-size:1.5rem}.check .row{gap:8px}#grid{grid-template-columns:repeat(6,1fr)}#grid button{height:37px}.controls button{flex-grow:1}}
+</style>
+<script src="restart.js" defer></script>
+</head>
+<body>
+<header><div class="wrap"><div class="brand">Motion Relay / Sender recovery</div>
+<div class="links"><a href="index.html#network">Network lab</a><a href="https://github.com/weizechen020420-sketch/motion-relay/blob/main/RESTART.md">Reproduce ↗</a><a href="https://github.com/weizechen020420-sketch/motion-relay/blob/main/GUIDE.md" lang="zh-CN">中文导读</a></div></div></header>
+<main class="wrap">
+<div class="eyebrow">Edge delivery &nbsp; / &nbsp; 09 forced exits</div>
+<h1>What survives a restart?</h1>
+<p class="intro">A sender stops mid-run. Inspect what the next process finds on disk, then follow a message to its first arrival. These are recorded Python runs with synthetic events and a simulated clock.</p>
+<noscript><p>Open the run data below or enable JavaScript to explore the events.</p></noscript>
+<p id="failure" role="alert" hidden></p>
+<section id="evidence" hidden>
+<div class="controls" id="choices" role="group" aria-label="Failure scenario"></div>
+<article class="check">
+<div class="row"><div class="eyebrow">On disk at restart</div><label>Checkpoint &nbsp;<select id="checkpoint"></select></label></div>
+<h2 id="cause"></h2><p id="finding" aria-live="polite"></p>
+<div class="counter">
+<div><strong id="pending"></strong>Waiting to send</div>
+<div><strong id="stored"></strong>Stored at receiver</div>
+<div><strong id="next"></strong>Next new ID</div>
+</div>
+</article>
+<div class="cols">
+<article>
+<div class="row"><h2>Final delivery by event</h2><span class="badge" id="remaining"></span></div>
+<p id="tally"></p>
+<div id="grid" role="group" aria-label="Inspect an event"></div>
+<div class="legend"><span>On time</span><span>Late</span><span class="retry">On time · retried</span></div>
+<p class="small" id="hint"></p>
+</article>
+<article aria-live="polite">
+<div class="eyebrow">Selected event</div>
+<h2 id="eventTitle"></h2>
+<div class="line"></div>
+<div class="receipt"><span id="delay" class="result"></span><span class="badge" id="status"></span></div>
+<p class="small" id="timing"></p>
+<div class="line"></div>
+<h3>HTTP replies at the sender</h3><p id="reply"></p>
+<p class="notice" id="explain"></p>
+</article>
+</div>
+<p id="details" class="small">We measure elapsed time from event creation to the first successful database write. Later retries keep that time. A local HTTP socket pair carries the requests. The browser displays the saved results without starting any processes.</p>
+</section>
+<footer><span>Motion Relay · AI-assisted engineering study</span><a href="restart.json">Run data</a><a href="https://github.com/weizechen020420-sketch/motion-relay/blob/main/restart.py">Python experiment ↗</a></footer>
+</main>
+</body>
+</html>

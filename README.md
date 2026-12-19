@@ -1,6 +1,6 @@
 # Motion Relay
 
-[**Run the lab**](https://weizechen020420-sketch.github.io/motion-relay/) · [**Release review**](https://weizechen020420-sketch.github.io/motion-relay/review.html) · [**Robustness**](https://weizechen020420-sketch.github.io/motion-relay/shift.html) · [中文导读](GUIDE.md) · [Verification runs](https://github.com/weizechen020420-sketch/motion-relay/actions/workflows/check.yml)
+[**Run the lab**](https://weizechen020420-sketch.github.io/motion-relay/) · [**Sender recovery**](https://weizechen020420-sketch.github.io/motion-relay/restart.html) · [**Release review**](https://weizechen020420-sketch.github.io/motion-relay/review.html) · [**Robustness**](https://weizechen020420-sketch.github.io/motion-relay/shift.html) · [中文导读](GUIDE.md) · [Verification runs](https://github.com/weizechen020420-sketch/motion-relay/actions/workflows/check.yml)
 
 **What happens to a wrist-motion prediction when a device loses its connection?** A label can be correct and still arrive too late. Motion Relay follows a single, pre-cut wrist movement from three acceleration channels through a compact classifier, a bounded outbox and a receiver that must handle retries.
 
@@ -61,15 +61,22 @@ Three numbers answer three different questions.
 
 The Python receiver persists a unique device, session and sequence key. A failure injector disconnects six responses after commit. The test reopens SQLite each time and retries with the same payload. **78 HTTP requests leave 72 unique rows** with the original timestamps. A conflicting payload under the same key returns 409. This test uses real HTTP/1.1 messages over local connected socket pairs. The separate delivery simulation uses an in-memory receiver so its clock and outages are deterministic.
 
+## If the sender restarts too
+
+[Inspect nine forced exits](https://weizechen020420-sketch.github.io/motion-relay/restart.html). During a simulated outage, a fresh Python process recovers 20 pending events from SQLite. All 72 arrive, but **29 miss the five-second deadline**. Compare events 41 and 42. In a second run the sender exits after each of six lost replies. The receiver recognizes all six retries and keeps the original arrival times. A third run checks that a drained queue stays silent and the next ID survives.
+
+The [durable outbox](outbox.py) and [reproduction guide](RESTART.md) cover a single active sender. Each restart reads two database files. Inputs and time are synthetic. These results are separate from the 705-trial model comparison.
+
 ## Run locally
 
-Use Python 3.9+, Node.js 20+ and a C99 compiler named `cc` on Linux or macOS. The default experiments need no additional packages, account, device or API key. Optional neural training requires NumPy. The workflow runs 82 Python and 32 JavaScript tests, checks the compiler and rebuilds both network reports. The UI tests use a DOM stand-in.
+Use Python 3.9+, Node.js 20+ and a C99 compiler named `cc` on Linux or macOS. The default experiments need no additional packages, account, device or API key. Optional neural training requires NumPy. The workflow runs 105 Python and 36 JavaScript tests, checks the compiler and rebuilds all three delivery reports. The UI tests use a DOM stand-in.
 
 ```sh
 python3 -B -m unittest discover
 node --test test_edge.cjs test_lab.cjs
 python3 -B relay.py --check
 python3 -B receiver.py --check
+python3 -B restart.py --check
 # Optional static preview, then open http://127.0.0.1:8080/
 python3 -m http.server 8080 --bind 127.0.0.1
 ```
