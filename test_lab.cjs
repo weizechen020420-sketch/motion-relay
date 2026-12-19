@@ -13,7 +13,7 @@ class Element {
   constructor(tag) {
     this.tag = tag;
     this.style = {};
-    this.attrs = {};
+    this.attrs = {}; this.dataset = {};
     this.parts = [];
     this.classList = new Set();
     this.classList.toggle = (key, on) => on ? this.classList.add(key) : this.classList.delete(key);
@@ -264,5 +264,106 @@ test("delivery totals, bars and priority tradeoffs reconcile in all four scenari
     }
     if (report.id === "ack") assert.match(ui.tradeoff.textContent, /58 retries/);
     if (report.id === "limited") assert.match(ui.tradeoff.textContent, /rise by 11/);
+  }
+});
+
+// Release review uses a separate entry point so the signal lab works independently.
+const review = require("./review.js");
+const network = JSON.parse(read("neural.json"));
+const orders = JSON.parse(read("sensitivity.json"));
+const cases = JSON.parse(read("claims.json"));
+
+test("storage limits include biases, preprocessing and channel scales", () => {
+  const b = network.budget;
+  assert.match(review.storage(b,1903), /Neither/);
+  for (const size of [1904,2048,5363]) assert.match(review.storage(b,size),/Only/);
+  assert.match(review.storage(b,5364),/Both/);
+});
+
+test("a better network overall can introduce more walking errors", () => {
+  assert.deepEqual(review.compare(network,6,0).map(r=>[r.hits,r.errors,r.total]),
+    [[552,15,100],[578,21,100],[578,21,100]]);
+  assert.deepEqual(review.compare(network,3,1).map(r=>r.errors), [34,13,13]);
+  for(const bad of [[1,1],[-1,1],[1,7],[1.5,1]]) assert.throws(()=>review.compare(network,...bad));
+});
+
+test("policy ranking matches exhaustive paired point totals", () => {
+  for (const c of orders.cases) {
+    for(let w=0;w<=10;w++) {
+      const score = r=>r.correct_on_time*10 + r.review_on_time*w;
+      const expected=c.trials.map(t=>score(t.priority)-score(t.fifo));
+      const actual=review.summary(c.trials,w);
+      assert.deepEqual(actual.differences,expected);
+      assert.equal(actual.fifo+actual.priority+actual.ties,64);
+      assert.equal(actual.fifo,expected.filter(x=>x<0).length);
+      assert.equal(actual.priority,expected.filter(x=>x>0).length);
+    }
+  }
+});
+
+test("exhibit a tie and reject out-of-range credits", () => {
+  const outages=orders.cases.find(c=>c.id==="outage").trials;
+  assert.equal(review.summary(outages,2).ties,1);
+  assert.equal(review.summary(outages,3).priority,46);
+  assert.equal(review.summary(outages,0).fifo,64);
+  for(const w of [null,NaN,Infinity,-1,10.1,2.5]) assert.throws(()=>review.summary(outages,w));
+});
+
+function openReview() {
+  const src=read("review.html"),nodes={};
+  for (const [,tag,id] of src.matchAll(/<(\w+)\b[^>]*\bid="([^"]+)"[^>]*>/g)) {
+    assert.ok(!nodes[id],id);
+    nodes[id]=new Element(tag);
+    nodes[id].dataset={};
+  }
+  for(const id of ["pair","traffic"]) nodes[id].value=src.split('id="'+id+'"')[1].match(/<option value="([^"]+)"/)[1];
+  for(const id of ["credits","size"]) nodes[id].value=src.split('id="'+id+'"')[1].match(/value="(\d+)"/)[1];
+  const context=vm.createContext({
+    module:{exports:{}},location:{hash:""},
+    document:{getElementById:id=>nodes[id],createElement:tag=>new Element(tag)}
+  });
+  vm.runInContext(read("review.js"),context);
+  context.module.exports.start(network,orders,cases);
+  assert.equal(nodes.content.hidden,false);
+  return nodes;
+}
+
+test("review page links each error choice to a specific confusion pair",()=>{
+  const ui=openReview();
+  assert.match(ui.detail.textContent,/\+6 mistakes/);
+  ui.pair.value="3,1";ui.pair.onchange();
+  assert.match(ui.detail.textContent,/-21 mistakes/);
+  ui.size.value="1024";ui.size.oninput();
+  assert.match(ui.fit.textContent,/Neither/);
+});
+
+test("switching storage and credit preserves the inspected order",()=>{
+  const ui=openReview();
+  assert.equal(ui.runs.children.length,64);
+  ui.runs.children[27].onclick();
+  ui.traffic.value="limited";ui.traffic.onchange();
+  ui.credits.value="10";ui.credits.oninput();
+  assert.equal(ui.trial.textContent,"Order 28 of 64");
+  assert.match(ui.summary.textContent,/33 .*23 .*8/);
+  assert.match(ui.delta.textContent,/-90 points/);
+  assert.equal(pressed(ui.runs)[0].textContent,"28");
+});
+
+test("all draft facts keep verdicts hidden until the user answers",()=>{
+  const ui=openReview();
+  assert.equal(ui.casebox.children.length,20);
+  for(const c of cases.cases) {
+    ui.casebox.value=c.id;ui.casebox.onchange();
+    assert.equal(ui.reasonCode.textContent,"");
+    assert.equal(ui.explain.textContent,"");
+    assert.equal(ui.translation.textContent,"");
+    assert.deepEqual(JSON.parse(ui.input.textContent),c.input);
+    (c.ok?ui.block:ui.allow).onclick();
+    assert.match(ui.verdict.textContent,/Check again/);
+    (c.ok?ui.allow:ui.block).onclick();
+    assert.match(ui.verdict.textContent,/Correct/);
+    assert.equal(ui.reasonCode.textContent,c.reason);
+    assert.equal(ui.explain.textContent,c.en);
+    assert.equal(ui.translation.textContent,c.zh);
   }
 });

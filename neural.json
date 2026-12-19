@@ -1,0 +1,288 @@
+{
+  "classes": [
+    "climb_stairs",
+    "drink_glass",
+    "getup_bed",
+    "pour_water",
+    "sitdown_chair",
+    "standup_chair",
+    "walk"
+  ],
+  "recordings": 705,
+  "participants": 16,
+  "source": {
+    "ambiguous_removed": 0,
+    "duplicates_removed": 0,
+    "original_trials": 839,
+    "selected": 705,
+    "excluded_labels": 7,
+    "sha256": "5d020e0d1e1011d634f3b79db81e095915c9aee18f8fe116fe3ae203bb46dceb"
+  },
+  "design": {
+    "widths": [
+      67,
+      16,
+      7
+    ],
+    "seed": 20261220,
+    "full_batch_steps": 100,
+    "learning_rate": 0.01,
+    "optimizer": "Adam",
+    "beta1": 0.9,
+    "beta2": 0.999,
+    "epsilon": 1e-08,
+    "hidden": "ReLU",
+    "weights": "symmetric INT8 per output channel"
+  },
+  "budget": {
+    "weights": 1184,
+    "biases": 23,
+    "quantization_scales": 23,
+    "standardization_values": 134,
+    "fp32_bytes": 5364,
+    "int8_bytes": 1904
+  },
+  "cadence": {
+    "accuracy": 0.782979,
+    "subject_accuracy": 0.70276,
+    "macro_f1": 0.78254,
+    "confusion": [
+      [
+        64,
+        0,
+        1,
+        0,
+        1,
+        5,
+        31
+      ],
+      [
+        0,
+        94,
+        0,
+        6,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        76,
+        1,
+        0,
+        22,
+        0
+      ],
+      [
+        0,
+        34,
+        0,
+        66,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        3,
+        0,
+        3,
+        92,
+        1,
+        1
+      ],
+      [
+        0,
+        4,
+        14,
+        2,
+        0,
+        81,
+        1
+      ],
+      [
+        15,
+        1,
+        0,
+        1,
+        0,
+        4,
+        79
+      ]
+    ],
+    "stairs_as_walk": 31,
+    "walk_as_stairs": 15,
+    "pair_errors": 46,
+    "pair_correct": 143,
+    "largest_error": {
+      "actual": "pour_water",
+      "predicted": "drink_glass",
+      "count": 34
+    }
+  },
+  "fp32": {
+    "accuracy": 0.819858,
+    "subject_accuracy": 0.780085,
+    "macro_f1": 0.82043,
+    "confusion": [
+      [
+        69,
+        0,
+        3,
+        0,
+        0,
+        0,
+        30
+      ],
+      [
+        0,
+        97,
+        0,
+        3,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        75,
+        0,
+        0,
+        21,
+        5
+      ],
+      [
+        0,
+        13,
+        0,
+        84,
+        1,
+        2,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        96,
+        2,
+        1
+      ],
+      [
+        0,
+        2,
+        16,
+        1,
+        0,
+        81,
+        2
+      ],
+      [
+        21,
+        1,
+        0,
+        1,
+        0,
+        1,
+        76
+      ]
+    ],
+    "stairs_as_walk": 30,
+    "walk_as_stairs": 21,
+    "pair_errors": 51,
+    "pair_correct": 145,
+    "largest_error": {
+      "actual": "climb_stairs",
+      "predicted": "walk",
+      "count": 30
+    }
+  },
+  "int8": {
+    "accuracy": 0.819858,
+    "subject_accuracy": 0.780085,
+    "macro_f1": 0.82043,
+    "confusion": [
+      [
+        69,
+        0,
+        3,
+        0,
+        0,
+        0,
+        30
+      ],
+      [
+        0,
+        97,
+        0,
+        3,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        75,
+        0,
+        0,
+        21,
+        5
+      ],
+      [
+        0,
+        13,
+        0,
+        84,
+        1,
+        2,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        96,
+        2,
+        1
+      ],
+      [
+        0,
+        2,
+        16,
+        1,
+        0,
+        81,
+        2
+      ],
+      [
+        21,
+        1,
+        0,
+        1,
+        0,
+        1,
+        76
+      ]
+    ],
+    "stairs_as_walk": 30,
+    "walk_as_stairs": 21,
+    "pair_errors": 51,
+    "pair_correct": 145,
+    "largest_error": {
+      "actual": "climb_stairs",
+      "predicted": "walk",
+      "count": 30
+    }
+  },
+  "flips": {
+    "count": 0,
+    "corrected": 0,
+    "regressed": 0,
+    "different_error": 0
+  }
+}

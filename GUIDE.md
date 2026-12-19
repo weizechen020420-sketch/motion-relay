@@ -22,3 +22,9 @@
 [第 7 条消息](receipt.json)在第 6 秒已经写入数据库，回执却丢了。第 7 秒重新发，接收端根据设备、会话和序号发现已有完全相同的记录，保留第一次的时间。测试共发出 78 次 HTTP 请求，数据库有 72 条不同事件。程序在本机传输，秒数来自模拟时钟。没有真实手表、远程云平台、患者数据或临床测试。
 
 [查看完整复现命令](README.md#run-locally) · [公开数据与引用](MODEL.md#data-credit) · [相关工程方向](https://github.com/weizechen020420-sketch/engineering-portfolio/blob/main/PATH.md)
+
+## 再做三个发布前判断
+
+- [小型神经网络](https://weizechen020420-sketch.github.io/motion-relay/review.html#neural)　模型先看 67 个数字，中间用 16 个单元学习组合，最后给出 7 类动作的分数。总成绩从 552 段正确升到 578 段，但把走路认成上楼的错误从 15 次升到 21 次。把储存上限拉到 2,048 字节，压缩后的参数能放进去，原版放不下。这个计算只覆盖参数，实际运行还要另外用内存。
+- [换 64 种消息顺序](https://weizechen020420-sketch.github.io/motion-relay/review.html#orders)　给一条准时的正确标签记 10 分，一条准时的复核请求记 3 分，其他结果暂记零分。普通断网场景有 46 次复核优先得分更高。切到存储受限，只剩 4 次。分值代表假设，64 次都来自同一组 705 条决定。
+- [检查 AI 生成报告时可能写错的数字](https://weizechen020420-sketch.github.io/motion-relay/review.html#claims)　第一题选 **Reject**。三套代码输出一致，不能证明模型百分之百正确。点击 **Next example** 再选 **Accept**，看看证据能支持怎样的中英文表述。网页使用 20 个手写例子，Python 工具还可在本地接收新的结构化提案。

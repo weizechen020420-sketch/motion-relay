@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'">
+<title>Motion Relay · Release review</title>
+<link rel="stylesheet" href="lab.css">
+<style>
+html{scroll-behavior:auto}section{padding-top:36px}section+section{margin-top:35px;border-top:1px solid #b1c5bd}
+h1,.large{font-size:clamp(1.9rem,3.65vw,2.9rem);font-weight:710;line-height:1.09;letter-spacing:-.046em;margin:12px 0}
+.cols{margin-top:24px}.choice{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:16px 0}
+#size,#credits,#traffic,#casebox{width:100%;accent-color:#207959}
+.meter{height:16px;border-radius:4px;background:#edf1eb;margin:9px 0 15px;overflow:hidden}
+.meter div{height:100%;background:#157962}.meter .packed{background:#5b77ad}
+.chart-label{display:flex;justify-content:space-between;font-size:.9rem;font-weight:600}
+.seq{display:grid;grid-template-columns:repeat(16,1fr);gap:4px;margin:18px 0}
+.seq button{padding:0;border:1px solid transparent;border-radius:5px;height:32px;font-size:.77rem;color:var(--ink);background:#e9edee}
+.seq button[data-sign=positive]{background:#c7ebd1}.seq button[data-sign=negative]{background:#fed9ad}
+.seq button[aria-pressed=true]{border-color:var(--ink);outline:1px solid var(--ink);outline-offset:1px}
+#slide,#summary{font-weight:650;color:var(--green)}
+fieldset{border:none;margin:0;padding:0;min-width:0}
+pre{font:13px/1.6 ui-monospace,monospace;padding:14px 12px;background:var(--ink);color:#dcf5e7;border-radius:7px;white-space:pre-wrap;overflow-wrap:anywhere}
+label{font-weight:600;font-size:.93rem}output{font-weight:700;color:var(--green)}select{width:100%}
+#verdict{display:inline-block;margin-top:23px;font-size:1rem}#translation{font-size:1.05rem}
+#reasonCode{overflow-wrap:anywhere}
+#subnav{display:flex;gap:16px;flex-wrap:wrap;font-weight:650;padding:15px 0;border-bottom:1px solid var(--rule);font-size:.94rem}
+#subnav a{text-decoration:none}#subnav a:hover{text-decoration:underline}
+@media(max-width:650px){.seq{grid-template-columns:repeat(8,1fr)}.links{gap:9px}.choice{gap:7px}.choice button{font-size:.8rem}#subnav{gap:14px;font-size:.84rem}.meter{height:14px}.large{font-size:1.87rem}}
+</style>
+<script src="review.js" defer></script>
+</head>
+<body>
+<header><div class="wrap"><div class="brand">Motion Relay / Review</div><div class="links"><a href="index.html">← Signal lab</a><a href="https://github.com/weizechen020420-sketch/motion-relay/blob/main/GUIDE.md" lang="zh-CN">中文导读</a></div></div></header>
+<main class="wrap">
+<div id="subnav"><a href="#neural">01 · Neural model</a><a href="#orders">02 · Queue policy</a><a href="#claims">03 · Report claims</a></div>
+<p role="status" id="startup">Loading the review…</p>
+<div id="content" hidden>
+<section id="neural">
+<p class="eyebrow">01 / Candidate model · Same 16 people</p>
+<h1>More correct labels. Which mistakes grew?</h1>
+<p class="intro">The neural network recognizes more actions overall. Change the error to see where the smaller classifier still wins.</p>
+<div class="cols">
+<article>
+<label for="pair">Compare a specific error</label>
+<div class="choice"><select id="pair"><option value="6,0">Walking called climbing stairs</option><option value="0,6">Climbing stairs called walking</option><option value="3,1">Pouring water called drinking</option><option value="2,5">Getting up from bed called standing from a chair</option></select></div>
+<div id="modelrows"></div>
+<p id="detail" class="notice" aria-live="polite"></p>
+<p class="small">Each trial receives a prediction. The same people informed earlier experiments. Fresh wearers and a new review rule are needed before release.</p>
+</article>
+<article>
+<h2>What fits in a weight budget?</h2>
+<p class="small">Static numeric arrays, including scales and biases</p><br>
+<div id="memory"></div>
+<label for="size">Storage limit <output id="bytes"></output></label>
+<input id="size" type="range" min="1024" max="6144" step="64" value="2048">
+<p id="fit" aria-live="polite"></p><p id="flips" class="small"></p>
+<a href="https://github.com/weizechen020420-sketch/motion-relay/blob/main/NEURAL.md">Training and quantization ↗</a>
+</article>
+</div>
+</section>
+<section id="orders">
+<p class="eyebrow">02 / Scheduling · 64 orderings · Simulated links</p>
+<h2 class="large">Would a different order change the decision?</h2>
+<p class="intro">Replay the same 705 original-model decisions in 64 orders. Score one timely correct label at 10 points. Choose the value of a timely review request. All other outcomes earn zero.</p>
+<div class="cols">
+<article>
+<label for="traffic">Link conditions</label>
+<div class="choice"><select id="traffic"><option value="outage">20-second outage per batch</option><option value="limited">Outage with limited storage</option></select></div>
+<label for="credits">Timely review request <output id="slide"></output></label>
+<input id="credits" type="range" min="0" max="10" step="1" value="3">
+<p id="summary" aria-live="polite"></p>
+<div id="runs" class="seq" aria-label="Select a message ordering"></div>
+<p class="small">Green favors reviews first. Orange favors FIFO. Gray is a tie. Select any number to inspect its exact counts.</p>
+</article>
+<article>
+<h2 id="trial"></h2><div id="outcomes"></div>
+<p id="delta" class="notice" aria-live="polite"></p><p class="small">Points express a hypothetical preference. Wrong, missing and late events may have different costs in practice. Reordering tests sensitivity to traffic alone.</p>
+<a href="https://github.com/weizechen020420-sketch/motion-relay/blob/main/SENSITIVITY.md">All 256 policy runs ↗</a>
+</article></div>
+</section>
+<section id="claims">
+<p class="eyebrow">03 / AI reporting · 20 authored challenges</p>
+<h2 class="large">Can a report claim 100% accuracy?</h2>
+<p class="intro">Three implementations can agree and still make the same mistake. Judge a proposed fact before seeing the checker’s verdict.</p>
+<div class="cols">
+<article>
+<label for="casebox">Draft fact</label>
+<div class="choice"><select id="casebox"></select></div>
+<pre id="input"></pre>
+<fieldset><legend>Would you publish this claim?</legend><div class="choice"><button id="allow">Accept</button><button id="block">Reject</button><button id="nextcase">Next example →</button></div></fieldset>
+</article>
+<article>
+<h2>Evidence check</h2>
+<div id="resolution" aria-live="polite">
+<span id="verdict" class="badge">Choose a verdict first</span>
+<p id="reasonCode" class="mono"></p>
+<p id="explain"></p><p lang="zh-CN" id="translation"></p>
+</div>
+<div class="line"></div>
+<p class="small">This page reveals precomputed results for handwritten inputs. The Python tool checks new structured facts against five allowlisted reports. It cannot check arbitrary prose. No live language model is involved.</p>
+<a href="https://github.com/weizechen020420-sketch/motion-relay/blob/main/CLAIMS.md">Tool contract and tests ↗</a>
+</article></div></section></div>
+<footer><span>Exploratory evaluation · Public recordings and synthetic traffic</span><a href="index.html#delivery">Original delivery study</a><a href="#neural">Back to top ↑</a></footer>
+</main></body></html>

@@ -1,6 +1,6 @@
 # Motion Relay
 
-[**Run the lab**](https://weizechen020420-sketch.github.io/motion-relay/) · [中文导读](GUIDE.md) · [Verification runs](https://github.com/weizechen020420-sketch/motion-relay/actions/workflows/check.yml)
+[**Run the lab**](https://weizechen020420-sketch.github.io/motion-relay/) · [**Release review**](https://weizechen020420-sketch.github.io/motion-relay/review.html) · [中文导读](GUIDE.md) · [Verification runs](https://github.com/weizechen020420-sketch/motion-relay/actions/workflows/check.yml)
 
 **What happens to a wrist-motion prediction when a device loses its connection?** A label can be correct and still arrive too late. Motion Relay follows a single, pre-cut wrist movement from three acceleration channels through a compact classifier, a bounded outbox and a receiver that must handle retries.
 
@@ -24,6 +24,14 @@ All three columns use the original 60-feature model with a 0.15 review threshold
 | [02 · Unseen wearer](https://weizechen020420-sketch.github.io/motion-relay/#model) | Examine stairs predicted as walking. Select **With cadence**. Then compare 0.15 and 0.25 for the original model to see how much work moves to review. | [Evaluation](MODEL.md) · [Cadence experiment](CADENCE.md) · [Paired changes](cadence.json) |
 | [03 · Disconnected device](https://weizechen020420-sketch.github.io/motion-relay/#network) | Compare events 31 and 42 during an outage. Select lost acknowledgements and inspect event 7. This view uses a separate, fully synthetic 72-event example. | [Queue rules](NETWORK.md) · [HTTP and SQLite](RECEIVER.md) · [Recovery evidence](receipt.json) |
 | [04 · From label to receipt](https://weizechen020420-sketch.github.io/motion-relay/#delivery) | Change to limited storage. More reviews make the deadline, yet the number of lost events increases from 120 to 131. | [Join logic](pipeline.py) · [All eight runs](pipeline.json) |
+
+## Release review
+
+[Open three further experiments](https://weizechen020420-sketch.github.io/motion-relay/review.html). These comparisons leave the original classifier and delivery counts above unchanged.
+
+1. **Would a neural model help?** A 67 → 16 → 7 network correctly classifies 578/705 trials (81.99%). The cadence centroid gets 552 right. The network reduces pouring mistaken for drinking from 34 to 13, yet mistakes walking for stairs 21 times versus 15. [Compare the errors and storage budget](https://weizechen020420-sketch.github.io/motion-relay/review.html#neural). Packing weights into INT8 cuts the static array payload from 5,364 to 1,904 bytes. Zero class decisions change on these inputs. Arithmetic remains float32. [Design and limitations](NEURAL.md).
+2. **Does the queue decision depend on order?** [Reorder the same predictions 64 ways](https://weizechen020420-sketch.github.io/motion-relay/review.html#orders). Simulated review priority always gets more review requests in on time, with fewer correct automatic labels on time. Set a review request to three points and a correct label to ten. With an outage, review priority wins 46 of 64 orderings. With limited storage it wins four, with one tie. This scoring example assigns zero points to all other outcomes. [Sensitivity study](SENSITIVITY.md).
+3. **Can an AI report quote 100%?** [Judge the proposed facts](https://weizechen020420-sketch.github.io/motion-relay/review.html#claims). A small [Python tool](CLAIMS.md) verifies structured counts, source, metric and scope before rendering bilingual sentences. Ten handwritten examples pass and ten are rejected. The experiment measures these fixtures only. It makes no live model calls.
 
 ## The model decision
 
@@ -49,7 +57,7 @@ The Python receiver persists a unique device, session and sequence key. A failur
 
 ## Run locally
 
-Use Python 3.9+, Node.js 20+ and a C99 compiler named `cc` on Linux or macOS. No package installation, account, device or API key is needed. The workflow runs 52 Python and 22 JavaScript tests, checks the compiler and rebuilds both network reports. The UI tests use a DOM stand-in.
+Use Python 3.9+, Node.js 20+ and a C99 compiler named `cc` on Linux or macOS. The default experiments need no additional packages, account, device or API key. Optional neural training requires NumPy. The workflow runs 71 Python and 29 JavaScript tests, checks the compiler and rebuilds both network reports. The UI tests use a DOM stand-in.
 
 ```sh
 python3 -B -m unittest discover
@@ -68,6 +76,14 @@ python3 -B train.py --zip "$ADL" --check
 python3 -B cadence.py --zip "$ADL" --check
 python3 -B parity.py --zip "$ADL" --check
 python3 -B pipeline.py --zip "$ADL" --check
+```
+
+The extensions add a small structured-report check and a traffic-order replay. The last command is optional and uses the Python 3.12 and NumPy 2.3.5 reference environment described in [NEURAL.md](NEURAL.md).
+
+```sh
+python3 -B claims.py --check
+python3 -B sensitivity.py --zip "$ADL" --check
+python3 -B neural.py --zip "$ADL" --check
 ```
 
 ## Scope and credit

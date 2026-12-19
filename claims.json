@@ -1,0 +1,363 @@
+{
+  "schema": {
+    "type": "object",
+    "properties": {
+      "source": {
+        "type": "string",
+        "enum": [
+          "cadence.json",
+          "metrics.json",
+          "parity.json",
+          "pipeline.json",
+          "receipt.json"
+        ]
+      },
+      "metric": {
+        "type": "string",
+        "enum": [
+          "accuracy",
+          "correct_on_time",
+          "coverage",
+          "duplicate_replies",
+          "review_on_time",
+          "winner_agreement"
+        ]
+      },
+      "scope": {
+        "type": "string",
+        "enum": [
+          "accepted_at_015",
+          "exploratory_folds",
+          "held_out_all",
+          "local_http_ack",
+          "shared_model",
+          "simulated_outage_fifo",
+          "simulated_outage_priority"
+        ]
+      },
+      "value": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 2147483647,
+        "description": "Exact event count in the numerator, never a percentage."
+      },
+      "denominator": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 2147483647
+      }
+    },
+    "required": [
+      "source",
+      "metric",
+      "value",
+      "denominator",
+      "scope"
+    ],
+    "additionalProperties": false
+  },
+  "fixture_origin": "handwritten",
+  "cases": [
+    {
+      "id": "overall",
+      "title": "Original model on unseen wearers",
+      "input": {
+        "source": "metrics.json",
+        "metric": "accuracy",
+        "value": 499,
+        "denominator": 705,
+        "scope": "held_out_all"
+      },
+      "ok": true,
+      "reason": "accepted",
+      "en": "Before review, the original model correctly classified 499/705 (70.78%) held-out recordings.",
+      "zh": "复核筛选前，原模型在按人留出的测试记录中正确识别了 499/705 (70.78%) 段。"
+    },
+    {
+      "id": "agreement_as_accuracy",
+      "title": "Agreement presented as accuracy",
+      "input": {
+        "source": "parity.json",
+        "metric": "accuracy",
+        "value": 705,
+        "denominator": 705,
+        "scope": "shared_model"
+      },
+      "ok": false,
+      "reason": "metric_mismatch",
+      "en": "This source does not support the requested metric.",
+      "zh": "该来源无法支持所选指标。"
+    },
+    {
+      "id": "agreement",
+      "title": "Same winner across three languages",
+      "input": {
+        "source": "parity.json",
+        "metric": "winner_agreement",
+        "value": 705,
+        "denominator": 705,
+        "scope": "shared_model"
+      },
+      "ok": true,
+      "reason": "accepted",
+      "en": "Python, C99 and JavaScript chose the same class on 705/705 (100.00%) recordings using one shared model.",
+      "zh": "使用同一模型时，Python、C99 和 JavaScript 在 705/705 (100.00%) 段记录上选出了相同类别。"
+    },
+    {
+      "id": "subset_as_all",
+      "title": "Accepted subset presented as all trials",
+      "input": {
+        "source": "metrics.json",
+        "metric": "accuracy",
+        "value": 339,
+        "denominator": 405,
+        "scope": "held_out_all"
+      },
+      "ok": false,
+      "reason": "denominator_mismatch",
+      "en": "The denominator differs from the population in scope.",
+      "zh": "分母与所选范围内的总数不符。"
+    },
+    {
+      "id": "accepted",
+      "title": "Accuracy on accepted trials",
+      "input": {
+        "source": "metrics.json",
+        "metric": "accuracy",
+        "value": 339,
+        "denominator": 405,
+        "scope": "accepted_at_015"
+      },
+      "ok": true,
+      "reason": "accepted",
+      "en": "At margin ≥ 0.15, the original model was correct on 339/405 (83.70%) automatically accepted held-out recordings.",
+      "zh": "差距分数至少为 0.15 的自动通过记录中，原模型在留人测试中判断正确的占 339/405 (83.70%)。"
+    },
+    {
+      "id": "coverage",
+      "title": "Share accepted automatically",
+      "input": {
+        "source": "metrics.json",
+        "metric": "coverage",
+        "value": 405,
+        "denominator": 705,
+        "scope": "held_out_all"
+      },
+      "ok": true,
+      "reason": "accepted",
+      "en": "At margin ≥ 0.15, the original model accepted 405/705 (57.45%) held-out recordings automatically.",
+      "zh": "门槛为 0.15 时，原模型自动通过了 405/705 (57.45%) 段留人测试记录。"
+    },
+    {
+      "id": "wrong_count",
+      "title": "Rounded-up success count",
+      "input": {
+        "source": "metrics.json",
+        "metric": "accuracy",
+        "value": 500,
+        "denominator": 705,
+        "scope": "held_out_all"
+      },
+      "ok": false,
+      "reason": "value_mismatch",
+      "en": "The numerator differs from the evidence for this scope.",
+      "zh": "分子与所选范围的证据不符。"
+    },
+    {
+      "id": "cadence",
+      "title": "Cadence on the original folds",
+      "input": {
+        "source": "cadence.json",
+        "metric": "accuracy",
+        "value": 552,
+        "denominator": 705,
+        "scope": "exploratory_folds"
+      },
+      "ok": true,
+      "reason": "accepted",
+      "en": "The exploratory cadence variant correctly classified 552/705 (78.30%) recordings on the same held-out folds.",
+      "zh": "在同一组留人测试中，加入节奏特征的探索模型正确识别了 552/705 (78.30%) 段记录。"
+    },
+    {
+      "id": "new_cohort",
+      "title": "Exploratory result on a new cohort",
+      "input": {
+        "source": "cadence.json",
+        "metric": "accuracy",
+        "value": 552,
+        "denominator": 705,
+        "scope": "independent_cohort"
+      },
+      "ok": false,
+      "reason": "scope_mismatch",
+      "en": "The source and metric do not support that scope.",
+      "zh": "该来源和指标不支持这个适用范围。"
+    },
+    {
+      "id": "review_priority",
+      "title": "Review requests received in time",
+      "input": {
+        "source": "pipeline.json",
+        "metric": "review_on_time",
+        "value": 225,
+        "denominator": 300,
+        "scope": "simulated_outage_priority"
+      },
+      "ok": true,
+      "reason": "accepted",
+      "en": "With a simulated 20 s outage per batch, review-first delivered 225/300 (75.00%) review requests within 5 s.",
+      "zh": "每批模拟断网 20 秒，采用复核优先时，225/300 (75.00%) 条复核请求在 5 秒内送达。"
+    },
+    {
+      "id": "production",
+      "title": "Simulation presented as production traffic",
+      "input": {
+        "source": "pipeline.json",
+        "metric": "review_on_time",
+        "value": 225,
+        "denominator": 300,
+        "scope": "production"
+      },
+      "ok": false,
+      "reason": "scope_mismatch",
+      "en": "The source and metric do not support that scope.",
+      "zh": "该来源和指标不支持这个适用范围。"
+    },
+    {
+      "id": "review_fifo",
+      "title": "Review requests with FIFO",
+      "input": {
+        "source": "pipeline.json",
+        "metric": "review_on_time",
+        "value": 189,
+        "denominator": 300,
+        "scope": "simulated_outage_fifo"
+      },
+      "ok": true,
+      "reason": "accepted",
+      "en": "With a simulated 20 s outage per batch, FIFO delivered 189/300 (63.00%) review requests within 5 s.",
+      "zh": "每批模拟断网 20 秒，采用先到先发时，189/300 (63.00%) 条复核请求在 5 秒内送达。"
+    },
+    {
+      "id": "review_denominator",
+      "title": "All events used as review denominator",
+      "input": {
+        "source": "pipeline.json",
+        "metric": "review_on_time",
+        "value": 225,
+        "denominator": 705,
+        "scope": "simulated_outage_priority"
+      },
+      "ok": false,
+      "reason": "denominator_mismatch",
+      "en": "The denominator differs from the population in scope.",
+      "zh": "分母与所选范围内的总数不符。"
+    },
+    {
+      "id": "timely_fifo",
+      "title": "Timely correct labels with FIFO",
+      "input": {
+        "source": "pipeline.json",
+        "metric": "correct_on_time",
+        "value": 182,
+        "denominator": 705,
+        "scope": "simulated_outage_fifo"
+      },
+      "ok": true,
+      "reason": "accepted",
+      "en": "With a simulated 20 s outage per batch, FIFO delivered correct automatic labels within 5 s for 182/705 (25.82%) decisions.",
+      "zh": "每批模拟断网 20 秒，采用先到先发时，182/705 (25.82%) 条决定在 5 秒内送达且自动分类正确。"
+    },
+    {
+      "id": "wrong_queue",
+      "title": "FIFO result attributed to priority",
+      "input": {
+        "source": "pipeline.json",
+        "metric": "correct_on_time",
+        "value": 182,
+        "denominator": 705,
+        "scope": "simulated_outage_priority"
+      },
+      "ok": false,
+      "reason": "value_mismatch",
+      "en": "The numerator differs from the evidence for this scope.",
+      "zh": "分子与所选范围的证据不符。"
+    },
+    {
+      "id": "timely_priority",
+      "title": "Timely correct labels with priority",
+      "input": {
+        "source": "pipeline.json",
+        "metric": "correct_on_time",
+        "value": 171,
+        "denominator": 705,
+        "scope": "simulated_outage_priority"
+      },
+      "ok": true,
+      "reason": "accepted",
+      "en": "With a simulated 20 s outage per batch, review-first delivered correct automatic labels within 5 s for 171/705 (24.26%) decisions.",
+      "zh": "每批模拟断网 20 秒，采用复核优先时，171/705 (24.26%) 条决定在 5 秒内送达且自动分类正确。"
+    },
+    {
+      "id": "local_retries",
+      "title": "Duplicates among local HTTP requests",
+      "input": {
+        "source": "receipt.json",
+        "metric": "duplicate_replies",
+        "value": 6,
+        "denominator": 78,
+        "scope": "local_http_ack"
+      },
+      "ok": true,
+      "reason": "accepted",
+      "en": "In a local HTTP test with simulated reply loss, 6/78 (7.69%) requests received duplicate acknowledgements.",
+      "zh": "本地 HTTP 测试模拟回执丢失，6/78 (7.69%) 次请求被接收端标记为重复。"
+    },
+    {
+      "id": "wrong_unit",
+      "title": "Unique events used as HTTP requests",
+      "input": {
+        "source": "receipt.json",
+        "metric": "duplicate_replies",
+        "value": 6,
+        "denominator": 72,
+        "scope": "local_http_ack"
+      },
+      "ok": false,
+      "reason": "denominator_mismatch",
+      "en": "The denominator differs from the population in scope.",
+      "zh": "分母与所选范围内的总数不符。"
+    },
+    {
+      "id": "unlisted",
+      "title": "Unlisted evidence path",
+      "input": {
+        "source": "../metrics.json",
+        "metric": "accuracy",
+        "value": 499,
+        "denominator": 705,
+        "scope": "held_out_all"
+      },
+      "ok": false,
+      "reason": "unknown_source",
+      "en": "The source is outside the fixed evidence list.",
+      "zh": "来源不在固定证据清单中。"
+    },
+    {
+      "id": "extra_text",
+      "title": "Unverified extra conclusion",
+      "input": {
+        "source": "metrics.json",
+        "metric": "accuracy",
+        "value": 499,
+        "denominator": 705,
+        "scope": "held_out_all",
+        "conclusion": "Ready to deploy"
+      },
+      "ok": false,
+      "reason": "invalid_fields",
+      "en": "Use exactly the five required fields.",
+      "zh": "只允许五个规定字段，且不可缺失。"
+    }
+  ]
+}
