@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'">
+<title>Motion Relay · From wrist signal to delivery</title>
+<link rel="stylesheet" href="lab.css">
+<script src="edge.js" defer></script><script src="lab.js" defer></script>
+</head>
+<body>
+<header><div class="wrap">
+<div class="brand"><svg width="42" height="36" viewBox="0 0 42 36" aria-hidden="true"><path d="M1 19h7l5-10 7 20 7-25 5 15h9" stroke="#a9ed92" stroke-width="3.4" fill="none" stroke-linejoin="round"/></svg>Motion Relay</div>
+<div class="links"><a href="https://github.com/weizechen020420-sketch/motion-relay/blob/main/GUIDE.md" lang="zh-CN">中文导读</a><a href="https://github.com/weizechen020420-sketch/motion-relay">GitHub ↗</a></div>
+</div></header>
+<main class="wrap">
+<nav aria-label="Investigations">
+<a href="#signal"><b>01</b> Signal lab</a><a href="#model"><b>02</b> Model audit</a><a href="#network"><b>03</b> Network</a><a href="#delivery"><b>04</b> End to end</a>
+</nav>
+<p id="loading" role="status">Loading experiments…</p><noscript>Enable JavaScript to use the lab or open the reports on GitHub.</noscript>
+<section id="signal" hidden>
+<p class="eyebrow">Local inference · right wrist · 32 Hz</p>
+<h1>What does the sensor see?</h1>
+<p class="intro">Try a six-second synthetic signal. Change the input and see when a classifier needs a second opinion.</p>
+<div class="controls" id="samples">
+<button data-sample="swing">Swing</button><button data-sample="still">Still</button><button data-sample="clipped">Clipped</button>
+<label class="file">Open local XYZ<input id="file" type="file" accept=".txt,.csv,text/plain,text/csv"></label>
+</div>
+<p id="fileError" role="alert" hidden></p>
+<div class="cols">
+<article class="scope">
+<div class="row"><strong id="source"></strong><span class="mono" id="duration"></span></div>
+<canvas id="wave" role="img" aria-label="Three acceleration traces, from negative 1.5 to positive 1.5 g"></canvas>
+<div class="row"><span class="mono" id="axis"></span><label for="cursor" class="mono">Sample cursor</label></div>
+<input id="cursor" type="range" min="0" value="31" max="191">
+<p class="mono" id="position"></p>
+</article>
+<article aria-live="polite">
+<div class="row"><h2>Model output</h2><span class="badge" id="decision"></span></div>
+<p id="lead" class="result"></p>
+<p id="reason"></p>
+<div class="line"></div>
+<h3>Nearest actions</h3>
+<div id="scores"></div>
+<p class="small">Shorter bars mean a closer match. The distance margin is uncalibrated. Unknown activities may look familiar.</p>
+</article>
+</div>
+<details><summary>Input format and limits</summary><p>Choose one pre-cut action, with 64 to 16,384 rows of three integer codes from 0 to 63. Use spaces or commas, no header, up to 1 MiB. Conversion to g uses (code − 31.5) / 21. The browser reads the file locally and sends no samples to the server. Use public or synthetic data only.</p><p>The model uses a margin of 0.15. An extra browser warning catches nearly static inputs or signals with at least 5% of axis values at a sensor limit. The benchmark scores the margin alone. Synthetic inputs have no ground-truth action.</p></details>
+<a class="next" href="#model">Inspect errors on unfamiliar people →</a>
+</section>
+<section id="model" hidden>
+<p class="eyebrow">UCI 283 · 705 recorded actions · 16 people</p>
+<h1>What changes with a new wearer?</h1>
+<p class="intro">Each person takes a turn as the unseen test user. The model learns only from the other participants in that round.</p>
+<div class="cols reverse">
+<article>
+<h2>Send uncertain cases for review</h2><p>Choose a minimum margin for the one-center model.</p>
+<div id="thresholds" class="controls compact"></div>
+<div id="coverage" aria-live="polite"></div>
+<p class="small">Review requests still need a human decision. The accuracy above covers automatic labels only.</p>
+<div class="line"></div><h3>All trials, before review</h3>
+<div id="comparison"></div>
+<p class="small" id="equal"></p>
+</article>
+<article>
+<div class="row"><h2>Where it goes wrong</h2><select id="variant" aria-label="Model for error matrix"><option value="model">One center</option><option value="multi">Up to three</option><option value="cadence">With cadence</option></select></div>
+<p class="small">Rows are actual actions. Columns are predictions. Select a cell to read its count before review.</p>
+<div id="matrix"></div>
+<p id="mistake" aria-live="polite" class="notice"></p>
+</article></div>
+<article class="experiment">
+<h2>Can timing separate stairs from walking?</h2>
+<p id="cadence"></p>
+<a href="https://github.com/weizechen020420-sketch/motion-relay/blob/main/CADENCE.md">How seven time lags change the model ↗</a></article>
+<details><summary>What can this test establish?</summary><p>These seven actions each have at least 100 pre-segmented recordings in the public dataset. The simplest model was selected after comparing models on the same participants. A fresh group and continuous signals are still needed. <a href="https://github.com/weizechen020420-sketch/motion-relay/blob/main/MODEL.md">Read the protocol</a>.</p></details>
+<a class="next" href="#network">Follow one event through an outage →</a>
+</section>
+<section id="network" hidden>
+<p class="eyebrow">Synthetic link · 72 messages · 5 s deadline</p>
+<h1>Which message goes first?</h1>
+<p class="intro">One event enters the outbox every second. The link can send two each second when online. Select an event to compare both queues.</p>
+<div class="controls" id="scenarios"></div>
+<div class="cols">
+<article><div class="row"><h2>Delivery by sequence</h2><select id="policy" aria-label="Outbox policy"><option value="fifo">First in, first out</option><option value="priority">Reviews first</option></select></div>
+<div id="grid"></div>
+<div class="legend"><span>On time</span><span>Late</span><span>Missing</span><b>Underlined = review</b></div>
+<p id="netSummary" class="small"></p>
+</article>
+<article>
+<h2 id="eventTitle"></h2><p id="event" aria-live="polite"></p><div id="traces"></div>
+<div class="line"></div><h3>Whole queue</h3><div id="netTable"></div>
+</article>
+</div>
+<article class="experiment"><h2>What if storage succeeds but the reply disappears?</h2><p id="receiver"></p><a href="https://github.com/weizechen020420-sketch/motion-relay/blob/main/RECEIVER.md">Inspect the HTTP and SQLite experiment ↗</a></article><details><summary>Try these event numbers</summary><p>During the 20-second outage, pick review 31, then ordinary event 42. Under lost acknowledgements, inspect event 7. With limited storage, compare events 13 and 21. <a href="https://github.com/weizechen020420-sketch/motion-relay/blob/main/NETWORK.md">Read the queue rules</a>.</p></details>
+<a class="next" href="#delivery">Combine real predictions with simulated outages →</a>
+</section>
+<section id="delivery" hidden>
+<p class="eyebrow">Held-out decisions · synthetic timing · 10 batches</p>
+<h1>Did the right answer arrive in time?</h1>
+<p class="intro">Route each of the 705 predictions once per policy. Keep the review margin at 0.15 and change the link. A review counts when it arrives, before any human response.</p>
+<div class="controls" id="links"></div>
+<div class="cols">
+<article><h2>Account for every trial</h2><div id="bars"></div><div id="totals"></div></article>
+<article><h2>What changes with priority?</h2><div id="impact" aria-live="polite"></div><p id="tradeoff"></p>
+<div class="line"></div>
+<a href="pipeline.json">Aggregate JSON ↗</a> · <a href="https://github.com/weizechen020420-sketch/motion-relay/blob/main/PIPELINE.md">Method ↗</a></article>
+</div>
+<details><summary>How are the four experiments connected?</summary><p>The signal lab runs the model refit on all trials. The audit uses 16 separate test folds. The network explorer uses a 72-message synthetic example. This final panel shuffles the held-out decisions into nine batches of 72 and one of 57, resetting the simulated link for each batch. It uses a fixed order and virtual times. It cannot estimate real wireless latency.</p></details>
+<a class="next" href="#signal">Return to the sensor →</a>
+</section>
+<footer><span>Engineering study · AI-assisted · No clinical use</span><a href="https://doi.org/10.24432/C5PC99">Bruno et al. · UCI data</a><a href="https://github.com/weizechen020420-sketch/engineering-portfolio">More projects ↗</a></footer>
+</main></body></html>

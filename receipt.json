@@ -1,0 +1,51 @@
+{
+  "scenario": "ack",
+  "policy": "fifo",
+  "synthetic": true,
+  "transport": "HTTP/1.1 over socketpair",
+  "requests": 78,
+  "unique_events": 72,
+  "lost_responses": 6,
+  "database_reopens": 6,
+  "duplicate_replies": 6,
+  "finish_s": 71,
+  "records_match": true,
+  "recovery": [
+    {
+      "seq": 7,
+      "committed_s": 6,
+      "retry_s": 7,
+      "response": 200
+    },
+    {
+      "seq": 16,
+      "committed_s": 15,
+      "retry_s": 16,
+      "response": 200
+    },
+    {
+      "seq": 28,
+      "committed_s": 27,
+      "retry_s": 28,
+      "response": 200
+    },
+    {
+      "seq": 35,
+      "committed_s": 34,
+      "retry_s": 35,
+      "response": 200
+    },
+    {
+      "seq": 59,
+      "committed_s": 58,
+      "retry_s": 59,
+      "response": 200
+    },
+    {
+      "seq": 69,
+      "committed_s": 68,
+      "retry_s": 69,
+      "response": 200
+    }
+  ]
+}

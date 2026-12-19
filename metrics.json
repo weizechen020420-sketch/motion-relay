@@ -1,0 +1,275 @@
+{
+  "classes": [
+    "climb_stairs",
+    "drink_glass",
+    "getup_bed",
+    "pour_water",
+    "sitdown_chair",
+    "standup_chair",
+    "walk"
+  ],
+  "recordings": 705,
+  "participants": 16,
+  "baseline": {
+    "accuracy": 0.043972,
+    "subject_accuracy": 0.023538,
+    "macro_f1": 0.027189,
+    "confusion": [
+      [
+        9,
+        0,
+        41,
+        8,
+        0,
+        44,
+        0
+      ],
+      [
+        49,
+        0,
+        41,
+        7,
+        0,
+        3,
+        0
+      ],
+      [
+        55,
+        0,
+        18,
+        8,
+        0,
+        20,
+        0
+      ],
+      [
+        61,
+        0,
+        30,
+        1,
+        0,
+        8,
+        0
+      ],
+      [
+        42,
+        0,
+        46,
+        9,
+        0,
+        3,
+        0
+      ],
+      [
+        47,
+        0,
+        43,
+        9,
+        0,
+        3,
+        0
+      ],
+      [
+        22,
+        0,
+        26,
+        8,
+        0,
+        44,
+        0
+      ]
+    ]
+  },
+  "multi": {
+    "accuracy": 0.679433,
+    "subject_accuracy": 0.604064,
+    "macro_f1": 0.677252,
+    "confusion": [
+      [
+        38,
+        0,
+        2,
+        0,
+        0,
+        0,
+        62
+      ],
+      [
+        0,
+        73,
+        0,
+        26,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        61,
+        2,
+        3,
+        35,
+        0
+      ],
+      [
+        0,
+        31,
+        0,
+        69,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        2,
+        1,
+        90,
+        6,
+        0
+      ],
+      [
+        0,
+        0,
+        9,
+        2,
+        1,
+        87,
+        3
+      ],
+      [
+        34,
+        0,
+        1,
+        2,
+        0,
+        2,
+        61
+      ]
+    ]
+  },
+  "model": {
+    "accuracy": 0.707801,
+    "subject_accuracy": 0.650938,
+    "macro_f1": 0.701441,
+    "confusion": [
+      [
+        31,
+        0,
+        1,
+        0,
+        1,
+        1,
+        68
+      ],
+      [
+        0,
+        86,
+        0,
+        14,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        76,
+        2,
+        0,
+        22,
+        0
+      ],
+      [
+        0,
+        38,
+        0,
+        62,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        4,
+        0,
+        2,
+        91,
+        1,
+        1
+      ],
+      [
+        2,
+        5,
+        15,
+        0,
+        0,
+        80,
+        0
+      ],
+      [
+        18,
+        1,
+        0,
+        1,
+        0,
+        7,
+        73
+      ]
+    ]
+  },
+  "selective": {
+    "threshold": 0.15,
+    "accepted": 405,
+    "coverage": 0.574468,
+    "accuracy": 0.837037
+  },
+  "margins": [
+    {
+      "threshold": 0,
+      "accepted": 705,
+      "coverage": 1.0,
+      "accuracy": 0.707801
+    },
+    {
+      "threshold": 0.05,
+      "accepted": 602,
+      "coverage": 0.853901,
+      "accuracy": 0.752492
+    },
+    {
+      "threshold": 0.1,
+      "accepted": 493,
+      "coverage": 0.699291,
+      "accuracy": 0.805274
+    },
+    {
+      "threshold": 0.15,
+      "accepted": 405,
+      "coverage": 0.574468,
+      "accuracy": 0.837037
+    },
+    {
+      "threshold": 0.25,
+      "accepted": 272,
+      "coverage": 0.385816,
+      "accuracy": 0.900735
+    },
+    {
+      "threshold": 0.4,
+      "accepted": 106,
+      "coverage": 0.150355,
+      "accuracy": 0.896226
+    }
+  ],
+  "source": {
+    "ambiguous_removed": 0,
+    "duplicates_removed": 0,
+    "original_trials": 839,
+    "selected": 705,
+    "excluded_labels": 7,
+    "sha256": "5d020e0d1e1011d634f3b79db81e095915c9aee18f8fe116fe3ae203bb46dceb"
+  }
+}

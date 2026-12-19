@@ -1,0 +1,17 @@
+{
+  "archive_sha256": "5d020e0d1e1011d634f3b79db81e095915c9aee18f8fe116fe3ae203bb46dceb",
+  "model_sha256": "9ca42360fd2f2cfafcda38040670bb40086312d81a90b2906a4a92fb7eced758",
+  "runtimes": [
+    "Python",
+    "C99",
+    "JavaScript"
+  ],
+  "recordings": 705,
+  "threshold": 0.15,
+  "python_review": 213,
+  "python_accept": 492,
+  "margin_absolute_tolerance": 1e-10,
+  "winner_matches": 705,
+  "review_matches": 705,
+  "margins_within_tolerance": 705
+}

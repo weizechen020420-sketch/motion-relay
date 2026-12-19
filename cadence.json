@@ -1,0 +1,208 @@
+{
+  "classes": [
+    "climb_stairs",
+    "drink_glass",
+    "getup_bed",
+    "pour_water",
+    "sitdown_chair",
+    "standup_chair",
+    "walk"
+  ],
+  "lags_samples": [
+    8,
+    12,
+    16,
+    20,
+    24,
+    28,
+    32
+  ],
+  "recordings": 705,
+  "participants": 16,
+  "baseline": {
+    "accuracy": 0.707801,
+    "subject_accuracy": 0.650938,
+    "macro_f1": 0.701441,
+    "confusion": [
+      [
+        31,
+        0,
+        1,
+        0,
+        1,
+        1,
+        68
+      ],
+      [
+        0,
+        86,
+        0,
+        14,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        76,
+        2,
+        0,
+        22,
+        0
+      ],
+      [
+        0,
+        38,
+        0,
+        62,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        4,
+        0,
+        2,
+        91,
+        1,
+        1
+      ],
+      [
+        2,
+        5,
+        15,
+        0,
+        0,
+        80,
+        0
+      ],
+      [
+        18,
+        1,
+        0,
+        1,
+        0,
+        7,
+        73
+      ]
+    ],
+    "stairs_as_walk": 68,
+    "walk_as_stairs": 18,
+    "pair_errors": 86,
+    "pair_correct": 104,
+    "largest_error": {
+      "actual": "climb_stairs",
+      "predicted": "walk",
+      "count": 68
+    }
+  },
+  "augmented": {
+    "accuracy": 0.782979,
+    "subject_accuracy": 0.70276,
+    "macro_f1": 0.78254,
+    "confusion": [
+      [
+        64,
+        0,
+        1,
+        0,
+        1,
+        5,
+        31
+      ],
+      [
+        0,
+        94,
+        0,
+        6,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        76,
+        1,
+        0,
+        22,
+        0
+      ],
+      [
+        0,
+        34,
+        0,
+        66,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        3,
+        0,
+        3,
+        92,
+        1,
+        1
+      ],
+      [
+        0,
+        4,
+        14,
+        2,
+        0,
+        81,
+        1
+      ],
+      [
+        15,
+        1,
+        0,
+        1,
+        0,
+        4,
+        79
+      ]
+    ],
+    "stairs_as_walk": 31,
+    "walk_as_stairs": 15,
+    "pair_errors": 46,
+    "pair_correct": 143,
+    "largest_error": {
+      "actual": "pour_water",
+      "predicted": "drink_glass",
+      "count": 34
+    }
+  },
+  "changes": {
+    "both_correct": 479,
+    "corrected": 73,
+    "regressed": 20,
+    "same_error": 124,
+    "different_error": 9,
+    "people_better": 9,
+    "people_tied": 6,
+    "people_worse": 1
+  },
+  "stairs_and_walk": {
+    "both_correct": 88,
+    "corrected": 55,
+    "regressed": 16,
+    "same_error": 39,
+    "different_error": 4,
+    "people_better": 8,
+    "people_tied": 1,
+    "people_worse": 1
+  },
+  "source": {
+    "ambiguous_removed": 0,
+    "duplicates_removed": 0,
+    "original_trials": 839,
+    "selected": 705,
+    "excluded_labels": 7,
+    "sha256": "5d020e0d1e1011d634f3b79db81e095915c9aee18f8fe116fe3ae203bb46dceb"
+  }
+}

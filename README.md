@@ -1,2 +1,77 @@
-# motion-relay
-Wrist activity recognition across 16 unseen-user folds. Compare Python, C99 and JavaScript, then trace decisions through simulated outages and SQLite retries.
+# Motion Relay
+
+[**Run the lab**](https://weizechen020420-sketch.github.io/motion-relay/) · [中文导读](GUIDE.md) · [Verification runs](https://github.com/weizechen020420-sketch/motion-relay/actions/workflows/check.yml)
+
+**What happens to a wrist-motion prediction when a device loses its connection?** A label can be correct and still arrive too late. Motion Relay follows a single, pre-cut wrist movement from three acceleration channels through a compact classifier, a bounded outbox and a receiver that must handle retries.
+
+[**Compare the two delivery policies**](https://weizechen020420-sketch.github.io/motion-relay/#delivery). In a fixed simulation with a 20-second interruption in each batch, giving review requests priority gets **36 more reviews** to the receiver within five seconds. The same change costs **11 timely, correct automatic labels**. Choose the objective before choosing the queue.
+
+| Outcome across 705 held-out decisions | Connected | Outage, FIFO | Outage, reviews first |
+| --- | ---: | ---: | ---: |
+| Correct automatic label on time | 339 | 182 | 171 |
+| Wrong automatic label on time | 66 | 44 | 39 |
+| Review request on time | 300 | 189 | 225 |
+| Late, any type | 0 | 290 | 270 |
+| Missing | 0 | 0 | 0 |
+
+All three columns use the original 60-feature model with a 0.15 review threshold. Recorded motion comes from UCI. The order, link, failures and clock are synthetic. The deadline starts after classification. A review request may reach the receiver long before anyone can assess it. [Rebuild the comparison](PIPELINE.md).
+
+## Four ways to inspect the system
+
+| Live investigation | Try this | Evidence |
+| --- | --- | --- |
+| [01 · Wrist signal](https://weizechen020420-sketch.github.io/motion-relay/#signal) | Switch from swing to clipped. Inspect one XYZ reading and the nearest classes. A separate browser warning catches low movement and saturation. | [Features](features.py) · [Browser](edge.js) · [C99](EDGE.md) · [Cross-language check](PARITY.md) |
+| [02 · Unseen wearer](https://weizechen020420-sketch.github.io/motion-relay/#model) | Examine stairs predicted as walking. Select **With cadence**. Then compare 0.15 and 0.25 for the original model to see how much work moves to review. | [Evaluation](MODEL.md) · [Cadence experiment](CADENCE.md) · [Paired changes](cadence.json) |
+| [03 · Disconnected device](https://weizechen020420-sketch.github.io/motion-relay/#network) | Compare events 31 and 42 during an outage. Select lost acknowledgements and inspect event 7. This view uses a separate, fully synthetic 72-event example. | [Queue rules](NETWORK.md) · [HTTP and SQLite](RECEIVER.md) · [Recovery evidence](receipt.json) |
+| [04 · From label to receipt](https://weizechen020420-sketch.github.io/motion-relay/#delivery) | Change to limited storage. More reviews make the deadline, yet the number of lost events increases from 120 to 131. | [Join logic](pipeline.py) · [All eight runs](pipeline.json) |
+
+## The model decision
+
+A 32 Hz recording becomes 60 numbers. For each of three axes and the vector magnitude, calculate the mean, standard deviation and mean absolute step over the whole action and four quarters. Learn a feature scale and one center for each action using only the training participants. Classify by the smallest squared distance.
+
+| Model | Correct / 705 | Trial accuracy | Equal weight per person |
+| --- | ---: | ---: | ---: |
+| Up to three centers per class | 479 | 67.94% | 60.41% |
+| One center, used in the browser | 499 | 70.78% | 65.09% |
+| One center with seven cadence features, exploratory | 552 | 78.30% | 70.28% |
+
+Stairs and walking accounted for 86 of the original 206 errors. Measuring whether the motion repeats after a short lag reduced those confusions to 46. Across seven actions, the change corrected 73 decisions and broke 20. One participant did worse. The same folds motivated and evaluated the change. A new cohort, fresh threshold analysis and a device cost measurement are the next checks before switching.
+
+Three numbers answer three different questions.
+
+- **499 / 705** is accuracy before any deferral. Each of 16 people takes a turn as the held-out participant.
+- **339 / 405** is accuracy among automatic decisions at margin 0.15. Another 300 require review. The relative distance margin has no probability calibration.
+- **705 / 705** is agreement between Python, C99 and JavaScript on the refit model, including review decisions. All three can agree on a wrong label. This checks implementations only.
+
+## What the receiver actually does
+
+The Python receiver persists a unique device, session and sequence key. A failure injector disconnects six responses after commit. The test reopens SQLite each time and retries with the same payload. **78 HTTP requests leave 72 unique rows** with the original timestamps. A conflicting payload under the same key returns 409. This test uses real HTTP/1.1 messages over local connected socket pairs. The separate delivery simulation uses an in-memory receiver so its clock and outages are deterministic.
+
+## Run locally
+
+Use Python 3.9+, Node.js 20+ and a C99 compiler named `cc` on Linux or macOS. No package installation, account, device or API key is needed. The workflow runs 52 Python and 22 JavaScript tests, checks the compiler and rebuilds both network reports. The UI tests use a DOM stand-in.
+
+```sh
+python3 -B -m unittest discover
+node --test test_edge.cjs test_lab.cjs
+python3 -B relay.py --check
+python3 -B receiver.py --check
+# Optional static preview, then open http://127.0.0.1:8080/
+python3 -m http.server 8080 --bind 127.0.0.1
+```
+
+To rebuild the **recorded-data** results, download [UCI dataset 283](https://archive.ics.uci.edu/dataset/283/dataset+for+adl+recognition+with+wrist+worn+accelerometer) separately. Keep the original ZIP outside this directory. Set `ADL` to its path. The loader validates the archive fingerprint. None of these commands uploads samples.
+
+```sh
+ADL=/path/to/adl.zip
+python3 -B train.py --zip "$ADL" --check
+python3 -B cadence.py --zip "$ADL" --check
+python3 -B parity.py --zip "$ADL" --check
+python3 -B pipeline.py --zip "$ADL" --check
+```
+
+## Scope and credit
+
+This AI-assisted engineering portfolio project uses right-wrist, pre-segmented actions. It does not locate action boundaries in a continuous stream or validate a medical use. The C runner targets a host compiler. Hardware timing, power consumption, network conditions and reviewer response times remain unmeasured. The lab uses local scripts, synthetic examples and aggregate model files.
+
+Bruno, B., Mastrogiovanni, F., & Sgorbissa, A. (2012). [Dataset for ADL Recognition with Wrist-worn Accelerometer](https://doi.org/10.24432/C5PC99). UCI Machine Learning Repository. The UCI page lists [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The older archive README requests separate arrangements for redistribution or commercial applications. See [data handling](MODEL.md#data-credit). This project selects seven of fourteen activities, computes features and publishes aggregate results and model centers. Original trial files, recording names, per-person scores and individual feature vectors are excluded.

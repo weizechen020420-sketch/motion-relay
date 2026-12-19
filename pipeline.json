@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "source_sha256": "5d020e0d1e1011d634f3b79db81e095915c9aee18f8fe116fe3ae203bb46dceb",
+  "synthetic_link": true,
+  "order": "motion-relay-v1",
+  "total": 705,
+  "participants": 16,
+  "batch_size": 72,
+  "batches": 10,
+  "last_batch": 57,
+  "threshold": 0.15,
+  "deadline_s": 5,
+  "review_total": 300,
+  "cases": [
+    {
+      "id": "clean",
+      "title": "Connected",
+      "fifo": {
+        "correct_on_time": 339,
+        "wrong_on_time": 66,
+        "review_on_time": 300,
+        "late": 0,
+        "missing": 0,
+        "duplicates": 0
+      },
+      "priority": {
+        "correct_on_time": 339,
+        "wrong_on_time": 66,
+        "review_on_time": 300,
+        "late": 0,
+        "missing": 0,
+        "duplicates": 0
+      }
+    },
+    {
+      "id": "outage",
+      "title": "Offline for 20 seconds",
+      "fifo": {
+        "correct_on_time": 182,
+        "wrong_on_time": 44,
+        "review_on_time": 189,
+        "late": 290,
+        "missing": 0,
+        "duplicates": 0
+      },
+      "priority": {
+        "correct_on_time": 171,
+        "wrong_on_time": 39,
+        "review_on_time": 225,
+        "late": 270,
+        "missing": 0,
+        "duplicates": 0
+      }
+    },
+    {
+      "id": "ack",
+      "title": "Lost acknowledgements",
+      "fifo": {
+        "correct_on_time": 339,
+        "wrong_on_time": 66,
+        "review_on_time": 300,
+        "late": 0,
+        "missing": 0,
+        "duplicates": 58
+      },
+      "priority": {
+        "correct_on_time": 339,
+        "wrong_on_time": 66,
+        "review_on_time": 300,
+        "late": 0,
+        "missing": 0,
+        "duplicates": 58
+      }
+    },
+    {
+      "id": "limited",
+      "title": "Limited storage",
+      "fifo": {
+        "correct_on_time": 248,
+        "wrong_on_time": 55,
+        "review_on_time": 232,
+        "late": 50,
+        "missing": 120,
+        "duplicates": 0
+      },
+      "priority": {
+        "correct_on_time": 246,
+        "wrong_on_time": 54,
+        "review_on_time": 239,
+        "late": 35,
+        "missing": 131,
+        "duplicates": 0
+      }
+    }
+  ]
+}
