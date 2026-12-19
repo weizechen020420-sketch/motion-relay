@@ -1,0 +1,223 @@
+{
+  "source_sha256": "5d020e0d1e1011d634f3b79db81e095915c9aee18f8fe116fe3ae203bb46dceb",
+  "known": 705,
+  "unknown": 134,
+  "participants": 16,
+  "challenge_participants": 5,
+  "train_quantile": 0.95,
+  "default_threshold": 0.15,
+  "points": [
+    {
+      "threshold": 0,
+      "margin": {
+        "known": {
+          "correct": 499,
+          "wrong": 206,
+          "review": 0
+        },
+        "unknown": {
+          "false_accept": 134,
+          "review": 0
+        }
+      },
+      "guarded": {
+        "known": {
+          "correct": 465,
+          "wrong": 194,
+          "review": 46
+        },
+        "unknown": {
+          "false_accept": 50,
+          "review": 84
+        }
+      }
+    },
+    {
+      "threshold": 0.05,
+      "margin": {
+        "known": {
+          "correct": 453,
+          "wrong": 149,
+          "review": 103
+        },
+        "unknown": {
+          "false_accept": 59,
+          "review": 75
+        }
+      },
+      "guarded": {
+        "known": {
+          "correct": 428,
+          "wrong": 141,
+          "review": 136
+        },
+        "unknown": {
+          "false_accept": 40,
+          "review": 94
+        }
+      }
+    },
+    {
+      "threshold": 0.1,
+      "margin": {
+        "known": {
+          "correct": 397,
+          "wrong": 96,
+          "review": 212
+        },
+        "unknown": {
+          "false_accept": 38,
+          "review": 96
+        }
+      },
+      "guarded": {
+        "known": {
+          "correct": 381,
+          "wrong": 94,
+          "review": 230
+        },
+        "unknown": {
+          "false_accept": 28,
+          "review": 106
+        }
+      }
+    },
+    {
+      "threshold": 0.15,
+      "margin": {
+        "known": {
+          "correct": 339,
+          "wrong": 66,
+          "review": 300
+        },
+        "unknown": {
+          "false_accept": 21,
+          "review": 113
+        }
+      },
+      "guarded": {
+        "known": {
+          "correct": 330,
+          "wrong": 66,
+          "review": 309
+        },
+        "unknown": {
+          "false_accept": 18,
+          "review": 116
+        }
+      }
+    },
+    {
+      "threshold": 0.25,
+      "margin": {
+        "known": {
+          "correct": 245,
+          "wrong": 27,
+          "review": 433
+        },
+        "unknown": {
+          "false_accept": 9,
+          "review": 125
+        }
+      },
+      "guarded": {
+        "known": {
+          "correct": 242,
+          "wrong": 27,
+          "review": 436
+        },
+        "unknown": {
+          "false_accept": 9,
+          "review": 125
+        }
+      }
+    },
+    {
+      "threshold": 0.4,
+      "margin": {
+        "known": {
+          "correct": 95,
+          "wrong": 11,
+          "review": 599
+        },
+        "unknown": {
+          "false_accept": 4,
+          "review": 130
+        }
+      },
+      "guarded": {
+        "known": {
+          "correct": 95,
+          "wrong": 11,
+          "review": 599
+        },
+        "unknown": {
+          "false_accept": 4,
+          "review": 130
+        }
+      }
+    }
+  ],
+  "activities": [
+    {
+      "activity": "brush_teeth",
+      "count": 12,
+      "false_accept": 0,
+      "guarded_false_accept": 0,
+      "labels": {}
+    },
+    {
+      "activity": "comb_hair",
+      "count": 31,
+      "false_accept": 1,
+      "guarded_false_accept": 0,
+      "labels": {
+        "getup_bed": 1
+      }
+    },
+    {
+      "activity": "descend_stairs",
+      "count": 42,
+      "false_accept": 1,
+      "guarded_false_accept": 1,
+      "labels": {
+        "walk": 1
+      }
+    },
+    {
+      "activity": "eat_meat",
+      "count": 5,
+      "false_accept": 0,
+      "guarded_false_accept": 0,
+      "labels": {}
+    },
+    {
+      "activity": "eat_soup",
+      "count": 3,
+      "false_accept": 1,
+      "guarded_false_accept": 1,
+      "labels": {
+        "drink_glass": 1
+      }
+    },
+    {
+      "activity": "liedown_bed",
+      "count": 28,
+      "false_accept": 14,
+      "guarded_false_accept": 12,
+      "labels": {
+        "getup_bed": 3,
+        "sitdown_chair": 11
+      }
+    },
+    {
+      "activity": "use_telephone",
+      "count": 13,
+      "false_accept": 4,
+      "guarded_false_accept": 4,
+      "labels": {
+        "drink_glass": 4
+      }
+    }
+  ]
+}

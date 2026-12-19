@@ -1,6 +1,6 @@
 # Motion Relay
 
-[**Run the lab**](https://weizechen020420-sketch.github.io/motion-relay/) · [**Release review**](https://weizechen020420-sketch.github.io/motion-relay/review.html) · [中文导读](GUIDE.md) · [Verification runs](https://github.com/weizechen020420-sketch/motion-relay/actions/workflows/check.yml)
+[**Run the lab**](https://weizechen020420-sketch.github.io/motion-relay/) · [**Release review**](https://weizechen020420-sketch.github.io/motion-relay/review.html) · [**Robustness**](https://weizechen020420-sketch.github.io/motion-relay/shift.html) · [中文导读](GUIDE.md) · [Verification runs](https://github.com/weizechen020420-sketch/motion-relay/actions/workflows/check.yml)
 
 **What happens to a wrist-motion prediction when a device loses its connection?** A label can be correct and still arrive too late. Motion Relay follows a single, pre-cut wrist movement from three acceleration channels through a compact classifier, a bounded outbox and a receiver that must handle retries.
 
@@ -24,6 +24,12 @@ All three columns use the original 60-feature model with a 0.15 review threshold
 | [02 · Unseen wearer](https://weizechen020420-sketch.github.io/motion-relay/#model) | Examine stairs predicted as walking. Select **With cadence**. Then compare 0.15 and 0.25 for the original model to see how much work moves to review. | [Evaluation](MODEL.md) · [Cadence experiment](CADENCE.md) · [Paired changes](cadence.json) |
 | [03 · Disconnected device](https://weizechen020420-sketch.github.io/motion-relay/#network) | Compare events 31 and 42 during an outage. Select lost acknowledgements and inspect event 7. This view uses a separate, fully synthetic 72-event example. | [Queue rules](NETWORK.md) · [HTTP and SQLite](RECEIVER.md) · [Recovery evidence](receipt.json) |
 | [04 · From label to receipt](https://weizechen020420-sketch.github.io/motion-relay/#delivery) | Change to limited storage. More reviews make the deadline, yet the number of lost events increases from 120 to 131. | [Join logic](pipeline.py) · [All eight runs](pipeline.json) |
+
+## Two ways to break the original classifier
+
+[**Give it an unfamiliar action**](https://weizechen020420-sketch.github.io/motion-relay/shift.html). The other seven activities in the same archive contribute 134 challenge trials. They never enter training. At the default margin, 21 get automatic labels, including 11 lie-down recordings labeled as sitting. A second distance check stops three false acceptances but sends nine additional correct predictions to review. [See the full tradeoff](OPEN_SET.md).
+
+[**Rotate the coordinates**](https://weizechen020420-sketch.github.io/motion-relay/shift.html#orientation). A simulated 180° turn around Y drops correct classifications from 499 to 213. A magnitude-only variant stays at 473 in every tested frame. Its 232 errors are stable too. These are exact coordinate changes on existing right-wrist recordings. [See the six matrices](ROTATION.md).
 
 ## Release review
 
@@ -57,7 +63,7 @@ The Python receiver persists a unique device, session and sequence key. A failur
 
 ## Run locally
 
-Use Python 3.9+, Node.js 20+ and a C99 compiler named `cc` on Linux or macOS. The default experiments need no additional packages, account, device or API key. Optional neural training requires NumPy. The workflow runs 71 Python and 29 JavaScript tests, checks the compiler and rebuilds both network reports. The UI tests use a DOM stand-in.
+Use Python 3.9+, Node.js 20+ and a C99 compiler named `cc` on Linux or macOS. The default experiments need no additional packages, account, device or API key. Optional neural training requires NumPy. The workflow runs 82 Python and 32 JavaScript tests, checks the compiler and rebuilds both network reports. The UI tests use a DOM stand-in.
 
 ```sh
 python3 -B -m unittest discover
@@ -76,6 +82,8 @@ python3 -B train.py --zip "$ADL" --check
 python3 -B cadence.py --zip "$ADL" --check
 python3 -B parity.py --zip "$ADL" --check
 python3 -B pipeline.py --zip "$ADL" --check
+python3 -B open_set.py --zip "$ADL" --check
+python3 -B rotation.py --zip "$ADL" --check
 ```
 
 The extensions add a small structured-report check and a traffic-order replay. The last command is optional and uses the Python 3.12 and NumPy 2.3.5 reference environment described in [NEURAL.md](NEURAL.md).
@@ -90,4 +98,4 @@ python3 -B neural.py --zip "$ADL" --check
 
 This AI-assisted engineering portfolio project uses right-wrist, pre-segmented actions. It does not locate action boundaries in a continuous stream or validate a medical use. The C runner targets a host compiler. Hardware timing, power consumption, network conditions and reviewer response times remain unmeasured. The lab uses local scripts, synthetic examples and aggregate model files.
 
-Bruno, B., Mastrogiovanni, F., & Sgorbissa, A. (2012). [Dataset for ADL Recognition with Wrist-worn Accelerometer](https://doi.org/10.24432/C5PC99). UCI Machine Learning Repository. The UCI page lists [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The older archive README requests separate arrangements for redistribution or commercial applications. See [data handling](MODEL.md#data-credit). This project selects seven of fourteen activities, computes features and publishes aggregate results and model centers. Original trial files, recording names, per-person scores and individual feature vectors are excluded.
+Bruno, B., Mastrogiovanni, F., & Sgorbissa, A. (2012). [Dataset for ADL Recognition with Wrist-worn Accelerometer](https://doi.org/10.24432/C5PC99). UCI Machine Learning Repository. The UCI page lists [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The older archive README requests separate arrangements for redistribution or commercial applications. See [data handling](MODEL.md#data-credit). This project trains on seven activities, holds out the remaining seven for a challenge, computes features and publishes aggregate results and model centers. Original trial files, recording names, per-person scores and individual feature vectors are excluded.

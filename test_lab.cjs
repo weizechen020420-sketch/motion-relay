@@ -367,3 +367,60 @@ test("all draft facts keep verdicts hidden until the user answers",()=>{
     assert.equal(ui.translation.textContent,c.zh);
   }
 });
+
+const shift = require("./shift.js");
+const probe = JSON.parse(read("open_set.json"));
+const frames = JSON.parse(read("rotation.json"));
+
+test("six review thresholds reconcile both groups with and without a gate",()=>{
+  for(const p of probe.points){
+    const result=shift.counts(p,705,134);
+    assert.ok(result.avoided>=0 && result.lost>=0);
+    assert.equal(result.extra,result.lost+result.avoided+p.margin.known.wrong-p.guarded.known.wrong);
+    assert.throws(()=>shift.counts(p,704,134));
+  }
+  assert.deepEqual(shift.counts(probe.points.find(p=>p.threshold===.15),705,134),
+                   {avoided:3,lost:9,extra:12});
+});
+
+test("the sample rotates about 31.5 without changing its vector length",()=>{
+  const input=[36,19,48];
+  const expected={identity:input,x90:[36,15,19],x180:[36,44,15],
+    y90:[48,19,27],y180:[27,19,15],z90:[44,36,48],z180:[27,44,48]};
+  const norm=r=>r.reduce((a,b)=>a+(2*b-63)**2,0);
+  assert.deepEqual(Object.keys(shift.frames),Object.keys(frames.scenarios));
+  for(const k of Object.keys(shift.frames)){
+    const r=shift.rotate(input,k);
+    assert.deepEqual(r,expected[k]);
+    assert.equal(norm(r),norm(input));
+  }
+});
+
+test("the robustness panels show all orientations and unfamiliar-action rates",()=>{
+  const nodes={};
+  for(const [,kind,id] of read("shift.html").matchAll(/<(\w+)\b[^>]*\bid="([^"]+)"[^>]*>/g))
+    nodes[id]=new Element(kind);
+  const ctx=vm.createContext({module:{exports:{}},location:{hash:""},
+    document:{getElementById:id=>nodes[id],createElement:tag=>new Element(tag)}});
+  vm.runInContext(read("shift.js"),ctx);
+  const load=ctx.module.exports.startShift;
+  assert.throws(()=>load({...probe,source_sha256:"different"},frames));
+  load(probe,frames);
+  assert.equal(nodes.errorRate.textContent,"15.67% → 13.43%");
+  assert.equal(nodes.sample.textContent,"X 27Y 19Z 15");
+  assert.match(nodes.impactMsg.textContent,/323 predictions/);
+  assert.equal(nodes.margins.children.length,6);
+  assert.equal(nodes.poses.children.length,7);
+  for(const [i,btn] of nodes.margins.children.entries()){
+    btn.onclick();
+    const p=probe.points[i];
+    assert.equal(nodes.errorRate.textContent, [p.margin,p.guarded]
+      .map(d=>(100*d.unknown.false_accept/134).toFixed(2)+"%").join(" → "));
+  }
+  for(const [i,btn] of nodes.poses.children.entries()){
+    btn.onclick();
+    const report=Object.values(frames.scenarios)[i];
+    assert.equal(nodes.scoresByAxis.children[0].children[1].children[1].textContent,String(report.full.correct));
+    assert.equal(nodes.scoresByAxis.children[0].children[2].children[1].textContent,"473");
+  }
+});

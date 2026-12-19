@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'">
+<title>Motion Relay · Robustness tests</title>
+<link rel="stylesheet" href="lab.css">
+<style>
+section{padding-top:34px}h2.head{font-size:clamp(1.9rem,4vw,3.1rem);line-height:1.12;letter-spacing:-.045em;margin-top:10px}
+.cols{margin-top:20px}.choice{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:16px 0}.choice button{padding:10px 12px}.sample{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}
+.sample span{font-size:clamp(1.2rem,2.5vw,1.65rem);padding:12px;background:#204246;border-radius:8px;color:#a9ed92;text-align:center}.scope{display:block;min-height:0}
+#orientation{margin-top:24px;border-top:1px solid var(--rule)}#equation{color:#cbe6e4;font:16px/1.6 ui-monospace,monospace}
+#route{margin-top:18px;display:flex;gap:20px;font-weight:650;flex-wrap:wrap}
+article a{display:inline-block;margin-top:16px}#cost,#impactMsg{font-size:1.07rem}label{font-weight:650}
+@media(max-width:620px){.choice button{padding:9px 8px}.sample{gap:7px}.sample span{padding:10px 4px}.cols{gap:10px}#route{gap:12px}header .wrap{gap:7px}}
+</style>
+<script src="shift.js" defer></script>
+</head>
+<body>
+<header><div class="wrap"><div class="brand">Motion Relay / Robustness</div><div class="links"><a href="index.html">Signal lab</a><a href="review.html">Release review</a><a lang="zh-CN" href="https://github.com/weizechen020420-sketch/motion-relay/blob/main/GUIDE.md">中文导读</a></div></div></header>
+<main class="wrap">
+<div id="route"><a href="#unknown">Unfamiliar actions</a><a href="#orientation">Sensor rotation</a></div>
+<p role="status" id="startup">Reading aggregate results…</p>
+<div id="experiment" hidden>
+<section id="unknown">
+<p class="eyebrow">01 / 705 known trials · 134 unfamiliar trials</p>
+<h1>What if the right answer is missing?</h1>
+<p class="intro">The model learned seven actions. Seven other actions in the same archive test whether it can defer a decision. Select a margin to compare the original rule with a second distance check.</p>
+<div class="choice" id="margins" aria-label="Minimum margin"></div>
+<div class="cols">
+<article>
+<h2>Held-out decisions</h2>
+<div id="decisions"></div>
+<p id="cost" class="notice" aria-live="polite"></p>
+<p class="small">The extra check rejects an input if its nearest center is farther away than a training-only cutoff. A review can still end in error.</p>
+</article>
+<article>
+<h2>How many unfamiliar actions pass?</h2>
+<p class="small">The false acceptance rate uses all 134 unfamiliar recordings from five people.</p>
+<p class="result" id="errorRate"></p>
+<p id="wrongAuto"></p>
+<p class="small">Each model excludes the person being tested. The seven unfamiliar classes never enter training. The fixed challenge mix cannot estimate the rate in everyday use.</p>
+<a href="https://github.com/weizechen020420-sketch/motion-relay/blob/main/OPEN_SET.md">Inspect the protocol ↗</a>
+</article></div>
+<details><summary>Where do the 21 false acceptances at margin 0.15 come from?</summary><article><h2>Original rule · Fixed margin 0.15</h2><div id="activities"></div><p class="small">Fourteen unfamiliar lie-down trials receive automatic labels. Eleven are called sitting down. Small groups make zero counts difficult to interpret.</p></article></details>
+</section>
+<section id="orientation">
+<p class="eyebrow">02 / Test-only coordinate changes · 705 known trials</p>
+<h2 class="head">What happens if the axes move?</h2>
+<p class="intro">Rotate the recorded coordinates after training. Compare the original three axes plus magnitude with a model that only sees the length of each acceleration vector.</p>
+<div class="choice" id="poses" aria-label="Sensor frame"></div>
+<div class="cols">
+<article>
+<h2>Predictions before any deferral</h2>
+<div id="scoresByAxis"></div>
+<p class="notice" id="impactMsg" aria-live="polite"></p>
+<p class="small">Changes compare each model with its own original orientation. Six exact coordinate rotations test a mathematical property. Switching wrists and wearing a loose band could change the underlying motion itself.</p>
+<a href="https://github.com/weizechen020420-sketch/motion-relay/blob/main/ROTATION.md">Rotation matrices and methods ↗</a>
+</article>
+<article class="scope">
+<h2>Follow one synthetic sample</h2>
+<p>Original XYZ codes · 36 / 19 / 48</p>
+<p id="equation"></p>
+<div class="sample" id="sample"></div>
+<p class="mono" id="magnitude"></p>
+<p>Reversing a 6-bit axis turns code <i>v</i> into 63 − <i>v</i>. The midpoint remains 31.5. The overall vector length stays constant.</p>
+</article></div>
+</section>
+</div>
+<footer><span>Public wrist recordings · Synthetic rotations · Engineering evaluation</span><a href="https://doi.org/10.24432/C5PC99">UCI dataset 283</a><a href="#unknown">Back to top ↑</a></footer>
+</main></body></html>
