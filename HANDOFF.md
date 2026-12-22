@@ -2,7 +2,7 @@
 
 [Open the offline case study](handoff.html) · [Inspect the ledger](handoff.json) · [Concurrency and upgrade](LEASES.md)
 
-An uploader loses a reply just before New York clocks roll back. Two teams must decide when a backup may reclaim the event. This AI-assisted study uses the existing SQLite queue and inbox, a synthetic event, a simulated five-second lease and a deliberately withheld reply. The receiver runs locally without HTTP. No incident is sent to an external service.
+An uploader loses a reply just before New York clocks roll back. Two teams must decide when a backup may reclaim the event. This study uses the existing SQLite queue and inbox, a synthetic event, a simulated five-second lease and a deliberately withheld reply. The receiver runs locally without HTTP. No incident is sent to an external service.
 
 ## Try the example
 

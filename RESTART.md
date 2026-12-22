@@ -31,4 +31,4 @@ The check starts 12 real worker processes, forces nine exits with `os._exit` and
 
 ## Scope
 
-This AI-assisted experiment uses one active sender, synthetic labels, a virtual clock and scheduled failures. The [in-memory simulator](relay.py) can prioritize reviews, expire events and evict the oldest item. The persistent sender uses FIFO, retains pending events without expiry and rejects new input when its 32 slots fill. The restart runs stay below capacity. They do not test concurrent senders, power loss, disk failure, public networks or real-world latency.
+This experiment uses one active sender, synthetic labels, a virtual clock and scheduled failures. The [in-memory simulator](relay.py) can prioritize reviews, expire events and evict the oldest item. The persistent sender uses FIFO, retains pending events without expiry and rejects new input when its 32 slots fill. The restart runs stay below capacity. They do not test concurrent senders, power loss, disk failure, public networks or real-world latency.

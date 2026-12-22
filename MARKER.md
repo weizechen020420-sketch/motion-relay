@@ -45,7 +45,7 @@ Example request and successful receipt
 
 ## Scope
 
-AI-assisted engineering exercise using synthetic labels, actual local HTTP, separate SQLite files and injected failures. The receiver handles one request at a time. Multiple senders can race and submit duplicates. This requires one trusted, stable sender and receiver database pairing. A restored or replaced receiver needs reconciliation. There is no authentication, TLS, retry scheduler or real sensor. Never expose this lab or send personal data. No physical power failure or wide-area network was tested.
+This exercise uses synthetic labels, actual local HTTP, separate SQLite files and injected failures. The receiver handles one request at a time. Multiple senders can race and submit duplicates. This requires one trusted, stable sender and receiver database pairing. A restored or replaced receiver needs reconciliation. There is no authentication, TLS, retry scheduler or real sensor. Never expose this lab or send personal data. No physical power failure or wide-area network was tested.
 
 ## 中文上手
 

@@ -54,4 +54,4 @@ The reader uses read-only URI connections and aggregate counts. A transaction fo
 
 面试时可以说明，清空发件队列只能说明发送端不再保留这些消息。核对接收记录能发现编号差异。要证明内容正确或后续操作执行成功，还需要其他证据。
 
-This AI-assisted study uses synthetic messages, simulated responses and real local SQLite files. The altered export and stale acknowledgement are deliberate fault injections. It uses no real devices, network traffic, patient information or production records.
+This study uses synthetic messages, simulated responses and real local SQLite files. The altered export and stale acknowledgement are deliberate fault injections. It uses no real devices, network traffic, patient information or production records.

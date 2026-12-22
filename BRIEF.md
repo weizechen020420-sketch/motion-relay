@@ -51,7 +51,7 @@ python3 -B brief.py ../private/journal.db 2026-11-01T01:30:00-04:00 2026-11-01T0
 - A report succeeds with exit 0 even when work remains. Check carry_out. Exit 2 and empty stdout indicate invalid input, unavailable evidence or a bad journal. Do not treat this as a clear shift.
 - The reader validates the full retained history and cursor in one read-only transaction. Later valid events never change an earlier shift. Invalid later rows can block export. The scan costs time proportional to history length.
 - The last observation must reach the deadline. The journal does not retain the first observation or each quiet check. A blank interval cannot establish uninterrupted coverage. Use a retained, trusted journal per receiver. This tool cannot detect all deletions or verify that a handoff was accepted.
-- AI-assisted engineering demo. Synthetic IDs, schedules and clock with real SQLite transactions. No patient data, external messaging, live device or medical validation. Only aliases, incident numbers, states and timestamps appear in the incident lists.
+- Synthetic IDs, schedules and clock with real SQLite transactions. No patient data, external messaging, live device or medical validation. Only aliases, incident numbers, states and timestamps appear in the incident lists.
 
 ## 中文上手
 

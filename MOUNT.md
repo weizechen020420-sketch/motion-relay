@@ -48,7 +48,7 @@ test "$rc" -eq 4
 
 For an automated check, read the planned ID from the reviewed migration plan. Never fill it automatically from the live source. Require exit 0 **and** a JSON decision of PASS. Stop on missing output or an unexpected code. Exit 2 means invalid input or an unreadable check. Exit 3 means data diverged, even if the head also changed. Exit 4 covers a changed head, a lagging copy or an empty match. The nonempty rule is a deliberate safeguard for this example.
 
-**Scope.** AI-assisted implementation with synthetic wristband events and local SQLite. No traffic is switched. A PASS covers the two observed snapshots only. A concurrent append after the source snapshot can still invalidate the plan. Before an actual switch, pause writers, drain outstanding work, recheck against the reviewed plan and keep writers paused through the switch. An ID alone cannot detect two identically rewritten histories. The HTML replays captured outputs and never opens user databases.
+**Scope.** This experiment uses synthetic wristband events and local SQLite. No traffic is switched. A PASS covers the two observed snapshots only. A concurrent append after the source snapshot can still invalidate the plan. Before an actual switch, pause writers, drain outstanding work, recheck against the reviewed plan and keep writers paused through the switch. An ID alone cannot detect two identically rewritten histories. The HTML replays captured outputs and never opens user databases.
 
 **中文上手**　打开页面点“中文”。默认两边都到了第 7 条，原计划只到第 6 条，所以检查暂停。点“修订计划 · 7”可看新计划下的结果，再点“第 3 条被改”，两份计划都会拦截。实际使用要先确认计划，不能为了通过就把编号改成最新值。这个工具只给出检查结果，不会真的切换数据库。
 
@@ -107,7 +107,7 @@ The audit opens both files read-only. It pins the replica snapshot first and com
 - Exit 3 means **DIVERGED**. The copy lacks a row (MISSING), contains an unexpected row (EXTRA), or differs at the same event ID (CHANGED). EXTRA can occur after restoring an older source. Investigate which history to trust before rebuilding.
 - Exit 2 means the check could not run. Verify file paths, schema, source identity and checkpoint consistency.
 
-**Limits.** AI-assisted demo using synthetic events. Time grows with the matching prefix. The comparison streams rows with bounded application memory. Long read transactions can delay writes. These are two local snapshots, so new commits can arrive after inspection. This check compares event data only. It cannot detect identical corruption on both sides, establish which copy is authoritative or switch databases automatically. Keep routine sync incremental and use the audit before a migration or after a restore.
+**Limits.** Demo using synthetic events. Time grows with the matching prefix. The comparison streams rows with bounded application memory. Long read transactions can delay writes. These are two local snapshots, so new commits can arrive after inspection. This check compares event data only. It cannot detect identical corruption on both sides, establish which copy is authoritative or switch databases automatically. Keep routine sync incremental and use the audit before a migration or after a restore.
 
 **中文上手**　打开页面点“中文”，在“迁移核对”中切换四个场景。先看两行的第 3 列，源库是 2 秒，副本是 3 秒，哪怕最后编号都是 6 也不能切换。再看“还没同步完”，前 4 条都对，只需继续同步。核对只读，发现异常不会改库。确认源库可信后再另建副本，保留原文件。
 
@@ -151,7 +151,7 @@ done
 
 Expect `applied` values 1, 1 and 0. The final result has `before=after=2`. The event IDs are ledger positions, independent of device sequence numbers. The replica keeps the original group IDs. Read the source directly with `--after` only when managing a separate checkpoint yourself.
 
-**Scope.** AI-assisted implementation with synthetic data and actual local process exits. Use a trusted, append-only source at a stable path and a dedicated replica file. The reader checks the resolved source path, the last copied event and the stored position. Earlier edits can still go undetected. If the source is moved, restored or rewritten, reconcile its history and build a fresh replica. This test covers local transactions only. It does not test machine power loss, network delivery, clinical use or exactly-once effects in external services.
+**Scope.** This experiment uses synthetic data and actual local process exits. Use a trusted, append-only source at a stable path and a dedicated replica file. The reader checks the resolved source path, the last copied event and the stored position. Earlier edits can still go undetected. If the source is moved, restored or rewritten, reconcile its history and build a fresh replica. This test covers local transactions only. It does not test machine power loss, network delivery, clinical use or exactly-once effects in external services.
 
 **中文上手**　打开页面点“中文”，在“接收端恢复”里依次点五个按钮。第 3 条写到一半退出，进度仍是 2，重启后补齐第 3、4 条。最后两条已经保存才丢回执，所以再启动新增 0 条。下面的两组编号说明前 5 条属于一组，第 6 条另起一组。这里只回放本机实验，网页不会操作你的数据库。
 
@@ -165,7 +165,7 @@ Open [Incremental sync](mount.html#sync). A wristband sends three walking messag
 | 1,000 | 23,077 | 78 | 331 | 409 |
 | 10,000 | 242,684 | 79 | 341 | 420 |
 
-The AI-assisted demo writes synthetic messages to two temporary SQLite files with identical histories. Events arrive one second apart with a five-second grouping window. The script compares the final groups and counts UTF-8 bytes from Python's sorted JSON output, excluding the trailing newline, request bodies, retries, headers and compression. The page displays these recorded results. This measures response size only. It does not measure elapsed time or network speed.
+The demo writes synthetic messages to two temporary SQLite files with identical histories. Events arrive one second apart with a five-second grouping window. The script compares the final groups and counts UTF-8 bytes from Python's sorted JSON output, excluding the trailing newline, request bodies, retries, headers and compression. The page displays these recorded results. This measures response size only. It does not measure elapsed time or network speed.
 
 ### Reproduce offline
 
@@ -254,7 +254,7 @@ python3 -B mount.py --events "$work/empty.json" --merge-window 5 --state "$work/
 
 **Reading the output.** The fields `received`, `unique`, `retries` and `notifications` count arrivals, new records, repeated arrivals and newly opened review groups in the current call. The fields `total_unique`, `total_notifications` and `groups` describe the cumulative snapshot. Use the group’s device, session and first sequence number to identify an existing review row when later events extend it. A zero increment can occur after a lost reply. Use the full snapshot to recover earlier groups.
 
-**Limits.** AI-assisted implementation. The movement messages and failure points are synthetic. The processes and SQLite transactions are real. One local writer holds a lock per batch. Distinct new IDs must arrive in order per device session. By default each batch returns the entire history, so snapshot cost and storage grow with use. No automatic expiry, external notification delivery or clinical validation. A committed review group does not prove that anyone received a push message.
+**Limits.** The movement messages and failure points are synthetic. The processes and SQLite transactions are real. One local writer holds a lock per batch. Distinct new IDs must arrive in order per device session. By default each batch returns the entire history, so snapshot cost and storage grow with use. No automatic expiry, external notification delivery or clinical validation. A committed review group does not prove that anyone received a push message.
 
 **中文上手**　打开页面点“中文”，依次点“重启”“重发首批”“接收后续”“编号冲突”“全部重放”。看“本步新增通知”和下方原始编号。重发首批时新增 0 条，第 4 秒到来的记录可以接到上次的通知里。编号冲突时，连这批前面刚写的第 7 条也会一起撤销。网页展示本地程序的实测结果，手环数据为模拟。
 
@@ -284,7 +284,7 @@ The [rotation experiment](ROTATION.md) uses the same 705 held-out recordings fro
 
 Let p be the fraction of all clips rotated. If a direction scored C correct on the original experiment's rotated set, its expected total is (1 − p) × 499 + p × C. With arbitrary proportions across the six turns this total is a weighted average of their six results. The smallest and largest values therefore bound all such mixtures. Magnitude alone stays at 473. The extreme ties occur at 26 / (499 − 213) and 26 / (499 − 339), about 9.09% and 16.25%. The slider uses integer percentages. The range measures sensitivity to direction and carries no statistical confidence level.
 
-**Limits.** AI-assisted analysis using [public UCI 283 aggregates and attribution](MODEL.md#data-credit). Only the baseline counts come from held-out data. Coordinate transformations and mixture shares are synthetic. The mixture assumes rotation is independent of wearer, activity and difficulty. A subgroup that wears the device differently could violate that assumption. The same recordings recur across scenarios. Physical remounting, changes of wrist, drift, live accuracy and clinical use remain untested. No raw signals or identifiers are bundled.
+**Limits.** This analysis uses [public UCI 283 aggregates and attribution](MODEL.md#data-credit). Only the baseline counts come from held-out data. Coordinate transformations and mixture shares are synthetic. The mixture assumes rotation is independent of wearer, activity and difficulty. A subgroup that wears the device differently could violate that assumption. The same recordings recur across scenarios. Physical remounting, changes of wrist, drift, live accuracy and clinical use remain untested. No raw signals or identifiers are bundled.
 
 ## 中文上手
 
@@ -312,7 +312,7 @@ python3 -B mount_demo.py --check
 
 The optional frame flag returns two seven-by-seven confusion matrices. Rows are true activities and columns are predictions in the order in [rotation.json](rotation.json). Divide each integer by 100. For example, the first row and last column of the axis model (full) give 6310, or 63.10 expected stair clips labeled as walking. Without rotation that cell is 68. Under Z +90° it is 19. The estimate is 0.90 × 68 + 0.10 × 19. A frame of identity is rejected with exit code 2. Use a 0% share with any listed turn to reproduce the unrotated counts.
 
-The Python checks independently accumulate changes one percentage point at a time. The page stores only the endpoint matrices and interpolates in the browser. Node checks the displayed numbers and bar widths for 101 shares, six directions, seven true labels, seven predictions and two models. This AI-assisted analysis reuses aggregate measurements and simulates the same rotation proportion for every activity. It cannot identify shared errors on particular recordings or establish performance on a new wearer.
+The Python checks independently accumulate changes one percentage point at a time. The page stores only the endpoint matrices and interpolates in the browser. Node checks the displayed numbers and bar widths for 101 shares, six directions, seven true labels, seven predictions and two models. This analysis reuses aggregate measurements and simulates the same rotation proportion for every activity. It cannot identify shared errors on particular recordings or establish performance on a new wearer.
 
 **中文上手**　点“中文”，在下方点“试一下上楼 · 10%”。先看 705 段的总体结果，再读“走路”这一行。这里选的是实际动作“上楼”，所以“走路”表示把上楼错认成了走路。改选“起床”，比较两个模型的正确行。页面中的小数是模拟期望，不能理解成真实采集了半段动作。
 
@@ -343,7 +343,7 @@ python3 -B mount_demo.py --check
 
 Read the stairs prediction column of the mixed matrix. In the axis model, 33.30 of 102 actual stair clips and 23.90 of 603 other clips trigger a stairs alert. For a hypothetical 10 stair clips, correct alerts average 10 × 33.30 / 102. False alerts average 990 × 23.90 / 603. Divide correct alerts by all alerts to get precision. The third command reproduces a failure. The axis model never predicts pouring water under X +180°. With zero alerts its precision is undefined, shown as a dash in the page and null in JSON. Changing the last argument to 101 rejects the run with exit code 2.
 
-**Scope.** This AI-assisted projection reweights public held-out counts. It assumes that only the frequency of the selected activity changes, the other six stay in the same relative proportions and each class keeps its conditional prediction rates. It excludes unfamiliar movements, idle periods, repeated notifications, time correlations and user-specific shifts. The figures describe hypothetical clips, with no daily alert forecast, new training, hardware trial or medical validation. Tests compare browser-script output against Python across 840 settings with a simulated DOM.
+**Scope.** This projection reweights public held-out counts. It assumes that only the frequency of the selected activity changes, the other six stay in the same relative proportions and each class keeps its conditional prediction rates. It excludes unfamiliar movements, idle periods, repeated notifications, time correlations and user-specific shifts. The figures describe hypothetical clips, with no daily alert forecast, new training, hardware trial or medical validation. Tests compare browser-script output against Python across 840 settings with a simulated DOM.
 
 **中文上手**　打开页面点“中文”，再点“直接查看上楼误报模拟”。保持 10% 的记录绕 Z 轴旋转 90°，依次点“少见 · 1%”和“常见 · 20%”。前者表示 1,000 段里只有 10 段在上楼。三轴模型报对约 3 次，误报约 39 次。后者有 200 段上楼，提示中报对的比例升到约 67%。模型没有变，变化的是上楼出现的频率。回到上方选“倒水”、X +180°、旋转比例 100%，再看下方三轴模型的短横线。它一次倒水也没报出来。这里用公开数据做假设推算，不能换算成真实用户每天收到的提示次数。
 
@@ -374,7 +374,7 @@ python3 -B mount_demo.py --check
 
 The second case gives both models 87 points and retains both winners. The third case shows 213.36 for each model, but the axis model scores about 213.35936 against 213.36364. The page flags this rounding effect. Try a miss penalty of 0 to get exit code 2. The supported range is 1 through 100 in whole points.
 
-The score is false alerts plus missed targets times the chosen penalty. Python uses fractions. The page uses integer numerators with a shared denominator and groups consecutive penalties that yield the same winners. A Node test expands those ranges and checks all 100 weights across 42 scenarios against Python. The simulation reuses the assumptions of the alert panel. It compares four fixed rules, with no threshold tuning or new training. Differences of a fraction of a point carry no claim of statistical significance. The AI-assisted example uses public aggregates and hypothetical preferences. No field costs, clinical risks, notification delays or review capacity were measured.
+The score is false alerts plus missed targets times the chosen penalty. Python uses fractions. The page uses integer numerators with a shared denominator and groups consecutive penalties that yield the same winners. A Node test expands those ranges and checks all 100 weights across 42 scenarios against Python. The simulation reuses the assumptions of the alert panel. It compares four fixed rules, with no threshold tuning or new training. Differences of a fraction of a point carry no claim of statistical significance. The example uses public aggregates and hypothetical preferences. No field costs, clinical risks, notification delays or review capacity were measured.
 
 **中文上手**　点“中文” → “比较漏报与误报” → “倒水示例”。依次点 5、6、7，观察绿色行。假设每 1,000 段里有 10 段倒水，每次误报记 1 分。漏报一次记 5 分时，从不提示的分数最低，但它漏掉了全部 10 次。调到 6 分时三轴模型最低，调到 7 分时仅幅值模型最低。模型没换，变的是你有多在意漏报。分数是模拟偏好，不能换算成钱或医疗风险。展开“把这组参数发给同事复算”，可以复制当前场景的复现命令。
 
@@ -406,7 +406,7 @@ python3 -B mount_demo.py --check
 
 In the second case the axis model expects about 404.00236 alerts. A rounded display could suggest it fits. The panel shows **>404** and rejects the policy. An empty best list is a valid outcome. Incomplete constraint pairs or an alert budget above 1,000 produce exit code 2. Python uses exact fractions and the page compares integer counts before formatting.
 
-**Scope.** This AI-assisted exercise reuses public UCI 283 aggregate results with hypothetical rotation, activity mix and staffing limits. The budget constrains a mean. It cannot bound the alerts in a particular batch. It does not simulate queues, bursts, real staffing levels or clinical performance. The two constant rules are reference points. No live alerts are sent.
+**Scope.** This exercise reuses public UCI 283 aggregate results with hypothetical rotation, activity mix and staffing limits. The budget constrains a mean. It cannot bound the alerts in a particular batch. It does not simulate queues, bursts, real staffing levels or clinical performance. The two constant rules are reference points. No live alerts are sent.
 
 **中文上手**　点“中文” → “检查提示容量” → “试试倒水案例”。如果一次漏报算 5 分，只追求低分会选“从不提示”，但这会漏掉每次倒水。加上至少识别 63% 的要求后，平均每千段最多处理 42 条提示时四种策略都不达标。点“采用最低所需上限”，上限会变成 43，仅幅值模型达标。展开“复现这次容量检查”可以复制命令让同事复算。这是模拟平均值，不保证某一批提醒不会超过 43 条。
 
@@ -438,7 +438,7 @@ A coverage argument of 97 exits with code 2. Omitting coverage keeps the separat
 
 Each batch draws 1,000 independent clips with the same underlying probabilities. Pouring has probability 0.01 per draw, so the batch can contain more or fewer than ten pours. The other activity proportions follow the held-out mix. Ten percent of clips independently rotate by Z +90°. The magnitude model flags a clip with probability 0.01 × 0.65 + 0.99 × (22 / 605) = 0.0425. For X drawn from Binomial(1000, 0.0425), overflow at capacity c means X > c. Exactly filling the slots is allowed. Find the smallest integer c whose upper tail is at most 1 minus the coverage target. Both implementations build relative probabilities from the mode to avoid starting with a vanishing probability. The page marks tiny nonzero risks below display precision. Extreme tails can underflow in floating-point calculations.
 
-This AI-assisted analysis uses public UCI 283 aggregate counts and synthetic batches. It assumes fixed alert rates and does not model uncertainty in those rates, repeated movements, queue carryover or a shift schedule. Real wrist recordings can cluster. Coverage applies to the number of alerts, with no per-batch guarantee on recall. There is no hardware or clinical validation.
+This analysis uses public UCI 283 aggregate counts and synthetic batches. It assumes fixed alert rates and does not model uncertainty in those rates, repeated movements, queue carryover or a shift schedule. Real wrist recordings can cluster. Coverage applies to the number of alerts, with no per-batch guarantee on recall. There is no hardware or clinical validation.
 
 **中文上手**　打开页面点“中文” → “查看超量风险” → “倒水 · 43 条”。看仅幅值模型的橙色条，约 42.86% 的模拟批次会超量。点“采用所需容量”，容量变成 53，风险降到约 4.62%。把目标改成 99%，需要 58 条。这里假定每段动作独立随机出现，实际动作可能连续发生。结果用于比较假设，不能保证真实排班一定够用。
 
@@ -476,7 +476,7 @@ Leaving out `--block-size` preserves the independent calculation. An unsupported
 
 For group size b, split 1,000 clips into 1,000/b independent groups. Each group triggers b separate alerts with probability p, otherwise zero. The count is b times a binomial variable with 1,000/b draws and success probability p. Its mean stays at 1,000p and its variance is b times the independent variance. Overflow occurs when the number of triggering groups exceeds floor(capacity/b). The risk need not increase with every change in b because possible totals move in discrete steps.
 
-This AI-assisted stress test uses the public UCI 283 aggregate results for the single-clip probability. Grouping is synthetic. The example assumes perfect agreement within groups and no merging of repeated notifications. It does not infer run lengths from wearers or estimate delays, queue carryover or clinical outcomes. Validate those assumptions with time-ordered clips before using the result for staffing.
+This stress test uses the public UCI 283 aggregate results for the single-clip probability. Grouping is synthetic. The example assumes perfect agreement within groups and no merging of repeated notifications. It does not infer run lengths from wearers or estimate delays, queue carryover or clinical outcomes. Validate those assumptions with time-ordered clips before using the result for staffing.
 
 **中文上手**　点“中文” → “查看超量风险” → “连续倒水 · 53 条”，看“仅幅值”卡片。假设每 5 段动作一起触发，每条都需要人工处理，平均数量不变，但约每 4 批就有 1 批处理不完。点“采用所需容量”调到 65 条，再退到 64 条，就能看出哪一档满足 95% 目标。分组是人为设定的压力测试，没有从真实佩戴者身上测出这个连续长度。
 
@@ -520,6 +520,6 @@ Supply a UTF-8 JSON array. Every record must have exactly these fields.
 
 Within a device session, new sequence numbers increase across all activities and time cannot go backwards. Gaps are allowed. Streams may interleave. An identical retransmission is ignored even after newer records. A conflicting reuse fails. A zero window disables grouping while retaining retry checks. Only matching device, session and activity share a notification. Output follows the order in which groups first opened. Each group's end is the last observed timestamp.
 
-**Limits.** AI-assisted implementation with invented event times. The trace is independent of UCI aggregates and the previous batch-risk model. A longer window may group distinct actions. No accuracy improvement is implied. Without `--state`, IDs stay in memory for a single invocation. Use the SQLite mode above for retries across batches. Review window boundaries before using the counts. No clinical validation.
+**Limits.** This experiment uses invented event times. The trace is independent of UCI aggregates and the previous batch-risk model. A longer window may group distinct actions. No accuracy improvement is implied. Without `--state`, IDs stay in memory for a single invocation. Use the SQLite mode above for retries across batches. Review window boundaries before using the counts. No clinical validation.
 
 **中文上手**　点“中文” → “合并重复提醒” → “只去重”，9 条消息里去掉 1 条重发。再点“合并 5 秒内提醒”，8 条记录变成 5 条通知，序号都在。把滑块从 5 秒拖到 6 秒，第 5 秒的第 4 条记录会换组。点“模拟编号冲突”可以看到程序拒绝错误数据。这里展示单批模拟消息。跨批次重启演示见页首，未接入真实设备。

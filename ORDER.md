@@ -47,7 +47,7 @@ with tempfile.TemporaryDirectory() as tmp:
 PY
 ~~~
 
-AI-assisted code, cases and policy. This is a single pair of runs on 14 synthetic SQLite scenarios. Model versions and sampling settings were not controlled. Changes to IDs, order and inference run are confounded. The comparison cannot isolate an order effect or estimate operational reliability. A valid map still requires checking that corresponding cases contain the same facts. Tests check those facts for the provided prompts. No patient data, production traffic, automatic incident closure or physical device is involved.
+This is a single pair of runs on 14 synthetic SQLite scenarios. Model versions and sampling settings were not controlled. Changes to IDs, order and inference run are confounded. The comparison cannot isolate an order effect or estimate operational reliability. A valid map still requires checking that corresponding cases contain the same facts. Tests check those facts for the provided prompts. No patient data, production traffic, automatic incident closure or physical device is involved.
 
 ## 中文上手
 

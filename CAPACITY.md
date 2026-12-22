@@ -40,7 +40,7 @@ Read the six published margin thresholds with and without the distance guard. Ve
 
 The UI bounds inputs by the relevant batch sizes. The Python API also accepts larger nonnegative integer limits. No interpolation, retraining or live deployment occurs. Selecting a policy on the evaluation batch is exploratory. No future accuracy or reviewer performance follows from this comparison.
 
-AI-assisted portfolio experiment using aggregate UCI wrist activity counts (Bruno et al., 2012). The unfamiliar clips come from five participants. The fixed batch, assumed caps and one-slot review cost do not model a live stream, staffing hours, medical safety or clinical decisions. See [attribution and data handling](MODEL.md#data-credit).
+This experiment uses aggregate UCI wrist activity counts (Bruno et al., 2012). The unfamiliar clips come from five participants. The fixed batch, assumed caps and one-slot review cost do not model a live stream, staffing hours, medical safety or clinical decisions. See [attribution and data handling](MODEL.md#data-credit).
 
 ## 中文上手
 

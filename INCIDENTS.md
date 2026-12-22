@@ -61,7 +61,7 @@ PY
 
 ## Scope and privacy
 
-AI-assisted engineering demo with synthetic motion, a simulated clock, real local HTTP, independent processes and SQLite. No hardware, patient data, external notifications or background service. The receiver is read-only during checks. Its snapshot and the journal commit are separate operations. The journal assumes a trusted local filesystem and a retained receiver history. It stores aliases, times, statuses and comparison digests. Treat it as private. Deduplication covers local rows only. Gaps between observations can hide short incidents.
+This demo uses synthetic motion, a simulated clock, real local HTTP, independent processes and SQLite. No hardware, patient data, external notifications or background service. The receiver is read-only during checks. Its snapshot and the journal commit are separate operations. The journal assumes a trusted local filesystem and a retained receiver history. It stores aliases, times, statuses and comparison digests. Treat it as private. Deduplication covers local rows only. Gaps between observations can hide short incidents.
 
 ## 中文上手
 

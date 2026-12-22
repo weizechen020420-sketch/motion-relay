@@ -2,7 +2,7 @@
 
 [Open the replay](gap.html) · [Inspect the evidence](gap_results.json) · [Ordering policy](ORDERED.md)
 
-A missing first event can leave the motion timeline empty despite successful uploads. The on-call engineer needs to distinguish a gap from an idle receiver and a consumer that has work ready. This AI-assisted experiment uses synthetic labels and clock values, the project's HTTP handler over local socket pairs and real SQLite transactions.
+A missing first event can leave the motion timeline empty despite successful uploads. The on-call engineer needs to distinguish a gap from an idle receiver and a consumer that has work ready. This experiment uses synthetic labels and clock values, the project's HTTP handler over local socket pairs and real SQLite transactions.
 
 ## Reproduce
 
@@ -59,4 +59,4 @@ This reads one snapshot of a trusted append-only stream. The query scans pending
 
 打开 gap.html，展开第 4 秒和第 5 秒。纽约时间回拨了，但真实间隔仍是 1 秒。第 3 条从一开始就在等，不会因为第 2 条刚到或第 3 条重发而重新计时。第 5 秒提示核对第 1 条，第 61 秒第 1 条补到，第 62 秒三条按序显示。
 
-程序只读接收端，输出交接结果。它不会发消息、删除数据或越过缺号。如果丢的是最后一条，接收端缺乏后续记录作证，需要再核对发送端。AI 辅助开发，时间和动作均为模拟。
+程序只读接收端，输出交接结果。它不会发消息、删除数据或越过缺号。如果丢的是最后一条，接收端缺乏后续记录作证，需要再核对发送端。时间和动作均为模拟。

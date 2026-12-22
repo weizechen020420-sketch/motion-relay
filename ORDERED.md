@@ -45,7 +45,7 @@ The tests cover all 24 permutations of four events, repeated receipts, reversed 
 
 ## Boundaries
 
-AI-assisted engineering demonstration. Actions and clock are synthetic. Local HTTP, SQLite and process exits are real. No sensor, patient record, clinical decision, external service or real network outage is involved. The local HTTP adapter exercises the inbox interface and uses its own test route and clock. This is a saved replay, not a live wearable feed.
+Actions and clock are synthetic. Local HTTP, SQLite and process exits are real. No sensor, patient record, clinical decision, external service or real network outage is involved. The local HTTP adapter exercises the inbox interface and uses its own test route and clock. This is a saved replay, not a live wearable feed.
 
 Use a trusted append-only inbox and let the module create and own its derived table and triggers. No repair of edited history or old incompatible tables is attempted. The projection duplicates storage and shares the writer lock with ingestion. A permanent gap stops progress for that stream indefinitely. Empty output can indicate a gap or an idle stream. Do not silently skip a missing number or use this waiting policy for urgent alerts. Exactly-once external notifications are outside the experiment.
 
@@ -53,4 +53,4 @@ Use a trusted append-only inbox and let the module create and own its derived ta
 
 打开 [离线演示](ordered.html)，先看“连接被拒”第 11 秒，第二条已经收到，但还没有显示。再看第 15 秒，第一条补到后，才一起显示“起身、走路”。切换到“回执丢失”，第一条其实早已保存，所以重发也不会多显示一次。
 
-每个设备的每次记录单独编号。若某个编号永远丢失，这次记录的时间线会停在缺口前，其他设备仍能继续。这个策略用于核对历史动作，不适合紧急告警。实验由 AI 辅助开发，只使用模拟动作和时间。在项目根目录运行 `python3 -B verify.py` 可复验传输实验。
+每个设备的每次记录单独编号。若某个编号永远丢失，这次记录的时间线会停在缺口前，其他设备仍能继续。这个策略用于核对历史动作，不适合紧急告警。实验只使用模拟动作和时间。在项目根目录运行 `python3 -B verify.py` 可复验传输实验。

@@ -6,7 +6,7 @@ A receiver reports three stored events for three issued IDs. Is it safe to close
 
 先打开 [离线演示](triage.html)，点开 T05 和 T12。T05 两边都是三条，逐条核对才发现少了一条、又多了一条。T12 队列提示可以发送，但接收方已经存了同编号、内容不同的消息，应该先排查。T06 也有内容冲突，即使发送权仍在有效期内，单纯等待也解决不了。
 
-面试时可以这样解释这个实验。先用数据库核对消息，再把脱敏的计数交给值班助手判断。只看总数容易误判，完整规则在这组题里与一次 AI 盲答打平。这里用的是合成数据和 AI 辅助设计的参考答案，程序只给建议，不会真的发消息。在项目根目录运行 `python3 -B verify.py` 可离线复核。
+面试时可以这样解释这个实验。先用数据库核对消息，再把脱敏的计数交给值班助手判断。只看总数容易误判，完整规则在这组题里与一次 AI 盲答打平。这里用的是合成数据和预设的参考答案，程序只给建议，不会真的发消息。在项目根目录运行 `python3 -B verify.py` 可离线复核。
 
 ## Reproduce
 
@@ -37,4 +37,4 @@ The second policy flags stored counts outside the interval from issued minus pen
 
 ## Scope
 
-AI assisted implementation, synthetic scenario design and reference labeling. The reference uses the project's operating policy. A separate AI agent received only the count table and instructions for one blind response. The archived JSON captures that response. These 14 deliberately selected cases have no independent human labels. The full rules share the reference policy, and the limited baselines have less information. This comparison shows why richer evidence matters. It establishes neither a model advantage nor a production error rate. There is no patient or device data. All recommendations are read-only. Before acting, check live ownership and fresh, consistent snapshots of both ledgers.
+The synthetic scenarios and reference labels follow the project's operating policy. A separate AI agent received only the count table and instructions for one blind response. The archived JSON captures that response. These 14 deliberately selected cases have no independent human labels. The full rules share the reference policy, and the limited baselines have less information. This comparison shows why richer evidence matters. It establishes neither a model advantage nor a production error rate. There is no patient or device data. All recommendations are read-only. Before acting, check live ownership and fresh, consistent snapshots of both ledgers.

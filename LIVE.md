@@ -8,7 +8,7 @@
 
 展开卡片可查看每轮读数。最后一组中，每次读取都有新消息入队。程序三次都没读到稳定结果，于是暂停交接，不展示旧建议。处理人应协调两端导出同一时间范围的数据，再核对。程序本身不发送或删除消息。
 
-在项目根目录运行 `python3 -B verify.py` 可复现实验。使用合成数据、固定时间和本地 SQLite，AI 辅助开发与测试。没有接入生产服务或真实设备。
+在项目根目录运行 `python3 -B verify.py` 可复现实验。使用合成数据、固定时间和本地 SQLite。没有接入生产服务或真实设备。
 
 ## Reproduce the race
 
@@ -50,4 +50,4 @@ An independent test changes a receiver session under write-ahead logging while k
 
 ## Limits
 
-AI-assisted implementation and tests. Synthetic events only. This optimistic check assumes trusted, local SQLite files with stable paths and ordinary SQLite writers. It cannot guarantee a distributed snapshot, detect every transient path swap, reconcile mismatched export windows or prevent a commit after validation. Unrelated commits can force retries. The attempt limit does not bound query time. Read-only SQLite connections may still use WAL sidecar files. Never replace a live database during normal operation. Recheck ownership and time before acting.
+Synthetic events only. This optimistic check assumes trusted, local SQLite files with stable paths and ordinary SQLite writers. It cannot guarantee a distributed snapshot, detect every transient path swap, reconcile mismatched export windows or prevent a commit after validation. Unrelated commits can force retries. The attempt limit does not bound query time. Read-only SQLite connections may still use WAL sidecar files. Never replace a live database during normal operation. Recheck ownership and time before acting.

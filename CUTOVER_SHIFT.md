@@ -72,7 +72,7 @@ Expect READY with one second remaining, HOLD with zero seconds left, then HOLD w
 - Require exit 0, READY and `replay=false` for a live result. Exit 2 means the request or data could not be validated. Exit 3 identifies a data mismatch, even after expiry. Exit 4 means hold for time, missing progress, changed scope or an empty copy. Check both `window` and `audit.blockers`.
 - The HTML shows simulated notes. It does not transmit them. An explicit `--at` supplies a simulated review instant and still inspects the files currently on disk. It cannot restore a historical database.
 
-**Limits.** AI-assisted implementation and synthetic events. The experiment uses local SQLite, not a production incident or clinical data. It relies on a correctly set clock and installed time zone rules. The review checks snapshots. Later writes can invalidate a result. Pause writers, drain outstanding work and repeat the live check before switching. The command does not freeze writes, approve changes or switch traffic.
+**Limits.** The events are synthetic. The experiment uses local SQLite, not a production incident or clinical data. It relies on a correctly set clock and installed time zone rules. The review checks snapshots. Later writes can invalidate a result. Pause writers, drain outstanding work and repeat the live check before switching. The command does not freeze writes, approve changes or switch traffic.
 
 ## 中文上手
 

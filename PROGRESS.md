@@ -65,7 +65,7 @@ Use the [incident journal](INCIDENTS.md) to count distinct episodes across check
 
 ## Limits
 
-AI-assisted lab with synthetic motion and time, actual local HTTP and SQLite. It needs retained event history, trusted timestamps and an accurate roster. It scans each scheduled session's stored keys. This monitors receiver progress. A delayed first copy of an old event can advance the timer. A stalled upload alone cannot diagnose a broken link, device failure or lack of motion. No physical devices, patient data, background polling or external notifications are involved.
+This lab uses synthetic motion and time, actual local HTTP and SQLite. It needs retained event history, trusted timestamps and an accurate roster. It scans each scheduled session's stored keys. This monitors receiver progress. A delayed first copy of an old event can advance the timer. A stalled upload alone cannot diagnose a broken link, device failure or lack of motion. No physical devices, patient data, background polling or external notifications are involved.
 
 ## 中文上手
 

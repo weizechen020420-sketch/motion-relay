@@ -59,7 +59,7 @@ The CLI returns 0 for a saved or equal snapshot, 1 for different valid databases
 
 ## Scope
 
-AI-assisted implementation and tests. The databases, distinct process and retry logic are real. Readings, clock, omitted reply and machine change are simulated. The receiver stays in place and is called directly without HTTP. This requires a shared clock convention for lease expiration. It exercises neither a power cut nor a cross-host deployment.
+The databases, distinct process and retry logic are real. Readings, clock, omitted reply and machine change are simulated. The receiver stays in place and is called directly without HTTP. This requires a shared clock convention for lease expiration. It exercises neither a power cut nor a cross-host deployment.
 
 Use trusted, small Motion Relay databases. Comparison reads two transactions separately and checks schema SQL, application ID, user version and table contents with duplicate counts. It ignores implicit row IDs and physical layout. It holds table contents in memory and prolonged reads can delay checkpointing. SQLite can create WAL side files on read-only access. The destination directory must remain under exclusive control. File publication prevents overwriting an existing destination but does not guarantee durability across power loss. A match cannot prevent future writes, prove delivery, or make simultaneous active copies safe.
 

@@ -66,7 +66,7 @@ Call `seal` once capture ends, on a dedicated idle sender connection. It takes a
 
 The audit scans only stored sequence numbers in order, in one read snapshot and constant application memory. It needs complete receipt history, contiguous allocation from 1, unique session keys and an independently trusted marker. A missing marker leaves the tail unknown. Markers are not authenticated or delivered automatically in this lab. Keep real identifiers private. The CLI output omits identifiers and labels. The check does not verify payload correctness, display state or successful acknowledgement. Use [reconciliation](RECONCILE.md) when both databases are available.
 
-AI-assisted implementation and testing. Activities, timing and marker handoff are simulated. SQLite commits, local HTTP socket pairs, a dropped response and a process exit in the seal tests are real. No clinical validation or public network test.
+Activities, timing and marker handoff are simulated. SQLite commits, local HTTP socket pairs, a dropped response and a process exit in the seal tests are real. No clinical validation or public network test.
 
 ## 中文上手
 

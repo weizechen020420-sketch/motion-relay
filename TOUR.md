@@ -22,7 +22,7 @@ The first command tests disposable copies with altered counts, bad status transi
 
 For the last two, allow child processes, SQLite and local loopback sockets. The page itself never executes those experiments. The gap is neural accuracy minus centroid accuracy in percentage points. Review slots count clips, not staff. The two delivery experiments have separate clocks and event sets. Do not combine their counts into one pipeline.
 
-AI-assisted engineering portfolio. The first two cases use [aggregate wrist activity results](MODEL.md#data-credit) and hypothetical scenarios. No training data are bundled. The last two use synthetic inputs and local fault injection. These results do not establish clinical performance or production reliability.
+The first two cases use [aggregate wrist activity results](MODEL.md#data-credit) and hypothetical scenarios. No training data are bundled. The last two use synthetic inputs and local fault injection. These results do not establish clinical performance or production reliability.
 
 ## 中文上手
 
@@ -55,7 +55,7 @@ PY
 
 For a batch with n unfamiliar clips, scale each known count by (839 − n)/705 and each unfamiliar count by n/134. At 135 the original guarded rule would accept 18 × 135/134 ≈ 18.13 unfamiliar clips in expectation. Rounding to 18 would approve it incorrectly. Margin 0.25 needs 433 × 704/705 + 125 × 135/134 ≈ 558.32 reviews. Round up once to 559. The jump comes from switching between discrete settings.
 
-The planner compares exact fractions. It reports the lightest eligible workload separately from the feasible setting with the most correct automatic labels. The simulation assumes constant within-group rates, known composition and one slot per clip. It does not estimate uncertainty or guarantee service levels. Validate with fresh labeled batches before setting staffing levels. AI-assisted implementation using public aggregates only.
+The planner compares exact fractions. It reports the lightest eligible workload separately from the feasible setting with the most correct automatic labels. The simulation assumes constant within-group rates, known composition and one slot per clip. It does not estimate uncertainty or guarantee service levels. Validate with fresh labeled batches before setting staffing levels. The calculations use public aggregates only.
 
 **中文上手**　打开第二组，先点 134，再点 135。总数不变，陌生动作多一段就使原方案预计误收超过上限，改用更严的规则才需要多复核 134 段。点 604 时，现有 12 种设置都不能达标，单纯加人没有用。这里算的是模拟工作量，不能直接当作真实排班人数。
 
@@ -76,6 +76,6 @@ The 558-slot command deliberately exits 1. With precise foreknowledge, all 101 m
 
 Each count varies linearly with the mix. The fixed-policy solver checks each setting at both endpoints and takes the worse value of each metric separately. Those values need not occur together. Independent tests enumerate every integer mix for selected ranges using raw group counts. The informed comparison also scans all integer mixes because the winning setting can change in the interior.
 
-AI-assisted simulation from public UCI aggregates. The exact mix may be unknown even after inference. The informed result is a benchmark, not a deployable forecast. No staffing times, patient data, confidence bounds or service guarantees are implied.
+This simulation uses public UCI aggregates. The exact mix may be unknown even after inference. The informed result is a benchmark, not a deployable forecast. No staffing times, patient data, confidence bounds or service guarantees are implied.
 
 **中文上手**　打开第二组下面的“交班前就得定好规则”，勾选“提前锁定同一套规则”。这次把误收上限改成 30 段。只知道陌生动作有 100 到 200 段时，班前要按 580 个复核名额做准备。558 个名额只有在能提前知道准确构成并按需换规则时才够。一个名额代表处理一段动作。

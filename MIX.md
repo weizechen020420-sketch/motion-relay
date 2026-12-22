@@ -41,7 +41,7 @@ The exact tie is w = 580/943 (about 61.51%). The calculation uses rational arith
 
 The failure case is selecting the overall winner for an 80% walking scenario. The projected ranking reverses. Before a rollout, collect labeled clips from the intended setting and measure class-specific errors, hardware cost and uncertainty on independent users. Estimating the walking share from predicted labels alone would confound prevalence with classification errors.
 
-AI-assisted analysis using existing public aggregates and hypothetical activity mixes. These are sensitivity calculations. No new model training, continuous-stream validation, significance test, clinical claim or device benchmark. The crossover depends on a sample with just 100 walking clips. It cannot justify automatic switching.
+This analysis uses existing public aggregates and hypothetical activity mixes. These are sensitivity calculations. No new model training, continuous-stream validation, significance test, clinical claim or device benchmark. The crossover depends on a sample with just 100 walking clips. It cannot justify automatic switching.
 
 ## 中文上手
 

@@ -52,7 +52,7 @@ Default output omits keys and motion labels. Local operators can use `--local-ke
 
 ## Boundaries
 
-AI-assisted demonstration with synthetic motion, injected gaps, a simulated clock change and real SQLite transactions. The tool opens one trusted receiver read-only and reads markers and event keys inside one transaction. A concurrent write can appear on the next scan. The observation time labels the scan, not a historical query. It scans stored rows and keeps bounded inclusive ranges per session. Truncating ranges never truncates counts.
+This demonstration uses synthetic motion, injected gaps, a simulated clock change and real SQLite transactions. The tool opens one trusted receiver read-only and reads markers and event keys inside one transaction. A concurrent write can appear on the next scan. The observation time labels the scan, not a historical query. It scans stored rows and keeps bounded inclusive ranges per session. Truncating ranges never truncates counts.
 
 A session without a final marker is UNKNOWN even when observed numbers are consecutive. Only gaps up to the largest seen number are measurable. A marker alone is visible. A completely silent device with neither events nor a marker needs an external inventory. Completion only checks sequence coverage. No automatic retry, deletion, clinical inference or payload check occurs.
 

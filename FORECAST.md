@@ -24,7 +24,7 @@ Rebuild with `python3 -B forecast_demo.py` after reviewing source changes. The J
 
 Each allowed policy must pass both expected error limits before rounding. Round up the peak review count only once. The dashboard always displays the rule needing the fewest reviews, even if extra capacity would allow a different rule with more correct automatic labels.
 
-AI-assisted engineering demonstration. Public UCI Dataset 283 aggregate counts, hypothetical forecasts and budgets. Group rates are held constant. This is a scenario comparison with no prediction interval, not a guarantee of workload, accuracy or clinical suitability. Control tests use DOM stand-ins and do not verify visual layout.
+Public UCI Dataset 283 aggregate counts, hypothetical forecasts and budgets. Group rates are held constant. This is a scenario comparison with no prediction interval, not a guarantee of workload, accuracy or clinical suitability. Control tests use DOM stand-ins and do not verify visual layout.
 
 ## 中文上手
 
@@ -42,7 +42,7 @@ The budget returns to 558, the inspected count to 133 and the shortfall to 22. P
 
 The fields after MR1 are minimum and maximum unfamiliar clips, review budget, familiar error cap, false accept cap, inspected count and two check digits. The code stores no result, timestamp, device ID or language. The calculator recomputes the result locally in the recipient's language. It sends nothing. Anyone with the code can read its six numbers. Use only shareable inputs. The two check digits catch common transcription mistakes and cannot establish who sent the code. Different mistakes can produce the same check digits.
 
-For this AI-assisted demonstration, MR1 uses the 12 fixed aggregate rows. The generator rejects changes to the reference counts until the version is reviewed. A new policy, change in rounding or new dataset needs its own version. To reproduce with Node and Python, run
+For this demonstration, MR1 uses the 12 fixed aggregate rows. The generator rejects changes to the reference counts until the version is reviewed. A new policy, change in rounding or new dataset needs its own version. To reproduce with Node and Python, run
 
 ```sh
 python3 -B -m unittest test_forecast_code test_forecast_ui
@@ -94,6 +94,6 @@ python3 -B -m unittest test_forecast test_forecast_ui test_forecast_code
 python3 -B forecast_demo.py --check
 ```
 
-The independent test sweeps integer counts and discards failed rules. It also tests synthetic cases where individual counts can be covered but no common rule exists. This AI-assisted simulation uses public aggregate counts and fixed group rates. The interval describes expected review demand under those assumptions. It does not predict the mix, guarantee realized performance or justify narrowing a real forecast.
+The independent test sweeps integer counts and discards failed rules. It also tests synthetic cases where individual counts can be covered but no common rule exists. This simulation uses public aggregate counts and fixed group rates. The interval describes expected review demand under those assumptions. It does not predict the mix, guarantee realized performance or justify narrowing a real forecast.
 
 **中文上手**　打开网页，点“中文”和“差 22 个名额”。看“固定预算能覆盖多少陌生动作？”这一栏。558 个复核名额只能覆盖 100 到 134 段陌生动作。把范围扩到 135 段需要 559 个名额。点“如果事先知道准确段数呢？”看为什么确定恰好 135 段时只需要 414 个名额。再点“刚好够用”，名额增至 580，能覆盖到 203 段。点“加人也不够”，第 604 段触及错误限制，增加名额无效。这些是公开数据下的模拟结果，不能为了让预算看起来够用而缩小真实预测范围。

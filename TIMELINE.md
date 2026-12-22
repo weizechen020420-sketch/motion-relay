@@ -56,4 +56,4 @@ In a valid snapshot, stored equals visible plus ready plus blocked. Ready counts
 
 切换到“最后才确认共 8 条”，退一步看为什么收齐仍要等结束标记。再切到“最后声称只有 7 条”，系统保留第 8 条并提示核对。英文摘要可选中复制，页面不会自动发送消息。
 
-AI-assisted implementation and tests. Data, clocks and shift boundaries are simulated. SQLite transactions and abrupt process exits are real. This checks a trusted local database at one instant. Visibility means the ordered table contains the event. Actual screen refresh, device latency and clinical use are outside the experiment.
+Data, clocks and shift boundaries are simulated. SQLite transactions and abrupt process exits are real. This checks a trusted local database at one instant. Visibility means the ordered table contains the event. Actual screen refresh, device latency and clinical use are outside the experiment.

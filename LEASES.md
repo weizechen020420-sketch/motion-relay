@@ -31,7 +31,7 @@ The check starts two child processes per trial, uses temporary databases and com
 - Complete only on 200 or 201 with a matching stream, payload, owner, generation and deadline. Reassignment increments the generation even when the worker name is reused. Deleting the lease and pending event is one transaction. A test interrupts the second deletion and checks rollback.
 - Retain a failed delivery until expiry. A 409 indicates an identity conflict and needs investigation before repeated retries. This example has no automatic quarantine or lease renewal.
 
-An old worker may still finish a request after expiry. The receiver must deduplicate retries. Delivery can be out of order. This AI-assisted local experiment uses real Python processes, SQLite files and synthetic labels with a virtual clock. It tests one forced interleaving, with no multi-host coordination, power-loss test, sustained throughput estimate or exactly-once guarantee.
+An old worker may still finish a request after expiry. The receiver must deduplicate retries. Delivery can be out of order. This local experiment uses real Python processes, SQLite files and synthetic labels with a virtual clock. It tests one forced interleaving, with no multi-host coordination, power-loss test, sustained throughput estimate or exactly-once guarantee.
 
 ## 中文上手
 
@@ -80,7 +80,7 @@ The trial uses real processes and synthetic messages with virtual seconds. It do
 3. Apply with `set_guard(db, True)`. The transaction rechecks the live state. A lock conflict is a reason to retry later. Treat a "leased event" integrity error from an old worker as a signal to stop that worker.
 4. To remove protection, stop assigning new work. Finish existing claims. Reclaim expired work with the same event identity. Stop the remaining workers and preview removal with `set_guard(db, False, dry_run=True)`. Apply with `set_guard(db, False)` only after all streams have zero leases. Removal drops only this trigger. It preserves the side table and sequence counters. No automatic repair deletes an unresolved row.
 
-This AI-assisted study models an accidental old acknowledgement. It assumes cooperative writers, the expected SQLite schema and the existing completion protocol. Anyone with unrestricted database write access could bypass the trigger. The concurrency tests also cover sqlite3.Row, so named-column reads no longer cause a valid confirmation to fail.
+This study models an accidental old acknowledgement. It assumes cooperative writers, the expected SQLite schema and the existing completion protocol. Anyone with unrestricted database write access could bypass the trigger. The concurrency tests also cover sqlite3.Row, so named-column reads no longer cause a valid confirmation to fail.
 
 ### 中文上手 · 升级失败怎么处理
 

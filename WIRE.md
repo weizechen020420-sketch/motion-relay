@@ -33,7 +33,7 @@ Skipping a reserved event permits out-of-order delivery. The [ordered timeline](
 
 ## Scope
 
-AI-assisted lab with synthetic labels, a virtual clock and a local HTTP adapter around Inbox.accept. These tests use real child processes, sockets and SQLite commits. A refused connection models an unavailable receiver. No physical network or wearable was disconnected. Each delivery runs at one fixed logical instant. Production work needs a fresh completion clock, authenticated transport and a retry policy. Run the unauthenticated server only on trusted loopback with disposable data.
+This lab uses synthetic labels, a virtual clock and a local HTTP adapter around Inbox.accept. These tests use real child processes, sockets and SQLite commits. A refused connection models an unavailable receiver. No physical network or wearable was disconnected. Each delivery runs at one fixed logical instant. Production work needs a fresh completion clock, authenticated transport and a retry policy. Run the unauthenticated server only on trusted loopback with disposable data.
 
 ## 中文上手
 

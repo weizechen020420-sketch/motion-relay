@@ -35,8 +35,8 @@ Either row yields the same 79 and 76. Across all seven activities the possible l
 
 ## Evidence and scope
 
-AI-assisted implementation and tests. This review reuses the public [aggregate matrices](neural.json) from [16 held-out wearer folds](NEURAL.md). Source credit goes to Barbara Bruno, Fulvio Mastrogiovanni and Antonio Sgorbissa, [UCI dataset 283](https://archive.ics.uci.edu/dataset/283/dataset+for+adl+recognition+with+wrist+worn+accelerometer). See [MODEL.md](MODEL.md) for attribution and reuse notes. No raw recordings or identifiers are included. This work adds a review rule and simulated pairings. It does not retrain either model, measure on-device performance, validate clinical use or switch the deployed classifier.
+This review reuses the public [aggregate matrices](neural.json) from [16 held-out wearer folds](NEURAL.md). Source credit goes to Barbara Bruno, Fulvio Mastrogiovanni and Antonio Sgorbissa, [UCI dataset 283](https://archive.ics.uci.edu/dataset/283/dataset+for+adl+recognition+with+wrist+worn+accelerometer). See [MODEL.md](MODEL.md) for attribution and reuse notes. No raw recordings or identifiers are included. This work adds a review rule and simulated pairings. It does not retrain either model, measure on-device performance, validate clinical use or switch the deployed classifier.
 
 ## 中文上手
 
-打开网页点“中文”。第一条滑杆从 2 调到 3，走路少认对 3 段，刚好达到允许的降幅。再调到 0，起床也会超限。第二条滑杆从 3 拖到 24，观察有多少段从错变对，抵消了从对变错的损失。两种模型各自的得分一直不变。数据来自公开评测，换版规则和配对是假设。AI 辅助制作，未执行真实上线。
+打开网页点“中文”。第一条滑杆从 2 调到 3，走路少认对 3 段，刚好达到允许的降幅。再调到 0，起床也会超限。第二条滑杆从 3 拖到 24，观察有多少段从错变对，抵消了从对变错的损失。两种模型各自的得分一直不变。数据来自公开评测，换版规则和配对是假设。未执行真实上线。

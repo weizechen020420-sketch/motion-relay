@@ -39,4 +39,4 @@ A fixed roster of N continuously ready streams gets a turn within N selections w
 
 打开演示点“中文”。先看第 2 轮，固定顺序只处理了 A，轮流处理已经让三台设备都有动作可见。点“看全部”，观察 A 完成得更晚，但总轮数没变。再勾选推迟 B1，确认 B2 不会抢先显示。测试通过只表示本地数据库里的事件和轮转位置能一起恢复。
 
-AI-assisted implementation. Synthetic device events, simulated polling rounds and local SQLite. The fixed scan can use multiple transactions per round while rotation uses one. The comparison measures visibility by polling round only. It does not establish latency, throughput, hardware behavior or clinical performance.
+Synthetic device events, simulated polling rounds and local SQLite. The fixed scan can use multiple transactions per round while rotation uses one. The comparison measures visibility by polling round only. It does not establish latency, throughput, hardware behavior or clinical performance.

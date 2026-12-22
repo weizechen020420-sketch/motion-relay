@@ -58,7 +58,7 @@ After the first event, use the [progress monitor](PROGRESS.md) to check for a st
 
 The reader opens one SQLite snapshot in read-only mode. It compares the earliest stored receiver time with the deadline. At the deadline, an absent event triggers SILENT and a present event timestamped at the deadline is ON_TIME. An event first seen later yields LATE. A known-late arrival retains its delay. A missing event before its deadline yields WAITING. The optional `--at` clock is for a matching test database. It cannot reconstruct the past. A matched timestamp later than the check time invalidates the result.
 
-AI-assisted implementation with synthetic motion, controlled receiver times and a real SQLite database. Assume trusted timestamps and retained history. The loopback lab supplies a simulated receiver clock. No hardware or real telemetry was used. The check cannot diagnose device failure, detect an outage after first contact or detect unregistered sessions. No background process, external notification or automatic retry is installed.
+This experiment uses synthetic motion, controlled receiver times and a real SQLite database. Assume trusted timestamps and retained history. The loopback lab supplies a simulated receiver clock. No hardware or real telemetry was used. The check cannot diagnose device failure, detect an outage after first contact or detect unregistered sessions. No background process, external notification or automatic retry is installed.
 
 ## 中文上手
 

@@ -1,6 +1,6 @@
 # Can the next shift resume a release?
 
-A teammate sees all five filenames and wants to continue. One file gained a newline. [Compare the snapshots](release.html) and inspect the decision before uploading anything. This is an AI-assisted engineering rehearsal using public project files and simulated ZIPs, commit IDs and faults.
+A teammate sees all five filenames and wants to continue. One file gained a newline. [Compare the snapshots](release.html) and inspect the decision before uploading anything. This is an engineering rehearsal using public project files and simulated ZIPs, commit IDs and faults.
 
 ## Reproduce offline
 
