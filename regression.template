@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Motion Relay · Activity regression review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f6;color:#132f3b;font:16px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1060px;width:94%;margin:auto}header,section,.line{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{padding:20px 0;letter-spacing:.09em;font-size:13px;font-weight:800}header strong{display:flex;align-items:center;gap:10px}
+svg{width:35px;height:30px}button,select{background:white;border:1px solid #aec3c8;padding:8px 14px;color:inherit;font:inherit;border-radius:7px;cursor:pointer}
+input{width:100%;accent-color:#087873;cursor:pointer}button:hover,select:hover{border-color:#087873}
+:focus-visible{outline:3px solid #3676ca;outline-offset:3px}
+article,section{padding:clamp(16px,3vw,32px);border:1px solid #d8e2e5;border-radius:15px;background:white;margin-bottom:16px}
+section{background:#102f3d;color:white;gap:32px}section div{flex:1}section p{color:#c5d8df;margin:10px 0 0}
+h1,h2,p{margin:0}h1{font-size:clamp(25px,3.2vw,38px);line-height:1.15;letter-spacing:-.025em}h2{font-size:21px;line-height:1.3}
+small,footer{font-size:14px;color:#49636e}.score{font-size:clamp(25px,3.2vw,36px);white-space:nowrap;color:#80e3d0}
+.panel{width:34%;min-width:238px;padding:16px;background:#1d414e;border-radius:10px}
+.panel p{font-size:14px;margin:0}.panel b{font-size:19px}
+.rule{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:20px 0}
+#result{border-left:4px solid #b13e26;padding:12px 16px;background:#fff1e9;color:#903117;border-radius:4px}
+#result.good{color:#096259;border-color:#097365;background:#e8f8f4}#reason{font-size:14px}
+.grid{display:grid;grid-template-columns:1.3fr .85fr 2fr .75fr .68fr;gap:10px;align-items:center;border-top:1px solid #e1eaeb;padding:10px 0;font-size:15px}
+.grid>*:nth-child(n+4){text-align:right}.grid.head{font-size:13px;color:#536b75;border:0}
+.axis{position:relative;background:#edf3f4;height:9px;border-radius:3px}.axis:before{content:"";position:absolute;background:#49636e;left:20%;top:-4px;bottom:-4px;width:1px}
+.bar{position:absolute;background:#08776d;height:9px;border-radius:2px}.minus{background:#c4502d}.flag{color:#a6361a;font-weight:700}
+.pair{margin:16px 0 12px;display:flex;gap:2px;height:22px}.pair span{border-radius:3px}
+.key{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;font-size:14px}.key b{display:block;font-size:24px}
+#detail{margin:12px 0 20px}footer{padding:4px 6px 32px}a{color:#096b67}
+@media(max-width:710px){section{display:block}.panel{width:100%;margin-top:16px;min-width:0}.rule{grid-template-columns:1fr;gap:12px}.grid{grid-template-columns:1.25fr 1fr .9fr .65fr;font-size:13px;gap:5px}.grid>*:nth-child(3){display:none}.grid.head{font-size:12px}.key{grid-template-columns:1fr 1fr}article>.line{align-items:start;flex-direction:column}header{font-size:11px}h2{font-size:19px}}
+</style></head>
+<body><main>
+<header><strong><svg aria-hidden="true" viewBox="0 0 36 30"><path d="M1 16H9L14 4L20 26L25 12L29 16H35" fill="none" stroke="#08776d" stroke-width="3"/></svg>MOTION RELAY / <span data-zh="模型评测">MODEL REVIEW</span></strong><button id="lang" type="button">中文</button></header>
+<section><div><h1 data-zh="多认对了 26 段动作，能换模型了吗？">26 more correct. Ready to switch?</h1>
+<p data-zh="把 16 名佩戴者的手腕动作逐人留出测试。比较使用同样 67 个特征的最近中心模型和神经网络。">Each of 16 wearers was held out in turn. Compare a centroid model and a neural network using the same 67 wrist features.</p></div>
+<aside class="panel"><p data-zh="705 段动作中的正确数">Correct out of 705 clips</p><strong class="score">552 → 578</strong><p>78.30% → 81.99%</p></aside></section>
+<article><h2 data-zh="01　设定每种动作允许的降幅">01　Set the maximum drop per activity</h2>
+<small data-zh="总正确数不能减少。每种动作的识别率降幅都不能超过你设的上限。试试把 2 改成 3。">Total hits must hold or rise. Each activity must stay within the limit. Try moving from 2 to 3.</small>
+<div class="rule"><div><div class="line"><label for="limit" data-zh="最多下降（百分点）">Allowed drop in percentage points</label><b id="readout">2</b></div>
+<input type="range" id="limit" min="0" max="5" step="1" value="2"><div class="line"><small>0</small><small>5</small></div></div>
+<div id="result" aria-live="polite"><b id="decision"></b><p id="reason"></p></div></div>
+<div class="grid head"><span data-zh="真实动作">Activity</span><span data-zh="答对段数">Hits</span><span data-zh="识别率变化">Recall change</span><span data-zh="百分点">Points</span><span data-zh="判定">Check</span></div>
+<div id="rows"></div>
+<small data-zh="第一列数字是原模型与新模型的正确数。每行变化按该动作的实际段数计算，判定使用未舍入数值。">Hits show the centroid then the network. Changes use the number of clips for each true activity. The check uses unrounded counts.</small></article>
+<article><div class="line"><h2 data-zh="02　原来认对、现在认错的有多少？">02　How many old hits became errors?</h2>
+<select id="activity" aria-label="Activity / 动作"></select></div>
+<p id="detail"></p>
+<div class="line"><label for="lost" data-zh="假设有多少段从对变错">Assumed hits that became errors</label><b id="chosen"></b></div>
+<input type="range" id="lost" min="3" max="24" value="3">
+<div class="pair" aria-hidden="true"><span id="s0" style="background:#08776d"></span><span id="s1" style="background:#c4502d"></span><span id="s2" style="background:#4879ca"></span><span id="s3" style="background:#9eafb9"></span></div>
+<div class="key" aria-live="polite"><div><span data-zh="两次都对">Both right</span><b id="v0"></b></div><div class="flag"><span data-zh="从对变错">Lost</span><b id="v1"></b></div><div><span data-zh="从错变对">Recovered</span><b id="v2"></b></div><div><span data-zh="两次都错">Both wrong</span><b id="v3"></b></div></div>
+<p style="margin-top:16px" data-zh="拖动滑杆，两种模型各自的总分保持不变。七种动作合计，可能有 4 到 127 段从对变错。要知道具体数字，得把同一段动作的两次预测逐一配对。">Move the slider. Both scores stay fixed. Across all activities, 4 to 127 previous hits could have become errors. We need predictions paired by clip to know how many actually did.</p>
+</article>
+<footer><p data-zh="AI 辅助制作。公开评测的汇总计数，模拟换版规则和配对。没有重新训练、设备实测或临床验证。此页面不会部署模型。">AI-assisted. Public evaluation counts with simulated rules and pairings. No retraining, hardware testing or clinical validation here. This page never deploys a model.</p>
+<a href="https://github.com/weizechen020420-sketch/motion-relay/blob/2e47ff37169239e4dc4bbf984891cfc4c69752dd/neural.json">neural.json</a> · UCI 283 · Bruno, Mastrogiovanni &amp; Sgorbissa · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
+</main>
+<script>
+"use strict";
+const report=@@DATA@@;
+const el=id=>document.getElementById(id);
+const names={walk:["Walking","走路"],getup_bed:["Getting out of bed","起床"],standup_chair:["Standing up","从椅子起身"],drink_glass:["Drinking","喝水"],sitdown_chair:["Sitting down","坐下"],climb_stairs:["Climbing stairs","上楼"],pour_water:["Pouring water","倒水"]};
+let zh=false;
+const tr=(en,cn)=>zh?cn:en;
+const nameFor=r=>names[r.label][Number(zh)];
+const labels=Array.from(document.querySelectorAll("[data-zh]"),e=>[e,e.textContent]);
+const limit=el("limit"), activity=el("activity"), lost=el("lost");
+function review(){
+  const cap=Number(limit.value), failures=[];
+  el("readout").textContent=String(cap);
+  el("rows").innerHTML=report.rows.map(r=>{
+    const diff=100*(r.new-r.base)/r.n, blocked=100*(r.base-r.new)>cap*r.n;
+    if(blocked) failures.push(nameFor(r));
+    const bar='<div class="axis"><div class="bar '+(diff<0?'minus':'')+'" style="left:'+(20+Math.min(0,diff)*4)+'%;width:'+Math.abs(diff)*4+'%"></div></div>';
+    return '<div class="grid"><span>'+nameFor(r)+'</span><span>'+r.base+' → '+r.new+'</span>'+bar+'<span>'+(diff>0?'+':'')+diff.toFixed(2)+'</span><span class="'+(blocked?'flag':'')+'">'+(blocked?tr("Hold","超限"):tr("OK","通过"))+'</span></div>';
+  }).join("");
+  const ok=report.new>=report.base && failures.length===0;
+  el("result").className=ok?"good":"";
+  el("decision").textContent=ok?tr("Pass this rule","通过模拟检查"):tr("Hold for review","暂缓换版");
+  el("reason").textContent=ok?tr("All seven activities meet the limit.","七种动作都符合上限。"):tr("Over the limit · ","超过允许降幅的动作有 ")+failures.join(zh?"、":", ");
+}
+function overlap(reset){
+  const r=report.rows[Number(activity.value)];
+  lost.min=r.lo; lost.max=r.hi;
+  if(reset) lost.value=String(r.lo);
+  const x=Number(lost.value);
+  el("chosen").textContent=String(x);
+  el("detail").textContent=tr(
+    "Of "+r.n+" clips, the scores were "+r.base+" and "+r.new+". Between "+r.lo+" and "+r.hi+" previous hits could have been lost.",
+    "共 "+r.n+" 段，原模型答对 "+r.base+" 段，新模型答对 "+r.new+" 段。从对变错的可能有 "+r.lo+" 到 "+r.hi+" 段。");
+  [r.base-x,x,r.new-r.base+x,r.n-r.new-x].forEach((n,i)=>{
+    el("v"+i).textContent=String(n);
+    el("s"+i).style.width=(100*n/r.n)+"%";
+  });
+}
+function render(reset){
+  document.documentElement.lang=zh?"zh-CN":"en";
+  el("lang").textContent=zh?"English":"中文";
+  labels.forEach(([e,en])=>e.textContent=tr(en,e.dataset.zh));
+  const current=reset?"0":activity.value;
+  activity.innerHTML=report.rows.map((r,i)=>'<option value="'+i+'">'+nameFor(r)+'</option>').join("");
+  activity.value=current;
+  review(); overlap(reset);
+}
+limit.oninput=review;
+activity.onchange=()=>overlap(true);
+lost.oninput=()=>overlap(false);
+el("lang").onclick=()=>{zh=!zh;render(false)};
+render(true);
+</script></body></html>
