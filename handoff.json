@@ -1,0 +1,112 @@
+{
+  "synthetic": true,
+  "schema": 1,
+  "cases": [
+    {
+      "snapshot": {
+        "now": 1793512798,
+        "pending": 1,
+        "ready": 1,
+        "active": 0,
+        "expired": 0,
+        "orphan": 0,
+        "next_expiry": null,
+        "action": "SEND"
+      },
+      "observed": {
+        "UTC": "2026-11-01T05:59:58+00:00",
+        "America/New_York": "2026-11-01T01:59:58-04:00",
+        "Europe/London": "2026-11-01T05:59:58+00:00",
+        "Asia/Hong_Kong": "2026-11-01T13:59:58+08:00"
+      },
+      "earliest_active_expiry": null,
+      "seconds_until_active_expiry": null
+    },
+    {
+      "snapshot": {
+        "now": 1793512798,
+        "pending": 1,
+        "ready": 0,
+        "active": 1,
+        "expired": 0,
+        "orphan": 0,
+        "next_expiry": 1793512803,
+        "action": "WAIT"
+      },
+      "observed": {
+        "UTC": "2026-11-01T05:59:58+00:00",
+        "America/New_York": "2026-11-01T01:59:58-04:00",
+        "Europe/London": "2026-11-01T05:59:58+00:00",
+        "Asia/Hong_Kong": "2026-11-01T13:59:58+08:00"
+      },
+      "earliest_active_expiry": {
+        "UTC": "2026-11-01T06:00:03+00:00",
+        "America/New_York": "2026-11-01T01:00:03-05:00",
+        "Europe/London": "2026-11-01T06:00:03+00:00",
+        "Asia/Hong_Kong": "2026-11-01T14:00:03+08:00"
+      },
+      "seconds_until_active_expiry": 5
+    },
+    {
+      "snapshot": {
+        "now": 1793512803,
+        "pending": 1,
+        "ready": 0,
+        "active": 0,
+        "expired": 1,
+        "orphan": 0,
+        "next_expiry": null,
+        "action": "RECLAIM"
+      },
+      "observed": {
+        "UTC": "2026-11-01T06:00:03+00:00",
+        "America/New_York": "2026-11-01T01:00:03-05:00",
+        "Europe/London": "2026-11-01T06:00:03+00:00",
+        "Asia/Hong_Kong": "2026-11-01T14:00:03+08:00"
+      },
+      "earliest_active_expiry": null,
+      "seconds_until_active_expiry": null
+    },
+    {
+      "snapshot": {
+        "now": 1793512804,
+        "pending": 0,
+        "ready": 0,
+        "active": 0,
+        "expired": 0,
+        "orphan": 0,
+        "next_expiry": null,
+        "action": "CLEAR"
+      },
+      "observed": {
+        "UTC": "2026-11-01T06:00:04+00:00",
+        "America/New_York": "2026-11-01T01:00:04-05:00",
+        "Europe/London": "2026-11-01T06:00:04+00:00",
+        "Asia/Hong_Kong": "2026-11-01T14:00:04+08:00"
+      },
+      "earliest_active_expiry": null,
+      "seconds_until_active_expiry": null
+    },
+    {
+      "snapshot": {
+        "now": 1793512799,
+        "pending": 0,
+        "ready": 0,
+        "active": 0,
+        "expired": 0,
+        "orphan": 1,
+        "next_expiry": null,
+        "action": "INVESTIGATE"
+      },
+      "observed": {
+        "UTC": "2026-11-01T05:59:59+00:00",
+        "America/New_York": "2026-11-01T01:59:59-04:00",
+        "Europe/London": "2026-11-01T05:59:59+00:00",
+        "Asia/Hong_Kong": "2026-11-01T13:59:59+08:00"
+      },
+      "earliest_active_expiry": null,
+      "seconds_until_active_expiry": null
+    }
+  ],
+  "retry_code": 200
+}

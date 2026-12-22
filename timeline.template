@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>Motion Relay · Timeline handoff</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3f3;color:#153742;font:16px/1.52 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:950px;width:93%;margin:auto;padding:22px 0}header,.controls,.line,.step{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{font-size:13px;font-weight:750;letter-spacing:.09em}h1{font-size:clamp(28px,4.6vw,43px);letter-spacing:-.035em;line-height:1.1;margin:26px 0 10px}
+p{margin:5px 0 15px}button,select{background:white;border:1px solid #b4c7ca;border-radius:8px;padding:9px 13px;cursor:pointer;color:inherit;font:inherit}
+button:hover,select:hover{border-color:#08665f}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid #3274bc;outline-offset:2px}
+.controls{flex-wrap:wrap;margin:20px 0 12px}input{accent-color:#08766a;min-width:0;flex:1}
+article,.panel{background:white;border:1px solid #d9e2e2;border-radius:16px;padding:clamp(14px,3vw,25px);margin:14px 0}
+.panel{background:#113743;color:#fff}.panel .line{align-items:flex-start;flex-wrap:wrap}
+#flag{background:#ffe8ba;color:#7d4200;font-size:14px;font-weight:bold;padding:4px 12px;border-radius:12px}
+#flag.good{background:#bef5df;color:#105946}#flag.bad{background:#ffddd7;color:#8d3019}
+#action{font-size:clamp(18px,2.6vw,24px);line-height:1.35;margin:16px 0}
+.clocks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;border-top:1px solid #3b5e68;padding-top:14px}
+.clocks b{display:block;color:#9ce7d0;font-size:clamp(17px,2.7vw,25px)}.clocks small{font-size:13px}
+h2{font-size:19px;margin:0}small,footer{font-size:14px}footer{color:#486267;margin:14px 4px}
+.row{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:7px 0 14px}.row span{text-align:center;font-weight:750;padding:10px 0;border-radius:6px}
+.ok{background:#d1f1e7;color:#055948}.wait{background:#ffe7bc;color:#824708}.empty{background:#edf0f3;color:#59666a}.extra{background:#ffdad5;color:#952f1d}
+#legend{font-size:14px;color:#465f66;margin-bottom:0}#brief{display:block;width:100%;font:14px/1.55 ui-monospace,monospace;background:#eff5f5;border-radius:8px;border:0;padding:12px;margin-top:12px;resize:vertical;color:inherit}
+@media(max-width:585px){.controls{display:block}.controls select{display:block;width:100%;margin-top:5px}button{padding:8px}.step{gap:6px}.clocks{gap:5px}.clocks small{font-size:11px}.row{gap:4px}.line{flex-wrap:wrap}.panel{padding:15px}}
+</style></head><body><main>
+<header><span>MOTION RELAY　/　01 NOV 2026</span><button id="lang">中文</button></header>
+<h1 data-zh="数据收齐了，时间线就完整了吗？">All events received. Can we close the case?</h1>
+<p data-zh="手环发来 8 条动作。第 3 条迟到，接收进程刚把它写入数据库就退出了。拖动滑杆，判断下一班该处理什么。">A tracker sends eight events. Event 3 arrives late. The receiver exits just after saving it. Move through the replay to decide what the next shift should do.</p>
+<div class="controls"><label for="mode" data-zh="设备发来的结束标记">End marker from the tracker</label>
+<select id="mode"><option value="early" data-zh="起初就确认共 8 条">Eight confirmed at the start</option><option value="late" data-zh="最后才确认共 8 条">Eight confirmed at the end</option><option value="conflict" data-zh="最后声称只有 7 条">Only seven claimed at the end</option></select></div>
+<div class="step"><button id="prev" data-zh="上一步">Back</button><label id="pos" for="frame"></label><input type="range" min="0" max="6" value="2" step="1" id="frame"><button id="next" data-zh="下一步">Next</button></div>
+<div class="panel" aria-live="polite">
+<div class="line"><strong id="event"></strong><span id="flag"></span></div>
+<div id="action"></div>
+<div class="clocks"><div>UTC<b id="utc"></b><small>UTC+00:00</small></div><div><span data-zh="纽约">New York</span><b id="ny"></b><small id="offset"></small></div><div><span data-zh="香港">Hong Kong</span><b id="hk"></b><small>UTC+08:00</small></div></div>
+</div>
+<article>
+<div class="line"><h2 data-zh="数据库已保存">Stored in receiver</h2><b id="stored"></b></div>
+<div class="row" id="inbox"></div>
+<div class="line"><h2 data-zh="按顺序可显示">Visible in order</h2><b id="visible"></b></div>
+<div class="row" id="screen"></div>
+<p id="counts"></p>
+<p id="legend" data-zh="数字为动作编号。✓ 已显示　+ 可处理　… 被缺号挡住　– 未收到　! 超出标记">Event numbers · ✓ visible　+ ready　… blocked by gap　– missing　! past marker</p>
+</article>
+<article>
+<div class="line"><h2 data-zh="英文交接摘要">Shift note in English</h2><button id="select" data-zh="选中文字">Select text</button></div>
+<textarea id="brief" readonly rows="5" aria-label="Shift note / 交接摘要"></textarea>
+</article>
+<footer data-zh="AI 辅助。回放 3 次本地 SQLite 实验，进程真实退出，动作与时间均为模拟。可显示指有序表已写入，不代表用户屏幕已刷新。页面离线运行，不会发送消息。">AI-assisted replay of three local SQLite experiments with real process exits and synthetic events and clocks. Visible means present in the ordered table. Screen refresh is unmeasured. This offline page sends nothing.</footer>
+</main>
+<script>
+"use strict";
+const data=@@REPORT@@;
+const el=id=>document.getElementById(id);
+const labels=Array.from(document.querySelectorAll("[data-zh]"),e=>[e,e.textContent]);
+const frame=el("frame"), mode=el("mode");
+let zh=false;
+const t=(en,cn)=>zh?cn:en;
+const set=(id,s)=>{el(id).textContent=s};
+const events=[
+ ["Event 3 missing","缺少第 3 条"],["Event 4 retried","第 4 条重复送达"],["Event 3 saved · process exits","第 3 条入库，进程退出"],
+ ["Worker resumes","接手进程启动"],["Next two events processed","继续处理两条"],["All eight in order","已按顺序显示 8 条"],["End marker received","收到结束标记"]];
+const actions={
+ GAP:["Check the missing event. Keep later events in order.","检查缺失的动作，保留后续数据，别跳号。"],
+ DRAIN:["Resume the ordered worker. No device resend needed.","继续运行接收端的排序程序。设备无需重发。"],
+ OPEN:["Wait for the end marker before closing.","还没确认设备一共发了几条，等结束标记。"],
+ COMPLETE:["Close this case. The timeline matches the end marker.","可以结案，时间线与结束标记一致。"],
+ CONFLICT:["Investigate the count mismatch. Keep event 8.","核对总数冲突。保留第 8 条，别直接删除。"]};
+function paint(){
+ const i=Number(frame.value), f=data[mode.value][i], j=Number(zh);
+ el("prev").disabled=i===0;el("next").disabled=i===6;
+ set("pos",(i+1)+" / 7"); set("event",events[i][j]); set("flag",f.status);
+ el("flag").className=f.status==="COMPLETE"?"good":f.status==="CONFLICT"?"bad":"";
+ set("action",actions[f.status][j]);
+ ["utc","ny","hk"].forEach((id,k)=>set(id,f.times[k].slice(11,16)));
+ set("offset","UTC"+f.times[1].slice(-6));
+ const expected=f.expected??"?";
+ set("stored",f.stored+" / "+expected);set("visible",f.visible+" / "+expected);
+ set("counts",t("Ready ","可处理 ")+f.ready+t("　Blocked ","　因缺号等待 ")+f.blocked+t("　First missing ","　首个缺号 ")+(f.missing??"—"));
+ for(const id of ["inbox","screen"]){
+   el(id).innerHTML=Array.from({length:8},(_,k)=>{
+     const n=k+1;
+     let state=["empty","–"];
+     if(f.keys.includes(n)){
+       if(f.expected!==null && n>f.expected)state=["extra","!"];
+       else if(n<=f.visible)state=["ok","✓"];
+       else if(id==="inbox")state=["wait",n<=f.visible+f.ready?"+":"…"];
+       else state=["empty","·"];
+     }
+     return '<span class="'+state[0]+'">'+state[1]+n+'</span>';
+   }).join("");
+ }
+ el("brief").value=["SIMULATION · "+f.times[0]+" · "+f.status,
+ "Stored "+f.stored+" | Visible "+f.visible+" | Expected "+expected,
+ "Ready "+f.ready+" | Blocked "+f.blocked+" | First missing "+(f.missing??"none observed"),
+ actions[f.status][0]].join("\n");
+}
+el("prev").onclick=()=>{frame.value=Math.max(0,Number(frame.value)-1);paint()};
+el("next").onclick=()=>{frame.value=Math.min(6,Number(frame.value)+1);paint()};
+frame.oninput=paint;
+mode.onchange=()=>{frame.value=6;paint()};
+el("select").onclick=()=>el("brief").select();
+el("lang").onclick=()=>{
+ zh=!zh;document.documentElement.lang=zh?"zh-CN":"en";set("lang",zh?"English":"中文");
+ labels.forEach(([e,en])=>e.textContent=t(en,e.dataset.zh));paint();
+};
+paint();
+</script></body></html>

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>Motion Relay · Sharing a receiver</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f4;color:#11313a;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{margin:auto;width:min(94%,970px);padding:24px 0}header,form,.controls,section,.racks{display:flex;gap:16px;align-items:center;justify-content:space-between}
+header{letter-spacing:.08em;font-size:13px;font-weight:800}button,select{background:white;font:inherit;color:inherit;border:1px solid #a5b9bb;border-radius:8px;padding:7px 12px;cursor:pointer}
+:focus-visible{outline:3px solid #397bd9;outline-offset:3px}button:hover{border-color:#136358}
+h1{font-size:clamp(26px,4.1vw,41px);line-height:1.15;letter-spacing:-.03em;margin:28px 0 10px}p{margin:6px 0 18px}
+form{flex-wrap:wrap;margin:18px 0}label{cursor:pointer;font-weight:600}input{accent-color:#08685a;vertical-align:middle}
+input[type=checkbox]{width:18px;height:18px}section{padding:22px;background:#0c3340;color:white;border-radius:16px}
+section p{margin:0;color:#bfd9db;font-size:14px}section strong{font-size:clamp(24px,3vw,35px);color:#99ecd1;display:block}
+.controls{margin:22px 0 10px;flex-wrap:wrap}.controls input{flex:1;min-width:82px;margin:0}
+.racks{align-items:stretch;gap:12px}.card{background:white;border:1px solid #d7e1e0;border-radius:14px;padding:16px;flex:1;min-width:0}
+h2{margin:0 0 10px;font-size:18px}.row{display:grid;grid-template-columns:2em 1fr 1fr;gap:6px;margin-top:6px;align-items:center;text-align:center}
+.row span{padding:5px;border-radius:6px;font-weight:700}.row b{color:#597075;font-size:14px}.a{background:#e1e9ef;color:#304d62}.b{background:#ffebce;color:#874808}.c{background:#bdf3e5;color:#075547}
+.row.current b{color:#102a34;border:2px solid #177a6a;border-radius:6px}.row.future span{background:#f1f4f5;color:#65767b}
+aside{margin:18px 0;padding:15px;border-left:4px solid #118272;background:#e6f2ef}footer{font-size:14px;color:#495f65}small{display:block;min-height:23px;color:#425e63}
+@media(max-width:600px){main{padding:16px 0}section{gap:10px;padding:14px}section p{font-size:12px}.card{padding:9px}.row{grid-template-columns:1.5em 1fr 1fr;font-size:13px;gap:3px}.row span{padding:5px 0}h2{font-size:15px}.racks{gap:6px}small{font-size:12px}.controls{gap:6px;font-size:14px}.controls button{padding:6px}form{gap:9px;font-size:14px}}
+</style></head>
+<body><main>
+<header><span>MOTION RELAY　/　SQLITE</span><button id="lang">中文</button></header>
+<h1 id="title"></h1><p id="intro"></p>
+<form>
+<label><span id="size"></span> <select id="burst"><option>4</option><option selected>12</option><option>24</option></select></label>
+<label><input type="checkbox" id="gap"> <span id="delay"></span></label>
+</form>
+<section aria-live="polite">
+<div><p id="first"></p><strong id="gain"></strong></div>
+<div><p id="finished"></p><strong id="cost"></strong></div>
+<div><p id="all"></p><strong id="duration"></strong></div>
+</section>
+<div class="controls"><label for="tick" id="clock"></label><input id="tick" type="range" min="1" max="8" value="2"><button id="start"></button><button id="end"></button></div>
+<div class="racks">
+<div class="card"><h2 id="fixedTitle"></h2><small id="old"></small><div id="fixed"></div></div>
+<div class="card"><h2 id="rotateTitle"></h2><small id="new"></small><div id="rotate"></div></div>
+</div>
+<aside id="explain"></aside>
+<footer id="scope"></footer>
+</main>
+<script>
+"use strict";
+const traces={"12-0": {"fixed": [["A1", "A2"], ["A3", "A4"], ["A5", "A6"], ["A7", "A8"], ["A9", "A10"], ["A11", "A12"], ["B1", "B2"], ["C1", "C2"]], "rotate": [["A1", "B1"], ["C1", "A2"], ["B2", "C2"], ["A3", "A4"], ["A5", "A6"], ["A7", "A8"], ["A9", "A10"], ["A11", "A12"]]}, "12-1": {"fixed": [["A1", "A2"], ["A3", "A4"], ["A5", "A6"], ["A7", "A8"], ["A9", "A10"], ["A11", "A12"], ["B1", "B2"], ["C1", "C2"]], "rotate": [["A1", "C1"], ["A2", "C2"], ["A3", "B1"], ["A4", "B2"], ["A5", "A6"], ["A7", "A8"], ["A9", "A10"], ["A11", "A12"]]}, "24-0": {"fixed": [["A1", "A2"], ["A3", "A4"], ["A5", "A6"], ["A7", "A8"], ["A9", "A10"], ["A11", "A12"], ["A13", "A14"], ["A15", "A16"], ["A17", "A18"], ["A19", "A20"], ["A21", "A22"], ["A23", "A24"], ["B1", "B2"], ["C1", "C2"]], "rotate": [["A1", "B1"], ["C1", "A2"], ["B2", "C2"], ["A3", "A4"], ["A5", "A6"], ["A7", "A8"], ["A9", "A10"], ["A11", "A12"], ["A13", "A14"], ["A15", "A16"], ["A17", "A18"], ["A19", "A20"], ["A21", "A22"], ["A23", "A24"]]}, "24-1": {"fixed": [["A1", "A2"], ["A3", "A4"], ["A5", "A6"], ["A7", "A8"], ["A9", "A10"], ["A11", "A12"], ["A13", "A14"], ["A15", "A16"], ["A17", "A18"], ["A19", "A20"], ["A21", "A22"], ["A23", "A24"], ["B1", "B2"], ["C1", "C2"]], "rotate": [["A1", "C1"], ["A2", "C2"], ["A3", "B1"], ["A4", "B2"], ["A5", "A6"], ["A7", "A8"], ["A9", "A10"], ["A11", "A12"], ["A13", "A14"], ["A15", "A16"], ["A17", "A18"], ["A19", "A20"], ["A21", "A22"], ["A23", "A24"]]}, "4-0": {"fixed": [["A1", "A2"], ["A3", "A4"], ["B1", "B2"], ["C1", "C2"]], "rotate": [["A1", "B1"], ["C1", "A2"], ["B2", "C2"], ["A3", "A4"]]}, "4-1": {"fixed": [["A1", "A2"], ["A3", "A4"], ["B1", "B2"], ["C1", "C2"]], "rotate": [["A1", "C1"], ["A2", "C2"], ["A3", "B1"], ["A4", "B2"]]}};
+const el=id=>document.getElementById(id);
+let zh=false;
+const t=(a,b)=>zh?b:a;
+const set=(id,value)=>{el(id).textContent=value};
+function render(){
+ const gap=el("gap").checked, burst=el("burst").value;
+ const {fixed,rotate}=traces[burst+"-"+Number(gap)];
+ const tick=el("tick"), total=fixed.length;
+ tick.max=total;
+ tick.value=Math.min(total,Number(tick.value));
+ const n=Number(tick.value);
+ document.documentElement.lang=zh?"zh-CN":"en";
+ set("lang",t("中文","English"));
+ set("title",t("Can one busy tracker delay the others?","一台手环积压，会让其他手环一直等吗？"));
+ set("intro",t("A sends a backlog. B and C send two events each. Each round has two slots. The worker exits after round 1 and a new worker takes over. Compare the first C event and the last A event.","A 集中补发，B 和 C 各发两条。每轮只能处理两条。第 1 轮提交后进程退出，由新进程接手。对比 C 的第一条和 A 的最后一条分别在哪一轮出现。"));
+ set("size",t("A backlog","A 积压条数"));
+ set("delay",t("Delay B1 until round 3","B1 推迟到第 3 轮到达"));
+ set("first",t("C first displayed · round","C 首次显示轮次"));
+ set("finished",t("A finishes · round","A 完成轮次"));
+ set("all",t("All done · round","全部完成轮次"));
+ const compare=event=>[fixed,rotate].map(rows=>rows.findIndex(row=>row.includes(event))+1).join(" → ");
+ set("gain",compare("C1")); set("cost",compare("A"+burst)); set("duration",total+" → "+rotate.length);
+ set("clock",t("Round ","当前轮次 ")+n+" / "+total);
+ set("start",t("Restart","回到首轮"));set("end",t("Show all","看全部"));
+ set("fixedTitle",t("Fixed order","固定顺序"));
+ set("rotateTitle",t("Round robin","轮流处理"));
+ for(const [id,rows,target] of [["fixed",fixed,"old"],["rotate",rotate,"new"]]){
+   const events=rows.slice(0,n).flat();
+   set(target,["A","B","C"].map(key=>key+" × "+events.filter(s=>s[0]===key).length).join("　"));
+   el(id).innerHTML=rows.map((row,i)=>'<div class="row '+(i+1===n?'current':i>=n?'future':'')+'"><b>'+(i+1)+'</b>'+row.map(v=>'<span class="'+v[0].toLowerCase()+'">'+(i>=n?'·':v)+'</span>').join('')+'</div>').join('');
+ }
+ set("explain",gap?t("B2 is present but blocked until B1 arrives. A and C keep moving. B1 becomes eligible in round 3. Each tracker keeps its own sequence.","B2 已到，必须等 B1。A 和 C 继续处理，到第 3 轮 B1 才能加入。每台手环内部仍按编号显示。"):t("A fixed scan always starts at A. The rotating worker saves its position together with the events. After A1 and B1, the next worker starts at C1. A finishes later, while the total round count stays the same.","固定顺序每轮都从 A 开始。轮流处理会把进度和动作一起保存。上一轮处理完 A1、B1，重启后就从 C1 接着处理。代价是 A 更晚完成，总轮数相同。"));
+ set("scope",t("AI-assisted offline replay of 12 local SQLite runs with real process exits. Device events and rounds are synthetic. Round counts measure scheduling, not elapsed time. No hardware or clinical validation.","AI 辅助。页面回放 12 次本地 SQLite 实验，进程真实退出。设备数据与轮次为模拟，轮次不能换算成真实耗时。未做硬件或临床验证。"));
+}
+el("gap").onchange=el("burst").onchange=()=>{el("tick").value=2;render()};
+el("tick").oninput=render;
+el("start").onclick=()=>{el("tick").value=1;render()};
+el("end").onclick=()=>{el("tick").value=el("tick").max;render()};
+el("lang").onclick=()=>{zh=!zh;render()};
+render();
+</script></body></html>

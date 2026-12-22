@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "synthetic": true,
+  "workers": 2,
+  "cases": [
+    {
+      "mode": "snapshot",
+      "selected": [
+        1,
+        1
+      ],
+      "codes": [
+        200,
+        201
+      ],
+      "stored": [
+        1
+      ],
+      "cleared": 1,
+      "pending": [
+        2
+      ]
+    },
+    {
+      "mode": "leased",
+      "selected": [
+        1,
+        2
+      ],
+      "codes": [
+        201,
+        201
+      ],
+      "stored": [
+        1,
+        2
+      ],
+      "cleared": 2,
+      "pending": []
+    },
+    {
+      "mode": "crash",
+      "selected": [
+        1,
+        2
+      ],
+      "codes": [
+        201,
+        201
+      ],
+      "stored": [
+        1,
+        2
+      ],
+      "cleared": 1,
+      "pending": [
+        1
+      ],
+      "recovery": {
+        "blocked_at": 14,
+        "reclaimed_at": 15,
+        "seq": 1,
+        "generation": 2,
+        "code": 200,
+        "first_seen": 10,
+        "remaining": 0
+      }
+    }
+  ]
+}

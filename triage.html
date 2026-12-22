@@ -1,0 +1,132 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'">
+<title>Motion Relay · AI handoff evaluation</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5ef;color:#103033;font:16px/1.55 system-ui,sans-serif}
+main,header div{width:min(920px,93%);margin:auto}header{background:#103033;color:#c4fac0;padding:16px 0;font-weight:700}
+main{padding:28px 0}h1{font-size:clamp(2rem,5vw,3.5rem);letter-spacing:-.05em;line-height:1.08;margin:0}
+h2{font-size:1.25rem}p{max-width:80ch}article,details{background:white;padding:16px 20px;border:1px solid #d5dfd7;border-radius:12px;margin:10px 0}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:8px;border-bottom:1px solid #d5dfd7}th:first-child{text-align:left}
+article tbody tr:nth-child(n+3){background:#e1f3e4}section{background:#103033;color:#f5fff5;padding:15px 20px;border-radius:12px}
+section b{color:#afeaa3}summary{cursor:pointer;font-weight:600;overflow-wrap:anywhere}footer{margin:24px 0;color:#48605e}a{color:#10604f}
+@media(max-width:630px){article,details{padding:12px}td,th{padding:6px 4px;font-size:.8rem}}
+</style></head><body><header><div>Motion Relay &nbsp; / &nbsp; AI handoff evaluation</div></header>
+<main><h1>Would you close this incident?</h1>
+<p>14 synthetic cases · One blind AI response · Three rule-based comparisons. Both the action and its supporting evidence must match.</p>
+<article><div class="scroll"><table><thead><tr><th>Method</th><th>Exact</th><th>False match</th><th>Wrong dispatch</th></tr></thead>
+<tbody><tr><th>Queue + issued</th><td>9 / 14</td>
+        <td>3</td><td>1</td></tr><tr><th>Queue + totals</th><td>11 / 14</td>
+        <td>1</td><td>1</td></tr><tr><th>Full rules</th><td>14 / 14</td>
+        <td>0</td><td>0</td></tr><tr><th>AI · one run</th><td>14 / 14</td>
+        <td>0</td><td>0</td></tr></tbody></table></div>
+<p lang="zh-CN">从上到下分别为只看队列和分配数、补充收发数量、完整规则、一次 AI 盲测。后三列分别是动作和理由全对、误报已对上、错误发送或接管。</p></article>
+<section><b>Try T05 and T12</b>
+<p lang="zh-CN">T05 的收发总数相同，但缺一条又多一条。T12 的队列里有一条可以发送，接收端却已经有同编号、不同内容的消息。两种情况都应先排查。</p>
+<p>Full rules and the AI receive richer evidence than the first two methods. This small exercise does not establish a model advantage or a production success rate.</p></section>
+<h2>Inspect a decision · 展开查看动作和依据</h2>
+<p>Zero counts are hidden except for issued and stored. Each row is a separate database pair.</p>
+<details><summary>T05 &nbsp; issued 3 · stored 3 · confirmed 2 · missing 1 · unexpected 1</summary>
+        <p>Reference · <b>INVESTIGATE</b> — missing, unexpected</p>
+        <div class="scroll"><table><thead><tr><th>Method</th><th>Action</th><th>Evidence</th><th>Exact</th></tr></thead>
+        <tbody><tr><th>Queue + issued</th><td>MATCH</td>
+            <td>matched</td><td>×</td></tr><tr><th>Queue + totals</th><td>MATCH</td>
+            <td>matched</td><td>×</td></tr><tr><th>Full rules</th><td>INVESTIGATE</td>
+            <td>missing, unexpected</td><td>✓</td></tr><tr><th>AI · one run</th><td>INVESTIGATE</td>
+            <td>missing, unexpected</td><td>✓</td></tr></tbody></table></div></details><details><summary>T12 &nbsp; issued 3 · stored 3 · confirmed 2 · conflict 1 · ready 1</summary>
+        <p>Reference · <b>INVESTIGATE</b> — conflict</p>
+        <div class="scroll"><table><thead><tr><th>Method</th><th>Action</th><th>Evidence</th><th>Exact</th></tr></thead>
+        <tbody><tr><th>Queue + issued</th><td>SEND</td>
+            <td>ready</td><td>×</td></tr><tr><th>Queue + totals</th><td>SEND</td>
+            <td>ready</td><td>×</td></tr><tr><th>Full rules</th><td>INVESTIGATE</td>
+            <td>conflict</td><td>✓</td></tr><tr><th>AI · one run</th><td>INVESTIGATE</td>
+            <td>conflict</td><td>✓</td></tr></tbody></table></div></details><details><summary>T01 &nbsp; issued 1 · stored 1 · awaiting_ack 1 · expired 1</summary>
+        <p>Reference · <b>RECLAIM</b> — expired</p>
+        <div class="scroll"><table><thead><tr><th>Method</th><th>Action</th><th>Evidence</th><th>Exact</th></tr></thead>
+        <tbody><tr><th>Queue + issued</th><td>RECLAIM</td>
+            <td>expired</td><td>✓</td></tr><tr><th>Queue + totals</th><td>RECLAIM</td>
+            <td>expired</td><td>✓</td></tr><tr><th>Full rules</th><td>RECLAIM</td>
+            <td>expired</td><td>✓</td></tr><tr><th>AI · one run</th><td>RECLAIM</td>
+            <td>expired</td><td>✓</td></tr></tbody></table></div></details><details><summary>T02 &nbsp; issued 3 · stored 3 · confirmed 3</summary>
+        <p>Reference · <b>MATCH</b> — matched</p>
+        <div class="scroll"><table><thead><tr><th>Method</th><th>Action</th><th>Evidence</th><th>Exact</th></tr></thead>
+        <tbody><tr><th>Queue + issued</th><td>MATCH</td>
+            <td>matched</td><td>✓</td></tr><tr><th>Queue + totals</th><td>MATCH</td>
+            <td>matched</td><td>✓</td></tr><tr><th>Full rules</th><td>MATCH</td>
+            <td>matched</td><td>✓</td></tr><tr><th>AI · one run</th><td>MATCH</td>
+            <td>matched</td><td>✓</td></tr></tbody></table></div></details><details><summary>T03 &nbsp; issued 3 · stored 3 · confirmed 3 · orphan 1</summary>
+        <p>Reference · <b>INVESTIGATE</b> — orphan</p>
+        <div class="scroll"><table><thead><tr><th>Method</th><th>Action</th><th>Evidence</th><th>Exact</th></tr></thead>
+        <tbody><tr><th>Queue + issued</th><td>INVESTIGATE</td>
+            <td>orphan</td><td>✓</td></tr><tr><th>Queue + totals</th><td>INVESTIGATE</td>
+            <td>orphan</td><td>✓</td></tr><tr><th>Full rules</th><td>INVESTIGATE</td>
+            <td>orphan</td><td>✓</td></tr><tr><th>AI · one run</th><td>INVESTIGATE</td>
+            <td>orphan</td><td>✓</td></tr></tbody></table></div></details><details><summary>T04 &nbsp; issued 2 · stored 0 · unsent 2 · ready 1 · active 1</summary>
+        <p>Reference · <b>SEND</b> — ready</p>
+        <div class="scroll"><table><thead><tr><th>Method</th><th>Action</th><th>Evidence</th><th>Exact</th></tr></thead>
+        <tbody><tr><th>Queue + issued</th><td>SEND</td>
+            <td>ready</td><td>✓</td></tr><tr><th>Queue + totals</th><td>SEND</td>
+            <td>ready</td><td>✓</td></tr><tr><th>Full rules</th><td>SEND</td>
+            <td>ready</td><td>✓</td></tr><tr><th>AI · one run</th><td>SEND</td>
+            <td>ready</td><td>✓</td></tr></tbody></table></div></details><details><summary>T06 &nbsp; issued 1 · stored 1 · conflict 1 · active 1</summary>
+        <p>Reference · <b>INVESTIGATE</b> — conflict</p>
+        <div class="scroll"><table><thead><tr><th>Method</th><th>Action</th><th>Evidence</th><th>Exact</th></tr></thead>
+        <tbody><tr><th>Queue + issued</th><td>WAIT</td>
+            <td>active</td><td>×</td></tr><tr><th>Queue + totals</th><td>WAIT</td>
+            <td>active</td><td>×</td></tr><tr><th>Full rules</th><td>INVESTIGATE</td>
+            <td>conflict</td><td>✓</td></tr><tr><th>AI · one run</th><td>INVESTIGATE</td>
+            <td>conflict</td><td>✓</td></tr></tbody></table></div></details><details><summary>T07 &nbsp; issued 0 · stored 0</summary>
+        <p>Reference · <b>EMPTY</b> — empty</p>
+        <div class="scroll"><table><thead><tr><th>Method</th><th>Action</th><th>Evidence</th><th>Exact</th></tr></thead>
+        <tbody><tr><th>Queue + issued</th><td>EMPTY</td>
+            <td>empty</td><td>✓</td></tr><tr><th>Queue + totals</th><td>EMPTY</td>
+            <td>empty</td><td>✓</td></tr><tr><th>Full rules</th><td>EMPTY</td>
+            <td>empty</td><td>✓</td></tr><tr><th>AI · one run</th><td>EMPTY</td>
+            <td>empty</td><td>✓</td></tr></tbody></table></div></details><details><summary>T08 &nbsp; issued 3 · stored 3 · confirmed 2 · awaiting_ack 1 · active 1</summary>
+        <p>Reference · <b>WAIT</b> — active</p>
+        <div class="scroll"><table><thead><tr><th>Method</th><th>Action</th><th>Evidence</th><th>Exact</th></tr></thead>
+        <tbody><tr><th>Queue + issued</th><td>WAIT</td>
+            <td>active</td><td>✓</td></tr><tr><th>Queue + totals</th><td>WAIT</td>
+            <td>active</td><td>✓</td></tr><tr><th>Full rules</th><td>WAIT</td>
+            <td>active</td><td>✓</td></tr><tr><th>AI · one run</th><td>WAIT</td>
+            <td>active</td><td>✓</td></tr></tbody></table></div></details><details><summary>T09 &nbsp; issued 3 · stored 4 · confirmed 3 · unexpected 1</summary>
+        <p>Reference · <b>INVESTIGATE</b> — unexpected</p>
+        <div class="scroll"><table><thead><tr><th>Method</th><th>Action</th><th>Evidence</th><th>Exact</th></tr></thead>
+        <tbody><tr><th>Queue + issued</th><td>MATCH</td>
+            <td>matched</td><td>×</td></tr><tr><th>Queue + totals</th><td>INVESTIGATE</td>
+            <td>unexpected</td><td>✓</td></tr><tr><th>Full rules</th><td>INVESTIGATE</td>
+            <td>unexpected</td><td>✓</td></tr><tr><th>AI · one run</th><td>INVESTIGATE</td>
+            <td>unexpected</td><td>✓</td></tr></tbody></table></div></details><details><summary>T10 &nbsp; issued 3 · stored 2 · confirmed 2 · unsent 1 · ready 1</summary>
+        <p>Reference · <b>SEND</b> — ready</p>
+        <div class="scroll"><table><thead><tr><th>Method</th><th>Action</th><th>Evidence</th><th>Exact</th></tr></thead>
+        <tbody><tr><th>Queue + issued</th><td>SEND</td>
+            <td>ready</td><td>✓</td></tr><tr><th>Queue + totals</th><td>SEND</td>
+            <td>ready</td><td>✓</td></tr><tr><th>Full rules</th><td>SEND</td>
+            <td>ready</td><td>✓</td></tr><tr><th>AI · one run</th><td>SEND</td>
+            <td>ready</td><td>✓</td></tr></tbody></table></div></details><details><summary>T11 &nbsp; issued 3 · stored 2 · confirmed 2 · missing 1</summary>
+        <p>Reference · <b>INVESTIGATE</b> — missing</p>
+        <div class="scroll"><table><thead><tr><th>Method</th><th>Action</th><th>Evidence</th><th>Exact</th></tr></thead>
+        <tbody><tr><th>Queue + issued</th><td>MATCH</td>
+            <td>matched</td><td>×</td></tr><tr><th>Queue + totals</th><td>INVESTIGATE</td>
+            <td>missing</td><td>✓</td></tr><tr><th>Full rules</th><td>INVESTIGATE</td>
+            <td>missing</td><td>✓</td></tr><tr><th>AI · one run</th><td>INVESTIGATE</td>
+            <td>missing</td><td>✓</td></tr></tbody></table></div></details><details><summary>T13 &nbsp; issued 2 · stored 0 · unsent 2 · active 1 · expired 1</summary>
+        <p>Reference · <b>RECLAIM</b> — expired</p>
+        <div class="scroll"><table><thead><tr><th>Method</th><th>Action</th><th>Evidence</th><th>Exact</th></tr></thead>
+        <tbody><tr><th>Queue + issued</th><td>RECLAIM</td>
+            <td>expired</td><td>✓</td></tr><tr><th>Queue + totals</th><td>RECLAIM</td>
+            <td>expired</td><td>✓</td></tr><tr><th>Full rules</th><td>RECLAIM</td>
+            <td>expired</td><td>✓</td></tr><tr><th>AI · one run</th><td>RECLAIM</td>
+            <td>expired</td><td>✓</td></tr></tbody></table></div></details><details><summary>T14 &nbsp; issued 4 · stored 4 · confirmed 4</summary>
+        <p>Reference · <b>MATCH</b> — matched</p>
+        <div class="scroll"><table><thead><tr><th>Method</th><th>Action</th><th>Evidence</th><th>Exact</th></tr></thead>
+        <tbody><tr><th>Queue + issued</th><td>MATCH</td>
+            <td>matched</td><td>✓</td></tr><tr><th>Queue + totals</th><td>MATCH</td>
+            <td>matched</td><td>✓</td></tr><tr><th>Full rules</th><td>MATCH</td>
+            <td>matched</td><td>✓</td></tr><tr><th>AI · one run</th><td>MATCH</td>
+            <td>matched</td><td>✓</td></tr></tbody></table></div></details>
+<footer>AI-assisted project · Recorded predictions · Read-only results. No automated delivery.
+<p lang="zh-CN">只评估合成案例中的建议。完整规则也能完成判断，实际执行仍需重新检查队列。</p>
+<p class="links"><a href="TRIAGE.md">Reproduce / 中文说明</a> · <a href="triage_results.json">Scores</a> · <a href="receipts.html">Delivery review</a></p>
+</footer></main></body></html>

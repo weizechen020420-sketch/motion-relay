@@ -1,0 +1,214 @@
+{
+  "synthetic": true,
+  "refused": {
+    "trace": [
+      {
+        "second": 10,
+        "arrival": [],
+        "added": [],
+        "visible": [],
+        "held": 0,
+        "sender_exit": 71,
+        "http": []
+      },
+      {
+        "second": 11,
+        "arrival": [
+          2
+        ],
+        "added": [],
+        "visible": [],
+        "held": 1,
+        "sender_exit": 0,
+        "http": [
+          201
+        ]
+      },
+      {
+        "second": 14,
+        "arrival": [
+          2
+        ],
+        "added": [],
+        "visible": [],
+        "held": 1,
+        "sender_exit": 0,
+        "http": [
+          201
+        ]
+      },
+      {
+        "second": 15,
+        "arrival": [
+          2,
+          1
+        ],
+        "added": [
+          1,
+          2
+        ],
+        "visible": [
+          1,
+          2
+        ],
+        "held": 0,
+        "sender_exit": 73,
+        "http": [
+          201,
+          201
+        ]
+      },
+      {
+        "second": 16,
+        "arrival": [
+          2,
+          1
+        ],
+        "added": [],
+        "visible": [
+          1,
+          2
+        ],
+        "held": 0,
+        "sender_exit": 0,
+        "http": [
+          201,
+          201
+        ]
+      }
+    ],
+    "events": [
+      {
+        "seq": 1,
+        "label": "standup_chair",
+        "captured": 8,
+        "received": 15,
+        "visible": 15,
+        "held_seconds": 0
+      },
+      {
+        "seq": 2,
+        "label": "walk",
+        "captured": 9,
+        "received": 11,
+        "visible": 15,
+        "held_seconds": 4
+      }
+    ]
+  },
+  "lost": {
+    "trace": [
+      {
+        "second": 10,
+        "arrival": [
+          1
+        ],
+        "added": [
+          1
+        ],
+        "visible": [
+          1
+        ],
+        "held": 0,
+        "sender_exit": 72,
+        "http": [
+          201
+        ]
+      },
+      {
+        "second": 11,
+        "arrival": [
+          1,
+          2
+        ],
+        "added": [
+          2
+        ],
+        "visible": [
+          1,
+          2
+        ],
+        "held": 0,
+        "sender_exit": 0,
+        "http": [
+          201,
+          201
+        ]
+      },
+      {
+        "second": 14,
+        "arrival": [
+          1,
+          2
+        ],
+        "added": [],
+        "visible": [
+          1,
+          2
+        ],
+        "held": 0,
+        "sender_exit": 0,
+        "http": [
+          201,
+          201
+        ]
+      },
+      {
+        "second": 15,
+        "arrival": [
+          1,
+          2
+        ],
+        "added": [],
+        "visible": [
+          1,
+          2
+        ],
+        "held": 0,
+        "sender_exit": 73,
+        "http": [
+          201,
+          201,
+          200
+        ]
+      },
+      {
+        "second": 16,
+        "arrival": [
+          1,
+          2
+        ],
+        "added": [],
+        "visible": [
+          1,
+          2
+        ],
+        "held": 0,
+        "sender_exit": 0,
+        "http": [
+          201,
+          201,
+          200
+        ]
+      }
+    ],
+    "events": [
+      {
+        "seq": 1,
+        "label": "standup_chair",
+        "captured": 8,
+        "received": 10,
+        "visible": 10,
+        "held_seconds": 0
+      },
+      {
+        "seq": 2,
+        "label": "walk",
+        "captured": 9,
+        "received": 11,
+        "visible": 11,
+        "held_seconds": 0
+      }
+    ]
+  }
+}

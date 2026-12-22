@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'">
+<title>Motion Relay · Delivery review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5ef;color:#103033;font:16px/1.5 system-ui,sans-serif}
+main,header div{width:min(920px,92%);margin:auto}header{background:#103033;color:#c4fac0;font-weight:700;padding:18px 0}
+main{padding:30px 0}h1{font-size:clamp(2.1rem,5vw,3.4rem);letter-spacing:-.05em;line-height:1.08;margin:0}
+h2{font-size:1.3rem}p{max-width:76ch}section,details{padding:20px;border:1px solid #d3dfd7;background:white;border-radius:14px;margin:12px 0}
+section{background:#103033;color:white}section p{margin:9px 0}section b{color:#c4fac0}
+summary{cursor:pointer;font-weight:650}small{display:block;margin-left:18px;color:#496265;font-weight:450}
+summary span{float:right;font:700 .8rem/1.6 monospace;padding:4px 9px;border-radius:6px;background:#e2ecea}
+.INVESTIGATE{background:#ffd9c7}.MATCHED{background:#ceefce}.PENDING{background:#fff0bc}
+.counts{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:16px}
+.counts div{background:#edf5ee;padding:10px;border-radius:7px;font-size:.87rem}strong{display:block;font-size:1.45rem}
+pre{background:#f3f5f6;border-radius:9px;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85rem}
+footer{margin-top:20px;font-size:.91rem;color:#496265}a{color:#116452}
+@media(max-width:650px){.counts{grid-template-columns:1fr 1fr}summary span{float:none;display:inline-block;margin:0 6px 5px 0}details{padding:14px}}
+</style></head><body><header><div>Motion Relay &nbsp; / &nbsp; Delivery review · 消息核对</div></header>
+<main><h1>Three sent. Three stored.<br>Did all three arrive?</h1>
+<p>Both opening cases have empty sender queues. In one export, event 2 belongs to a different session. Open each case to inspect the evidence.</p>
+<section><p><b>Expected</b> &nbsp; A1 · A2 · A3</p><p><b>Observed</b> &nbsp; A1 · B2 · A3</p>
+<p lang="zh-CN">两边都是三条，待发数也都是零。但 A 会话的第 2 条在接收端导出记录中缺失，B 会话恰好多出一条。先核对导出范围，不能据此认定网络丢包。</p></section>
+<details>
+        <summary><span class="MATCHED">MATCHED</span>All three keys match<small lang="zh-CN">三条编号均对应</small></summary>
+        <div class="counts"><div><strong>3</strong>Issued · 已分配</div><div><strong>3</strong>Stored · 已入库</div><div><strong>0</strong>Missing · 缺失</div><div><strong>0</strong>Extra · 额外</div></div>
+        <p>Queue · CLEAR / Ledger · MATCHED</p>
+        <pre># Delivery review · MATCHED
+
+All allocated keys are present. Downstream processing remains unverified.
+已分配的消息编号全部对上了，后续处理结果仍需另查。
+
+Observed UTC 2026-11-01T05:59:58+00:00
+
+| Measure | Count |
+|---|---:|
+| issued | 3 |
+| stored | 3 |
+| confirmed | 3 |
+| awaiting ack | 0 |
+| unsent | 0 |
+| missing | 0 |
+| conflict | 0 |
+| unexpected | 0 |
+
+Queue snapshot · CLEAR
+</pre></details><details open>
+        <summary><span class="INVESTIGATE">INVESTIGATE</span>A different session fills the gap<small lang="zh-CN">另一会话的记录补齐了总数</small></summary>
+        <div class="counts"><div><strong>3</strong>Issued · 已分配</div><div><strong>3</strong>Stored · 已入库</div><div><strong>1</strong>Missing · 缺失</div><div><strong>1</strong>Extra · 额外</div></div>
+        <p>Hold · 暂停操作，先排查</p>
+        <pre># Delivery review · INVESTIGATE
+
+Hold closure. Compare the two exports and their retention windows before retrying.
+暂缓结案，先检查两份导出记录的范围和保留期限。
+
+Observed UTC 2026-11-01T05:59:58+00:00
+
+| Measure | Count |
+|---|---:|
+| issued | 3 |
+| stored | 3 |
+| confirmed | 2 |
+| awaiting ack | 0 |
+| unsent | 0 |
+| missing | 1 |
+| conflict | 0 |
+| unexpected | 1 |
+</pre></details>
+<h2>Five more decisions · 另外五种交接场景</h2>
+<details>
+        <summary><span class="PENDING">PENDING</span>One reply is lost<small lang="zh-CN">一条确认丢失</small></summary>
+        <div class="counts"><div><strong>3</strong>Issued · 已分配</div><div><strong>3</strong>Stored · 已入库</div><div><strong>0</strong>Missing · 缺失</div><div><strong>0</strong>Extra · 额外</div></div>
+        <p>Queue · WAIT / Ledger · PENDING</p>
+        <pre># Delivery review · PENDING
+
+The receiver already has matching rows. Respect active leases and reuse the original keys.
+接收端已存在相同记录。先核对处理权，重试时沿用原消息编号。
+
+Observed UTC 2026-11-01T05:59:58+00:00
+
+| Measure | Count |
+|---|---:|
+| issued | 3 |
+| stored | 3 |
+| confirmed | 2 |
+| awaiting ack | 1 |
+| unsent | 0 |
+| missing | 0 |
+| conflict | 0 |
+| unexpected | 0 |
+
+Queue snapshot · WAIT
+
+## Motion Relay · WAIT
+
+Keep the current owner. Recheck at the earliest expiry.
+保留当前处理权，等到最早到期时再查。
+
+| Pending | Ready | Active | Expired | Orphan |
+|---:|---:|---:|---:|---:|
+| 1 | 0 | 1 | 0 | 0 |
+
+| Zone | Observed | Earliest active expiry |
+|---|---|---|
+| UTC | 2026-11-01T05:59:58+00:00 | 2026-11-01T06:00:03+00:00 |
+| America/New_York | 2026-11-01T01:59:58-04:00 | 2026-11-01T01:00:03-05:00 |
+| Europe/London | 2026-11-01T05:59:58+00:00 | 2026-11-01T06:00:03+00:00 |
+| Asia/Hong_Kong | 2026-11-01T13:59:58+08:00 | 2026-11-01T14:00:03+08:00 |
+
+Time to earliest active expiry: 5 s.
+
+Read-only snapshot. Recheck before acting. No message contents included.
+只读快照，操作前请重新核对。此单不含消息正文。
+
+</pre></details><details>
+        <summary><span class="INVESTIGATE">INVESTIGATE</span>Same key, different label<small lang="zh-CN">编号相同，动作标签不同</small></summary>
+        <div class="counts"><div><strong>3</strong>Issued · 已分配</div><div><strong>3</strong>Stored · 已入库</div><div><strong>0</strong>Missing · 缺失</div><div><strong>0</strong>Extra · 额外</div></div>
+        <p>Hold · 暂停操作，先排查</p>
+        <pre># Delivery review · INVESTIGATE
+
+Stop automatic retries. The same key has different contents.
+暂停自动重试。同一编号的消息内容不一致。
+
+Observed UTC 2026-11-01T05:59:58+00:00
+
+| Measure | Count |
+|---|---:|
+| issued | 3 |
+| stored | 3 |
+| confirmed | 2 |
+| awaiting ack | 0 |
+| unsent | 0 |
+| missing | 0 |
+| conflict | 1 |
+| unexpected | 0 |
+</pre></details><details>
+        <summary><span class="PENDING">PENDING</span>One event remains local<small lang="zh-CN">一条消息仍只在本地</small></summary>
+        <div class="counts"><div><strong>3</strong>Issued · 已分配</div><div><strong>2</strong>Stored · 已入库</div><div><strong>0</strong>Missing · 缺失</div><div><strong>0</strong>Extra · 额外</div></div>
+        <p>Queue · SEND / Ledger · PENDING</p>
+        <pre># Delivery review · PENDING
+
+Review outstanding work. Recheck ownership before a retry.
+仍有待处理的消息，重试前先核对当前处理权。
+
+Observed UTC 2026-11-01T05:59:58+00:00
+
+| Measure | Count |
+|---|---:|
+| issued | 3 |
+| stored | 2 |
+| confirmed | 2 |
+| awaiting ack | 0 |
+| unsent | 1 |
+| missing | 0 |
+| conflict | 0 |
+| unexpected | 0 |
+
+Queue snapshot · SEND
+
+## Motion Relay · SEND
+
+Ask an available worker to claim ready events.
+有未领取的消息，可由空闲程序领取。
+
+| Pending | Ready | Active | Expired | Orphan |
+|---:|---:|---:|---:|---:|
+| 1 | 1 | 0 | 0 | 0 |
+
+| Zone | Observed | Earliest active expiry |
+|---|---|---|
+| UTC | 2026-11-01T05:59:58+00:00 | — |
+| America/New_York | 2026-11-01T01:59:58-04:00 | — |
+| Europe/London | 2026-11-01T05:59:58+00:00 | — |
+| Asia/Hong_Kong | 2026-11-01T13:59:58+08:00 | — |
+
+Read-only snapshot. Recheck before acting. No message contents included.
+只读快照，操作前请重新核对。此单不含消息正文。
+
+</pre></details><details>
+        <summary><span class="INVESTIGATE">INVESTIGATE</span>A legacy sender leaves a lease behind<small lang="zh-CN">旧程序留下无对应消息的领取记录</small></summary>
+        <div class="counts"><div><strong>3</strong>Issued · 已分配</div><div><strong>3</strong>Stored · 已入库</div><div><strong>0</strong>Missing · 缺失</div><div><strong>0</strong>Extra · 额外</div></div>
+        <p>Hold · 暂停操作，先排查</p>
+        <pre># Delivery review · INVESTIGATE
+
+Pause rollout. A reservation has no pending event. Review the migration.
+暂停升级。领取记录没有对应的待发消息，先核对升级状态。
+
+Observed UTC 2026-11-01T05:59:58+00:00
+
+| Measure | Count |
+|---|---:|
+| issued | 3 |
+| stored | 3 |
+| confirmed | 3 |
+| awaiting ack | 0 |
+| unsent | 0 |
+| missing | 0 |
+| conflict | 0 |
+| unexpected | 0 |
+</pre></details><details>
+        <summary><span class="EMPTY">EMPTY</span>There was no traffic<small lang="zh-CN">没有可供核对的消息</small></summary>
+        <div class="counts"><div><strong>0</strong>Issued · 已分配</div><div><strong>0</strong>Stored · 已入库</div><div><strong>0</strong>Missing · 缺失</div><div><strong>0</strong>Extra · 额外</div></div>
+        <p>Queue · CLEAR / Ledger · EMPTY</p>
+        <pre># Delivery review · EMPTY
+
+No events to assess. Check that the exports cover the intended period.
+没有可核对的消息，请检查导出时间范围。
+
+Observed UTC 2026-11-01T05:59:58+00:00
+
+| Measure | Count |
+|---|---:|
+| issued | 0 |
+| stored | 0 |
+| confirmed | 0 |
+| awaiting ack | 0 |
+| unsent | 0 |
+| missing | 0 |
+| conflict | 0 |
+| unexpected | 0 |
+
+Queue snapshot · CLEAR
+</pre></details>
+<footer>AI-assisted offline study · Synthetic messages, real SQLite files, simulated acknowledgements. For cleared events we can compare keys only.
+<p lang="zh-CN">点击每项可查看交接单。已确认的消息从发件队列移除后，只能核对编号，不能证明内容一致或下游处理成功。</p>
+<p class="links"><a href="live.html">Live review</a> · <a href="triage.html">AI handoff evaluation</a> · <a href="RECONCILE.md">Reproduce / 中文上手</a> · <a href="receipts.json">Evidence</a> · <a href="handoff.html">Shift handoff</a></p></footer></main></body></html>

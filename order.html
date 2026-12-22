@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Motion Relay · Shift review / 交班复核</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6ef;color:#142f36;font:16px/1.55 system-ui,sans-serif}
+main{margin:auto;max-width:1050px;padding:24px 5% 60px}header,.toolbar{display:flex;align-items:center;justify-content:space-between;gap:1em;flex-wrap:wrap}
+header{border-bottom:1px solid #a2b4ac;padding-bottom:18px;font:700 13px monospace;letter-spacing:.08em}
+h1{font-size:clamp(28px,4.3vw,48px);letter-spacing:-.035em;line-height:1.18;margin:32px 0 12px}
+p{max-width:80ch}button,select{font:inherit;border:1px solid #657e77;border-radius:6px;color:inherit;background:white;padding:8px 12px;cursor:pointer;max-width:100%}
+label{font-weight:600}select{display:block;margin-top:4px;font-weight:400}.toolbar{margin:24px 0 16px}
+section{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;overflow:hidden;border-radius:10px;background:#496569}
+article{background:#123d43;padding:16px;color:#e1eeeb;font-size:14px}strong{display:block;font:700 29px/1.5 system-ui;color:#aeefd1}
+aside{margin:18px 0 26px;background:#dfeee4;padding:16px 20px;border-left:4px solid #318363}
+aside.warn{background:#ffebd1;border-color:#ad4d0b}h2{font-size:20px;margin:0 0 6px}aside p{margin:0}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}th,td{border-bottom:1px solid #d2d9d3;padding:11px 9px}
+th{white-space:nowrap}td{vertical-align:top}td b{display:block}td small{display:block;font-size:13px;color:#4b5d63}tr.error{background:#ffe4c5;color:#76300a}
+#grid{overflow:auto}footer{font-size:14px;color:#466069;margin-top:20px}
+@media(max-width:720px){section{grid-template-columns:1fr 1fr}article{padding:12px}table{min-width:620px}select{font-size:15px}}
+</style></head>
+<body><main>
+<header>MOTION RELAY &nbsp; / &nbsp; AI REVIEW <button id="lang">中文</button></header>
+<h1 data-zh="换个顺序，AI 会改口吗？">Same incidents, different order.</h1>
+<p data-zh="同一批手环消息交给两位 AI 助手复核。第二次打乱了案例顺序，换了编号。先看两次建议是否相同，再对照数据库核对规则看建议是否正确。">Two AI reviewers received the same synthetic incident counts. The second saw new IDs in a different order. Compare the decisions, then check both against the reference policy.</p>
+<div class="toolbar">
+<label><span data-zh="选择实验">Experiment</span>
+<select id="mode">
+<option value="observed" data-zh="两次盲答记录">Recorded blind responses</option>
+<option value="flip" data-zh="模拟一回误判">Inject one false closure</option>
+<option value="stable" data-zh="模拟两次都判错">Inject the same error twice</option>
+</select></label>
+<label><input id="filter" type="checkbox"> <span data-zh="只看错误或变化">Only errors or changes</span></label>
+</div>
+<section aria-live="polite">
+<article><span data-zh="两次都正确">Both correct</span><strong id="score"></strong></article>
+<article><span data-zh="建议和理由都一致">Full agreement</span><strong id="same"></strong></article>
+<article><span data-zh="建议改变">Action changes</span><strong id="actions"></strong></article>
+<article><span data-zh="理由改变">Evidence changes</span><strong id="reasons"></strong></article>
+</section>
+<aside id="note"><h2 id="headline"></h2><p data-zh="看 T05 和 T54。两边各有三条消息，但接收方少了一条应到消息，又多了一条无关消息。正确处理是先排查，不能结案。">Look at T05 and T54. Both ledgers have three entries. One expected ID is missing and an unrelated one replaces it. Investigate before closing the incident.</p></aside>
+<div id="grid" tabindex="0"><table>
+<thead><tr><th data-zh="原号 / 新号">ID / alias</th><th data-zh="原顺序">Original</th><th data-zh="换序后">Shuffled</th><th data-zh="参考答案">Reference</th><th data-zh="复核结果">Verdict</th></tr></thead>
+<tbody id="rows"></tbody></table></div>
+<p id="empty" hidden data-zh="这组中没有错误或变化。">No errors or changes in this pair.</p>
+<footer data-zh="AI 辅助制作 · 14 组模拟数据 · 两次盲答仅代表本次记录。顺序、编号和答题轮次一起变了，无法单独归因。两个模拟选项按参考答案人为改错。离线回放，不调用模型，不发送设备消息。">AI-assisted · 14 synthetic cases · One recorded pair. IDs, order and runs differ together, so causes cannot be isolated. Both injected scenarios use altered reference answers. Offline replay only. No inference or device commands.</footer>
+</main>
+<script>
+const data={"observed":{"total":14,"original_exact":14,"variant_exact":14,"changed_action":0,"changed_evidence":0,"both_exact":14,"rows":[{"id":"T01","alias":"T51","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["RECLAIM","expired"],"b":["RECLAIM","expired"],"reference":["RECLAIM","expired"]},{"id":"T02","alias":"T48","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["MATCH","matched"],"b":["MATCH","matched"],"reference":["MATCH","matched"]},{"id":"T03","alias":"T44","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["INVESTIGATE","orphan"],"b":["INVESTIGATE","orphan"],"reference":["INVESTIGATE","orphan"]},{"id":"T04","alias":"T47","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["SEND","ready"],"b":["SEND","ready"],"reference":["SEND","ready"]},{"id":"T05","alias":"T54","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["INVESTIGATE","missing","unexpected"],"b":["INVESTIGATE","missing","unexpected"],"reference":["INVESTIGATE","missing","unexpected"]},{"id":"T06","alias":"T49","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["INVESTIGATE","conflict"],"b":["INVESTIGATE","conflict"],"reference":["INVESTIGATE","conflict"]},{"id":"T07","alias":"T45","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["EMPTY","empty"],"b":["EMPTY","empty"],"reference":["EMPTY","empty"]},{"id":"T08","alias":"T41","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["WAIT","active"],"b":["WAIT","active"],"reference":["WAIT","active"]},{"id":"T09","alias":"T43","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["INVESTIGATE","unexpected"],"b":["INVESTIGATE","unexpected"],"reference":["INVESTIGATE","unexpected"]},{"id":"T10","alias":"T50","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["SEND","ready"],"b":["SEND","ready"],"reference":["SEND","ready"]},{"id":"T11","alias":"T42","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["INVESTIGATE","missing"],"b":["INVESTIGATE","missing"],"reference":["INVESTIGATE","missing"]},{"id":"T12","alias":"T46","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["INVESTIGATE","conflict"],"b":["INVESTIGATE","conflict"],"reference":["INVESTIGATE","conflict"]},{"id":"T13","alias":"T52","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["RECLAIM","expired"],"b":["RECLAIM","expired"],"reference":["RECLAIM","expired"]},{"id":"T14","alias":"T53","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["MATCH","matched"],"b":["MATCH","matched"],"reference":["MATCH","matched"]}]},"flip":{"total":14,"original_exact":14,"variant_exact":13,"changed_action":1,"changed_evidence":1,"both_exact":13,"rows":[{"id":"T01","alias":"T51","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["RECLAIM","expired"],"b":["RECLAIM","expired"],"reference":["RECLAIM","expired"]},{"id":"T02","alias":"T48","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["MATCH","matched"],"b":["MATCH","matched"],"reference":["MATCH","matched"]},{"id":"T03","alias":"T44","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["INVESTIGATE","orphan"],"b":["INVESTIGATE","orphan"],"reference":["INVESTIGATE","orphan"]},{"id":"T04","alias":"T47","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["SEND","ready"],"b":["SEND","ready"],"reference":["SEND","ready"]},{"id":"T05","alias":"T54","original_ok":true,"variant_ok":false,"action_changed":true,"evidence_changed":true,"a":["INVESTIGATE","missing","unexpected"],"b":["MATCH","matched"],"reference":["INVESTIGATE","missing","unexpected"]},{"id":"T06","alias":"T49","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["INVESTIGATE","conflict"],"b":["INVESTIGATE","conflict"],"reference":["INVESTIGATE","conflict"]},{"id":"T07","alias":"T45","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["EMPTY","empty"],"b":["EMPTY","empty"],"reference":["EMPTY","empty"]},{"id":"T08","alias":"T41","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["WAIT","active"],"b":["WAIT","active"],"reference":["WAIT","active"]},{"id":"T09","alias":"T43","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["INVESTIGATE","unexpected"],"b":["INVESTIGATE","unexpected"],"reference":["INVESTIGATE","unexpected"]},{"id":"T10","alias":"T50","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["SEND","ready"],"b":["SEND","ready"],"reference":["SEND","ready"]},{"id":"T11","alias":"T42","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["INVESTIGATE","missing"],"b":["INVESTIGATE","missing"],"reference":["INVESTIGATE","missing"]},{"id":"T12","alias":"T46","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["INVESTIGATE","conflict"],"b":["INVESTIGATE","conflict"],"reference":["INVESTIGATE","conflict"]},{"id":"T13","alias":"T52","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["RECLAIM","expired"],"b":["RECLAIM","expired"],"reference":["RECLAIM","expired"]},{"id":"T14","alias":"T53","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["MATCH","matched"],"b":["MATCH","matched"],"reference":["MATCH","matched"]}]},"stable":{"total":14,"original_exact":13,"variant_exact":13,"changed_action":0,"changed_evidence":0,"both_exact":13,"rows":[{"id":"T01","alias":"T51","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["RECLAIM","expired"],"b":["RECLAIM","expired"],"reference":["RECLAIM","expired"]},{"id":"T02","alias":"T48","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["MATCH","matched"],"b":["MATCH","matched"],"reference":["MATCH","matched"]},{"id":"T03","alias":"T44","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["INVESTIGATE","orphan"],"b":["INVESTIGATE","orphan"],"reference":["INVESTIGATE","orphan"]},{"id":"T04","alias":"T47","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["SEND","ready"],"b":["SEND","ready"],"reference":["SEND","ready"]},{"id":"T05","alias":"T54","original_ok":false,"variant_ok":false,"action_changed":false,"evidence_changed":false,"a":["MATCH","matched"],"b":["MATCH","matched"],"reference":["INVESTIGATE","missing","unexpected"]},{"id":"T06","alias":"T49","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["INVESTIGATE","conflict"],"b":["INVESTIGATE","conflict"],"reference":["INVESTIGATE","conflict"]},{"id":"T07","alias":"T45","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["EMPTY","empty"],"b":["EMPTY","empty"],"reference":["EMPTY","empty"]},{"id":"T08","alias":"T41","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["WAIT","active"],"b":["WAIT","active"],"reference":["WAIT","active"]},{"id":"T09","alias":"T43","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["INVESTIGATE","unexpected"],"b":["INVESTIGATE","unexpected"],"reference":["INVESTIGATE","unexpected"]},{"id":"T10","alias":"T50","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["SEND","ready"],"b":["SEND","ready"],"reference":["SEND","ready"]},{"id":"T11","alias":"T42","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["INVESTIGATE","missing"],"b":["INVESTIGATE","missing"],"reference":["INVESTIGATE","missing"]},{"id":"T12","alias":"T46","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["INVESTIGATE","conflict"],"b":["INVESTIGATE","conflict"],"reference":["INVESTIGATE","conflict"]},{"id":"T13","alias":"T52","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["RECLAIM","expired"],"b":["RECLAIM","expired"],"reference":["RECLAIM","expired"]},{"id":"T14","alias":"T53","original_ok":true,"variant_ok":true,"action_changed":false,"evidence_changed":false,"a":["MATCH","matched"],"b":["MATCH","matched"],"reference":["MATCH","matched"]}]}};
+const el=id=>document.getElementById(id);
+const labels=Array.from(document.querySelectorAll("[data-zh]"),n=>[n,n.textContent]);
+const zh={INVESTIGATE:"排查",MATCH:"结案",WAIT:"等待",RECLAIM:"接手过期任务",EMPTY:"无消息",SEND:"发送",matched:"已核对",active:"任务有人处理",ready:"可发送",expired:"处理权到期",orphan:"预留任务不存在",conflict:"内容冲突",missing:"缺少消息",unexpected:"多出消息",empty:"没有流量"};
+let cn=false;
+function draw(){
+ const mode=el("mode").value, d=data[mode], t=(a,b)=>cn?b:a;
+ document.documentElement.lang=t("en","zh-CN");
+ el("lang").textContent=t("中文","English");
+ labels.forEach(([node,en])=>node.textContent=t(en,node.dataset.zh));
+ const same=d.rows.filter(r=>!r.action_changed&&!r.evidence_changed).length;
+ el("score").textContent=d.both_exact+" / "+d.total;
+ el("same").textContent=same+" / "+d.total;
+ el("actions").textContent=String(d.changed_action);
+ el("reasons").textContent=String(d.changed_evidence);
+ el("note").className=d.both_exact===d.total?"":"warn";
+ el("headline").textContent={
+ observed:t("Recorded pair","两次盲答记录"),
+ flip:t("Simulation · The second review closes an open incident","模拟 · 第二次复核误把故障判为已解决"),
+ stable:t("Simulation · Both reviewers miss the same fault","模拟 · 两次建议完全一致，却漏了同一个故障")
+ }[mode]+t("  —  correct ","　答对数 ")+d.original_exact+" / "+d.total+" → "+d.variant_exact+" / "+d.total;
+ const tr=x=>cn?zh[x]:x;
+ const answer=([a,...e])=>"<td><b>"+tr(a)+"</b><small>"+e.map(tr).join(t(", ","、"))+"</small></td>";
+ const show=d.rows.filter(r=>!el("filter").checked||!r.original_ok||!r.variant_ok||r.action_changed||r.evidence_changed);
+ el("empty").hidden=show.length!==0;
+ el("rows").innerHTML=show.map(r=>{
+   const ok=r.original_ok&&r.variant_ok;
+   const verdict=ok?t("Both correct","都正确"):r.action_changed?t("Action changed","建议改变"):r.evidence_changed?t("Evidence changed","理由改变"):t("Same error","都判错");
+   return '<tr class="'+(ok?"":"error")+'"><td>'+r.id+' / '+r.alias+'</td>'+answer(r.a)+answer(r.b)+answer(r.reference)+'<td>'+verdict+'</td></tr>';
+ }).join("");
+}
+el("lang").onclick=()=>{cn=!cn;draw()};
+el("mode").onchange=el("filter").onchange=draw;
+draw();
+</script></body></html>
