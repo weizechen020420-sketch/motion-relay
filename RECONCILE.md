@@ -52,6 +52,6 @@ The reader uses read-only URI connections and aggregate counts. A transaction fo
 
 再看丢回执和内容冲突。前者在接收端已经有相同记录，先等原处理权到期。后者虽然队列显示可发送，但同一编号下的内容不同，因此交接单会提示暂停自动重试。
 
-面试时可以说明，清空发件队列只能说明发送端不再保留这些消息。核对接收记录能发现编号差异。要证明内容正确或后续操作执行成功，还需要其他证据。
+清空发件队列只能说明发送端不再保留这些消息。核对接收记录能发现编号差异。要证明内容正确或后续操作执行成功，还需要其他证据。
 
 This study uses synthetic messages, simulated responses and real local SQLite files. The altered export and stale acknowledgement are deliberate fault injections. It uses no real devices, network traffic, patient information or production records.

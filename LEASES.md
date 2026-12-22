@@ -41,7 +41,7 @@ An old worker may still finish a request after expiry. The receiver must dedupli
 
 假设第 1 条已经入库，负责它的程序却突然退出。第 14 秒仍在保留期内，第 15 秒才允许别人接手。接手时换一个领取编号，防止旧程序的迟到回执删掉新任务。消息本身的编号保持不变，接收端就能识别重试。
 
-面试时要区分两个问题。发送端减少了同时重复领取，接收端负责处理超时后的重复发送。本次只演示了特定先后顺序，不能据此声称系统吞吐量翻倍。
+发送端减少了同时重复领取，接收端负责处理超时后的重复发送。本次只演示了特定先后顺序，不能据此声称系统吞吐量翻倍。
 
 [Follow a post-commit failure across four clocks](handoff.html) · [Handoff guide](HANDOFF.md)
 
