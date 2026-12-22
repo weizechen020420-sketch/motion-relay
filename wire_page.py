@@ -70,8 +70,8 @@ details{{margin:16px 0 4px}}summary{{cursor:pointer;color:#116050;font-weight:65
 <input id="a" type="radio" name="case" checked><label for="a">写入后丢回执<span>Lost reply</span></label>
 <input id="b" type="radio" name="case"><label for="b">连接被拒<span>Connection refused</span></label>
 {panel(data, True)}{panel(data, False)}
-<footer>AI 辅助开发 · 合成消息和模拟时钟，真实本机 HTTP、SQLite 和进程退出。页面展示已记录的结果，切换时不联网。
-<small>AI-assisted. Synthetic events and fixed times. Real loopback HTTP, SQLite and child processes. Recorded results only. No hardware or external network test.</small></footer>
+<footer>合成消息和模拟时钟，真实本机 HTTP、SQLite 和进程退出。页面展示已记录的结果，切换时不联网。
+<small>Synthetic events and fixed times. Real loopback HTTP, SQLite and child processes. Recorded results only. No hardware or external network test.</small></footer>
 </main></body></html>""".encode()
 
 
