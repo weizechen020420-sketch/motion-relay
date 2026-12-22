@@ -121,7 +121,7 @@ The [durable outbox](outbox.py) and [reproduction guide](RESTART.md) cover a sin
 
 What if the final number also gets lost? [Replay the marker recovery](https://weizechen020420-sketch.github.io/motion-relay/marker.html) and [run the HTTP failure experiment](MARKER.md). Four sender processes show why a receipt for the total can arrive while the last event is still missing.
 
-These AI-assisted labs use synthetic streams and local SQLite. An absent final event needs sender evidence. [Compare two idle receivers](https://weizechen020420-sketch.github.io/motion-relay/session.html) and [recreate the final event check](SESSION.md). An alert never authorizes a skip.
+These labs use synthetic streams and local SQLite. An absent final event needs sender evidence. [Compare two idle receivers](https://weizechen020420-sketch.github.io/motion-relay/session.html) and [recreate the final event check](SESSION.md). An alert never authorizes a skip.
 
 </details>
 
@@ -170,6 +170,6 @@ python3 -B neural.py --zip "$ADL" --check
 
 ## Scope and credit
 
-This AI-assisted engineering portfolio project uses right-wrist, pre-segmented actions. It does not locate action boundaries in a continuous stream or validate a medical use. The C runner targets a host compiler. Hardware timing, power consumption, network conditions and reviewer response times remain unmeasured. The lab uses local scripts, synthetic examples and aggregate model files.
+This engineering portfolio project uses right-wrist, pre-segmented actions. It does not locate action boundaries in a continuous stream or validate a medical use. The C runner targets a host compiler. Hardware timing, power consumption, network conditions and reviewer response times remain unmeasured. The lab uses local scripts, synthetic examples and aggregate model files.
 
 Bruno, B., Mastrogiovanni, F., & Sgorbissa, A. (2012). [Dataset for ADL Recognition with Wrist-worn Accelerometer](https://doi.org/10.24432/C5PC99). UCI Machine Learning Repository. The UCI page lists [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The older archive README requests separate arrangements for redistribution or commercial applications. See [data handling](MODEL.md#data-credit). This project trains on seven activities, holds out the remaining seven for a challenge, computes features and publishes aggregate results and model centers. Original trial files, recording names, per-person scores and individual feature vectors are excluded.
