@@ -1,0 +1,70 @@
+{
+  "quiet": {
+    "reads": [
+      [
+        1,
+        "SEND"
+      ]
+    ],
+    "commits": [],
+    "shown": "SEND",
+    "final_pending": 1,
+    "final_active": 0
+  },
+  "unguarded": {
+    "reads": [
+      [
+        1,
+        "SEND"
+      ]
+    ],
+    "commits": [
+      "claim"
+    ],
+    "shown": "SEND",
+    "final_pending": 1,
+    "final_active": 1
+  },
+  "guarded": {
+    "reads": [
+      [
+        1,
+        "SEND"
+      ],
+      [
+        1,
+        "WAIT"
+      ]
+    ],
+    "commits": [
+      "claim"
+    ],
+    "shown": "WAIT",
+    "final_pending": 1,
+    "final_active": 1
+  },
+  "busy": {
+    "reads": [
+      [
+        1,
+        "SEND"
+      ],
+      [
+        2,
+        "SEND"
+      ],
+      [
+        3,
+        "SEND"
+      ]
+    ],
+    "commits": [
+      "enqueue",
+      "enqueue",
+      "enqueue"
+    ],
+    "shown": "HOLD",
+    "final_pending": 4,
+    "final_active": 0
+  }
+}

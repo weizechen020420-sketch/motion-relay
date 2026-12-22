@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motion Relay | Final number delivery</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:940px;padding:4vw;background:#f3f5f4;color:#132b39;font:17px/1.6 system-ui,sans-serif}
+header{background:#103549;color:white;padding:clamp(20px,4vw,48px);border-radius:20px}
+b{letter-spacing:.14em;color:#93e5cd;font-size:.8rem}h1{line-height:1.18;font-size:clamp(26px,4vw,42px)}
+article{background:white;padding:22px 4%;border-radius:16px;margin:16px 0;border:1px solid #d7e1df}
+h2{font-size:1.12rem;margin:6px 0}.amount{font:700 30px monospace;margin:10px 0}
+small,footer{font:15px/1.7 system-ui;color:#415765}span{font:bold 14px monospace;color:#546575}
+.COMPLETE{color:#036c56}.INCOMPLETE{color:#a64500}summary{cursor:pointer;font-weight:600;color:#075c71}
+details p{font-size:.92rem} @media(min-width:640px){span{float:right;padding-top:9px}}
+</style><header><b>MOTION RELAY &nbsp; / &nbsp; RECOVERY LAB</b>
+<h1>A receipt can arrive before the last event.</h1>
+<p>收到结束编号的回执，动作就收齐了吗？</p>
+<p>Follow one three-event session across four sender processes. Open each record for the measured counts.</p>
+</header><main><article><span class="UNKNOWN">UNKNOWN</span>
+<h2>01 &nbsp; Offline · 端口未监听</h2>
+<p class="amount">2 / ? <small>events · 动作</small></p>
+<p>No final number yet. Two events alone cannot prove completion. 尚不知道应有几条。</p><details><summary>Evidence · 查看记录</summary>
+<p>Marker POSTs &nbsp; 0 · Receiver decision &nbsp; —<br>
+Stored markers &nbsp; 0 · Retry pending &nbsp; True<br>
+Event queue &nbsp; [3] · Marker process exit &nbsp; 71</p></details></article><article><span class="INCOMPLETE">INCOMPLETE</span>
+<h2>02 &nbsp; Reply lost · 已存，回执丢失</h2>
+<p class="amount">2 / 3 <small>events · 动作</small></p>
+<p>The receiver committed the marker and closed the connection before replying. 发送端仍须重试。</p><details><summary>Evidence · 查看记录</summary>
+<p>Marker POSTs &nbsp; 1 · Receiver decision &nbsp; 201<br>
+Stored markers &nbsp; 1 · Retry pending &nbsp; True<br>
+Event queue &nbsp; [3] · Marker process exit &nbsp; 72</p></details></article><article><span class="INCOMPLETE">INCOMPLETE</span>
+<h2>03 &nbsp; Retry · 重发得到确认</h2>
+<p class="amount">2 / 3 <small>events · 动作</small></p>
+<p>HTTP 200 confirms the same marker. Event 3 stays queued. 确认结束编号，仍缺第 3 条。</p><details><summary>Evidence · 查看记录</summary>
+<p>Marker POSTs &nbsp; 1 · Receiver decision &nbsp; 200<br>
+Stored markers &nbsp; 1 · Retry pending &nbsp; False<br>
+Event queue &nbsp; [3] · Marker process exit &nbsp; 73</p></details></article><article><span class="INCOMPLETE">INCOMPLETE</span>
+<h2>04 &nbsp; Restart · 重启无重发</h2>
+<p class="amount">2 / 3 <small>events · 动作</small></p>
+<p>A fresh sender finds its saved receipt and sends no marker. 重启读到了已保存的回执。</p><details><summary>Evidence · 查看记录</summary>
+<p>Marker POSTs &nbsp; 0 · Receiver decision &nbsp; —<br>
+Stored markers &nbsp; 1 · Retry pending &nbsp; False<br>
+Event queue &nbsp; [3] · Marker process exit &nbsp; 0</p></details></article><article><span class="COMPLETE">COMPLETE</span>
+<h2>05 &nbsp; Event 3 · 最后一条到达</h2>
+<p class="amount">3 / 3 <small>events · 动作</small></p>
+<p>A separate event request fills the gap. 第 3 条动作单独送到后，才算收齐。</p><details><summary>Evidence · 查看记录</summary>
+<p>Marker POSTs &nbsp; 0 · Receiver decision &nbsp; —<br>
+Stored markers &nbsp; 1 · Retry pending &nbsp; False<br>
+Event queue &nbsp; [] · Marker process exit &nbsp; —</p></details></article></main><footer>AI-assisted · Synthetic motion · Local HTTP and SQLite · Static replay<br>
+201 is the receiver decision before a deliberately lost reply. Exits 71–73 are deliberate.
+本机模拟故障，未使用真实设备。展开记录可看请求数与待发队列。</footer></html>

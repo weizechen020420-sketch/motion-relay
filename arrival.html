@@ -1,0 +1,44 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion Relay · First upload</title>
+<style>
+*{box-sizing:border-box}body{max-width:1080px;margin:auto;background:#f0f4f5;color:#153047;padding:4vw;font:16px/1.6 system-ui,sans-serif}
+header{background:#103749;color:white;padding:clamp(16px,4vw,40px);border-radius:18px}
+header b{font:700 14px monospace;letter-spacing:.1em;color:#9ee4ca}h1{font-size:clamp(23px,4vw,38px);line-height:1.22}
+main{margin:22px 0}label{display:inline-block;padding:9px 12px;margin:4px 4px 4px 0;border:1px solid #8ba4b1;border-radius:8px;cursor:pointer;font:bold 16px monospace}
+input{position:absolute;opacity:0;width:1px;height:1px}input:checked+label{background:#103749;color:white}
+input:focus-visible+label{outline:3px solid #c46500}section{display:none}
+#t0:checked~#p0,#t1:checked~#p1,#t2:checked~#p2,#t3:checked~#p3{display:block}
+div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:12px}
+article{background:white;padding:16px;border-top:5px solid var(--ink);border-radius:10px;font-size:15px;font-variant-numeric:tabular-nums}
+h3{color:var(--ink);margin:6px 0}h2{font-size:20px}.SILENT{--ink:#ae3430}.WAITING{--ink:#465d77}.ON_TIME{--ink:#006651}.LATE{--ink:#8e5100}
+footer{border-top:1px solid #9bafb7;padding-top:14px;color:#435569;font-size:14px}
+@media print{section{display:block!important;break-inside:avoid}input,label{display:none}}
+</style><header><b>MOTION RELAY / FIRST UPLOAD</b>
+<h1>谁到点还没传来第一条数据？</h1>
+Four scheduled sessions · 20 Dec 2026 · UTC<br>
+A previous recording or an end marker alone cannot satisfy a new upload deadline.</header>
+<main>切换时间查看告警 · Select a checkpoint<br><input id="t0" type="radio" name="time"><label for="t0">08:59:59</label><input id="t1" type="radio" name="time" checked><label for="t1">09:00:00</label><input id="t2" type="radio" name="time"><label for="t2">09:00:12</label><input id="t3" type="radio" name="time"><label for="t3">09:01:00</label><section id="p0"><h2>08:59:59 UTC　·　0 active alerts</h2>
+<p>A02 上次录制传过数据，这次还没有。A03 只发了总数。现在都没到期限。</p><div><article class="ON_TIME"><b>A01</b> · ON_TIME
+<h3>按时到达</h3>Due 截止　09:00:00<br>First 首到　08:59:50<br>Delay 延迟　0 s</article><article class="WAITING"><b>A02</b> · WAITING
+<h3>等待中</h3>Due 截止　09:00:00<br>First 首到　—<br>Delay 延迟　0 s</article><article class="WAITING"><b>A03</b> · WAITING
+<h3>等待中</h3>Due 截止　09:00:00<br>First 首到　—<br>Delay 延迟　0 s</article><article class="WAITING"><b>A04</b> · WAITING
+<h3>等待中</h3>Due 截止　09:01:00<br>First 首到　—<br>Delay 延迟　0 s</article></div></section><section id="p1"><h2>09:00:00 UTC　·　2 active alerts</h2>
+<p>A02 和 A03 都缺首条动作。A04 还有一分钟，暂不告警。</p><div><article class="ON_TIME"><b>A01</b> · ON_TIME
+<h3>按时到达</h3>Due 截止　09:00:00<br>First 首到　08:59:50<br>Delay 延迟　0 s</article><article class="SILENT"><b>A02</b> · SILENT
+<h3>到期未收到</h3>Due 截止　09:00:00<br>First 首到　—<br>Delay 延迟　0 s</article><article class="SILENT"><b>A03</b> · SILENT
+<h3>到期未收到</h3>Due 截止　09:00:00<br>First 首到　—<br>Delay 延迟　0 s</article><article class="WAITING"><b>A04</b> · WAITING
+<h3>等待中</h3>Due 截止　09:01:00<br>First 首到　—<br>Delay 延迟　0 s</article></div></section><section id="p2"><h2>09:00:12 UTC　·　1 active alerts</h2>
+<p>A02 先传来第 2 条，解除首条到达告警，但仍缺第 1 条。A03 继续告警。</p><div><article class="ON_TIME"><b>A01</b> · ON_TIME
+<h3>按时到达</h3>Due 截止　09:00:00<br>First 首到　08:59:50<br>Delay 延迟　0 s</article><article class="LATE"><b>A02</b> · LATE
+<h3>迟到已恢复</h3>Due 截止　09:00:00<br>First 首到　09:00:12<br>Delay 延迟　12 s</article><article class="SILENT"><b>A03</b> · SILENT
+<h3>到期未收到</h3>Due 截止　09:00:00<br>First 首到　—<br>Delay 延迟　12 s</article><article class="WAITING"><b>A04</b> · WAITING
+<h3>等待中</h3>Due 截止　09:01:00<br>First 首到　—<br>Delay 延迟　0 s</article></div></section><section id="p3"><h2>09:01:00 UTC　·　0 active alerts</h2>
+<p>A03 迟到 45 秒。A04 刚好按时。A02 重传同一条，首次到达仍记为迟到 12 秒。</p><div><article class="ON_TIME"><b>A01</b> · ON_TIME
+<h3>按时到达</h3>Due 截止　09:00:00<br>First 首到　08:59:50<br>Delay 延迟　0 s</article><article class="LATE"><b>A02</b> · LATE
+<h3>迟到已恢复</h3>Due 截止　09:00:00<br>First 首到　09:00:12<br>Delay 延迟　12 s</article><article class="LATE"><b>A03</b> · LATE
+<h3>迟到已恢复</h3>Due 截止　09:00:00<br>First 首到　09:00:45<br>Delay 延迟　45 s</article><article class="ON_TIME"><b>A04</b> · ON_TIME
+<h3>按时到达</h3>Due 截止　09:01:00<br>First 首到　09:01:00<br>Delay 延迟　0 s</article></div></section>
+</main><footer>最后一次检查，首条告警归零，仍有两次录制缺号。<br>
+First contact does not guarantee complete delivery. Two sessions still have known gaps.<br>
+AI-assisted · Simulated events and clock · SQLite · Offline replay · 本机模拟，无外部通知。</footer></html>

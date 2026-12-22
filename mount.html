@@ -1,0 +1,979 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Motion Relay · Migration checks / 迁移前检查</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#102c3d;background:#f4f6f8;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header>div,footer{width:min(94%,970px);margin:auto}
+header{color:white;background:#102c3d;padding:24px 0 52px}header b{color:#93e6d4;font-size:14px;letter-spacing:.1em}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.15;letter-spacing:-.03em;margin:28px 0 12px}
+header p{margin:0;max-width:760px;color:#d6e3ec}button{padding:8px 14px;cursor:pointer;background:#fff;color:#103245;border:1px solid #b3c5d1;border-radius:9px;font:600 15px system-ui;min-height:42px}
+button:hover,button[aria-pressed=true]{background:#d7f4ee;border-color:#0a7063}
+button:focus-visible,input:focus-visible{outline:3px solid #ee862d;outline-offset:3px}#lang{float:right}
+main{margin-top:-24px;display:grid;grid-template-columns: minmax(260px, .8fr) minmax(0,1.4fr);gap:15px}
+section{background:white;border:1px solid #dce4e9;border-radius:16px;padding:clamp(15px,2.4vw,25px)}
+h2,label{font-weight:680;font-size:18px;margin:0}output{display:block;font-weight:700;font-size:46px;line-height:1.3;color:#0e5c62}
+input{display:block;width:100%;margin:8px 0;accent-color:#087869;height:26px}
+nav{display:flex;flex-wrap:wrap;gap:6px}nav button{flex:1;padding:6px}
+#result{margin-top:22px;border-radius:12px;padding:15px;background:#e3f5ef}#result.mixed{background:#fff0d9;color:#783707}#result.norm{background:#eaf0ff;color:#1f4280}
+#result h2{font-size:21px;line-height:1.25}#result p{margin:8px 0 0}
+small,footer{color:#415e70;font-size:14px}small{display:block;margin:10px 0}
+.metrics{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:12px}.metrics b{font-size:clamp(20px,2.5vw,28px)}.metrics small{margin:0}
+table{border-collapse:collapse;width:100%;margin:18px 0 8px;font-size:15px}
+th,td{padding:9px 3px;text-align:right;border-bottom:1px solid #e4ebef}
+th:first-child{text-align:left;white-space:nowrap}thead th{color:#456070;font-size:13px}
+td:nth-child(3){width:39%;padding:0 9px}
+.track{position:relative;background:#f1f5f7;border-radius:3px;height:14px}
+.track:after{content:"";position:absolute;left:50%;height:20px;top:-3px;border-left:1px solid #687b86}
+i{position:absolute;height:100%;border-radius:3px;background:#087869}i.neg{background:#405fc2}
+#scale{font-size:13px}footer{padding:18px 0 30px}footer p{margin:6px 0}a{color:#095c72}
+@media(max-width:760px){main{grid-template-columns:1fr}header{padding-top:16px}h1{clear:both;padding-top:10px}#result{margin-top:14px}table{font-size:14px}td:nth-child(3){width:31%;padding:0 5px}}
+@media(max-width:370px){td:nth-child(3),thead th:nth-child(3){display:none}}
+#drill{grid-column:1/-1;min-width:0}
+.filters{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:14px 0}
+.filters label{font-size:14px;flex:1 1 140px}
+select{display:block;font:inherit;font-weight:500;width:100%;background:white;padding:10px;border-radius:8px;color:inherit;border:1px solid #9fb7c5;margin-top:4px}
+select:focus-visible{outline:3px solid #ee862d}
+#comparison{padding:12px;border-radius:9px;background:#edf5f7;font-weight:600}
+#comparison.reversal{background:#fff0d9;color:#783707}
+#drill tr.hit{background:#e5f5ef}
+#drill th:first-child{white-space:normal}
+#drill td:nth-child(3),#drill thead th:nth-child(3){width:auto;padding:8px 4px;display:table-cell}
+#drill td:last-child{width:46%;padding:0 12px}
+.rails{position:relative;height:20px;background:#f1f5f7}
+.rails i{top:1px;left:0;height:8px}.rails .neg{top:11px}
+#drill td:nth-child(2){color:#087064}#drill td:nth-child(3){color:#334eaa}
+@media(max-width:520px){#drill td:last-child,#drill thead th:last-child{display:none}}
+header a{display:inline-block;color:#93e6d4;margin-top:14px}
+#alerts{grid-column:1/-1;scroll-margin-top:12px}
+#alerts label,#alerts output{display:inline;font-size:17px}
+#alerts output{margin-left:8px}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:14px;margin:18px 0}
+.model{background:#f3f7f9;padding:16px;border-radius:12px}
+.model h3,.model p{margin:0}
+.model strong{display:block;font-size:32px;color:#08685e}
+.split{height:12px;border-radius:4px;background:#d07838;overflow:hidden;margin:10px 0}
+.split span{display:block;background:#087869;height:100%}
+.split.empty{background:#dbe4e9}
+.model .warn{color:#873900;font-weight:600}
+header a+a{margin-left:18px}
+#decision{grid-column:1/-1;min-width:0;scroll-margin-top:12px}
+#decision output{display:inline;font-size:22px;margin-left:12px}
+#decision th{white-space:normal}
+#decision td:nth-child(3),#decision thead th:nth-child(3){display:table-cell;width:auto;padding:8px 3px}
+#decision h3{margin-bottom:5px;font-size:16px}
+#bands{margin-top:4px;white-space:pre-wrap}
+#choice,.lowest{background:#e3f5ef;font-weight:700;color:#085d50}
+#choice,code{display:block;padding:12px;border-radius:10px}
+details{margin:18px 0}summary{cursor:pointer;color:#095c72}
+code{background:#102c3d;color:#c4faef;overflow-wrap:anywhere;user-select:all}
+@media(max-width:420px){#decision table{font-size:12px}header a+a{margin-left:0;display:block}}
+#limits{grid-column:1/-1;min-width:0;scroll-margin-top:12px}
+#limits .pair>div{padding:12px;background:#f3f7f9;border-radius:12px}
+#limits label{font-size:16px}
+#limits output{font-size:30px}
+#limits th{white-space:normal}
+#limits td:nth-child(3),#limits thead th:nth-child(3){display:table-cell;width:auto;padding:8px 3px}
+#limitResult{padding:14px;border-radius:10px;margin:14px 0}
+.blocked{background:#fff0d9;color:#783707}
+button:disabled{opacity:.55;cursor:default}
+@media(max-width:490px){#limits table,#limits th{font-size:12px}}
+#risk{grid-column:1/-1;min-width:0;scroll-margin-top:12px}
+#risk label{font-size:16px}
+#risk output{display:inline;margin-left:10px;font-size:22px}
+#riskResult{border-radius:10px;padding:14px;margin:12px 0}
+#riskGrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,305px),1fr))}
+.riskCard{padding:16px;background:#f3f7f9;border-radius:12px}
+.riskCard strong{float:right;font-size:18px}
+.riskCard small{margin-bottom:0}
+.riskCard [hidden]{display:none}
+.riskCard .baseline{border-top:1px solid #cddbe1;padding-top:8px}
+#burstExample{background:#0e5c62;color:white;margin:4px 0}
+#burstExample:hover{background:#087869}
+.riskRail{background:#dce5e9;overflow:hidden;border-radius:4px;margin:12px 0 6px}
+.riskRail span{height:10px;display:block;background:#c96829}
+.riskRail span.safe{background:#087869}
+#merge{grid-column:1/-1;min-width:0;scroll-margin-top:10px}
+#mergeResult{padding:15px;border-radius:12px}
+#mergeResult b{font-size:20px}
+#mergeResult p{margin:6px 0 0}
+#tickets,#trace{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/2 ui-monospace,monospace;color:#dbfbf4;background:#102c3d;padding:15px;border-radius:10px}
+#tickets:empty{display:none}
+#merge nav{flex-wrap:wrap}
+#merge nav button{flex-basis:140px}
+#resume{grid-column:1/-1;min-width:0;scroll-margin-top:10px}
+#audit nav,#checkpoint nav,#resume nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr))}
+#audit button[aria-pressed=true],#checkpoint button[aria-pressed=true],#resume button[aria-pressed=true]{background:#0e5c62;color:white}
+#ledger{margin-top:14px;padding:16px;border-radius:12px}
+#ledger p{margin-bottom:0;font-weight:500}
+#savedGroups{white-space:pre-wrap;overflow-wrap:anywhere;background:#102c3d;color:#dbfbf4;padding:14px;border-radius:10px;font:15px/1.8 ui-monospace,monospace}
+#sync{grid-column:1/-1;min-width:0}
+#sync nav{flex-wrap:wrap}
+#sync button{flex-basis:145px}
+#sync button[aria-pressed=true]{background:#0e5c62;color:white}
+.response,#progressBox{padding:16px;border-radius:12px}
+.response{background:#edf2f6}
+.response strong{font-size:clamp(20px,3vw,30px)}
+.response small{margin-top:0}
+.compact{background:#dbf6ec;color:#095c50}
+#progressBox{margin-top:12px}
+#readNote{margin-bottom:0;font-weight:400}
+#checkpoint{grid-column:1/-1;min-width:0}
+#cpStrip{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:18px 0 10px}
+#cpStrip span{text-align:center;border-radius:7px;padding:10px 0;background:#edf2f6;font-weight:700}
+#cpStrip .saved{background:#0e5c62;color:white}
+#cpStrip .undone{background:#fff0d9;color:#783707}
+#cpStatus{padding:14px;border-radius:10px}
+#cpNote{font-weight:400;margin:4px 0 0}
+#cpGroups{font-size:15px;font-weight:600}
+#audit{grid-column:1/-1;min-width:0}
+#auditGrid{display:grid;grid-template-columns:max-content repeat(6,minmax(0,1fr));gap:5px;align-items:center;margin:18px 0;font-size:clamp(13px,2.5vw,17px);text-align:center}
+#auditGrid b:nth-child(7n+1){text-align:left;padding-right:5px}
+#auditGrid span{padding:8px 0;border-radius:7px;background:#e7f4f3;color:#145855;font-weight:650}
+#auditGrid .different{background:#ffe5d4;color:#8e2b07;outline:2px solid #bc500e}
+#auditGrid .waiting{background:#edf2f6;color:#415e70}
+#auditDecision{padding:14px;border-radius:10px}
+#auditDetail{margin:4px 0 0;font-weight:400}
+#cutover{grid-column:1/-1;min-width:0}
+#cutover nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(143px,100%),1fr))}
+#cutover button[aria-pressed=true]{background:#0e5c62;color:white;border-color:#0e5c62}
+#planPicker{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:18px 0}
+#planPicker b{margin-right:auto}
+#gateBars{display:grid;grid-template-columns:max-content minmax(0,1fr) 2ch;align-items:center;gap:7px 14px;margin:18px 0;font-size:15px}
+#gateBars div{border-radius:4px;background:#edf2f6;overflow:hidden}
+#gateBars span{height:13px;display:block;background:#135368}
+#gateBars #barPlan{background:#677e99}
+#gateBars #barCopy{background:#138372}
+#gateBox{padding:15px;border-radius:10px}
+#gateAdvice{margin:5px 0 0;font-weight:400}
+#gateProof{overflow-wrap:anywhere}
+@media(max-width:550px){#planPicker b{width:100%}#planPicker button{flex:1;padding:6px}header a{font-size:14px}header a+a{margin-left:0;display:inline-block}header a{margin:8px 10px 0 0}}
+</style></head>
+<body>
+<header><div><button id="lang">中文</button><b>MOTION RELAY / EDGE AI</b>
+<h1 data-zh="从手腕动作识别到提醒去重">From wrist movements to reliable alerts</h1>
+<p data-zh="先检查迁移时有没有漏掉或改错记录，再看中断后如何继续接收。下方用 705 段手腕动作比较两种识别方法。">Audit a copy, restart a reader and compare two classifiers on 705 wrist movements.</p><a href="#cutover" data-zh="切换前检查 ↓">Cutover check ↓</a><a href="#audit" data-zh="迁移核对 ↓">Migration audit ↓</a><a href="#checkpoint" data-zh="接收端恢复 ↓">Reader recovery ↓</a><a href="#sync" data-zh="增量同步 ↓">Incremental sync ↓</a><a href="#resume" data-zh="重启去重演示 ↓">Crash and retry ↓</a><a href="#merge" data-zh="合并重复提醒 ↓">Group repeated alerts ↓</a><a href="#risk" data-zh="查看超量风险 ↓">Batch risk & bursts ↓</a><a href="#limits" data-zh="检查提示容量 ↓">Check alert capacity ↓</a><a href="#alerts" data-zh="直接查看上楼误报模拟 ↓">Explore false alerts ↓</a><a href="#decision" data-zh="比较漏报与误报 ↓">Compare alert policies ↓</a></div></header>
+<main>
+<section id="cutover">
+<h2 data-zh="两边都到第 7 条了，为什么还要暂停？">Both databases reached event 7. Why wait?</h2>
+<p data-zh="团队计划复制到第 6 条，再把服务切到新库。此时手环又传来第 7 条。选择一个时刻，再对比两份计划。">A team plans to switch databases after event 6. Then a wristband sends event 7. Pick a moment and compare the two plans.</p>
+<nav aria-label="Migration timeline">
+<button id="moment0" data-zh="1 · 只复制了 4 条">1 · Four copied</button>
+<button id="moment1" data-zh="2 · 追到第 6 条">2 · Six copied</button>
+<button id="moment2" data-zh="3 · 新来第 7 条">3 · Seven arrives</button>
+<button id="moment3" data-zh="4 · 追到第 7 条">4 · Seven copied</button>
+<button id="moment4" data-zh="5 · 第 3 条被改">5 · Bad event 3</button>
+</nav>
+<div id="planPicker">
+<b data-zh="计划截止编号">Planned last ID</b>
+<button id="target0" data-zh="原计划 · 6">Original · 6</button>
+<button id="target1" data-zh="修订计划 · 7">Revised · 7</button>
+</div>
+<div role="status" aria-atomic="true">
+<div id="gateBars">
+<b data-zh="计划">Plan</b><div><span id="barPlan"></span></div><strong id="valPlan"></strong>
+<b data-zh="源库">Source</b><div><span id="barSource"></span></div><strong id="valSource"></strong>
+<b data-zh="副本">Copy</b><div><span id="barCopy"></span></div><strong id="valCopy"></strong>
+</div>
+<div id="gateBox"><b id="gateTitle"></b><p id="gateAdvice"></p></div>
+<small id="gateProof"></small>
+</div>
+<small data-zh="AI 辅助开发。页面回放本地模拟实验的命令行结果。检查只读，不会切换数据库，也无法阻止后续写入。">AI-assisted replay of local command results with synthetic data. This read-only check cannot switch databases or stop later writes.</small>
+<details><summary data-zh="复现 5 个时刻与 2 份计划">Reproduce five moments and two plans</summary><code>python3 -B mount_demo.py --cutover-demo</code></details>
+</section>
+
+<section id="audit">
+<h2 data-zh="进度一样，数据就一定一样吗？">Same progress. Same data?</h2>
+<p data-zh="准备把手环数据切换到新数据库。对比每条记录的采集时间（秒），判断能否切换。">Before switching databases, compare six wristband events. Each cell shows the capture time in seconds for one event.</p>
+<nav aria-label="Migration scenarios">
+<button id="audit0" data-zh="时间被改">Changed time</button>
+<button id="audit1" data-zh="中间漏了一条">Missing event</button>
+<button id="audit2" data-zh="还没同步完">Still copying</button>
+<button id="audit3" data-zh="另建新副本">Fresh copy</button>
+</nav>
+<div role="status" aria-atomic="true">
+<div id="auditGrid">
+<b data-zh="编号">ID</b><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b>
+<b data-zh="源库">Source</b><span id="srcTime0"></span><span id="srcTime1"></span><span id="srcTime2"></span><span id="srcTime3"></span><span id="srcTime4"></span><span id="srcTime5"></span>
+<b data-zh="副本">Copy</b><span id="copyTime0"></span><span id="copyTime1"></span><span id="copyTime2"></span><span id="copyTime3"></span><span id="copyTime4"></span><span id="copyTime5"></span>
+</div>
+<div id="auditDecision"><b id="auditVerdict"></b><p id="auditDetail"></p></div>
+<small id="auditEvidence"></small>
+</div>
+<small data-zh="AI 辅助制作。回放本地 SQLite 模拟数据实验。核对只读，发现差异就停。页面展示全部 6 个位置，程序核对每行的 7 个字段。">AI-assisted replay with synthetic SQLite data. The display shows all six positions. The read-only audit compares seven fields per row and stops at the first difference.</small>
+<details><summary data-zh="重跑四种情况">Reproduce all four cases</summary><code>python3 -B mount_demo.py --audit-demo</code></details>
+</section>
+
+<section id="checkpoint">
+<h2 data-zh="接收程序突然退出，下一次从哪条开始？">Where does a crashed reader pick up?</h2>
+<p data-zh="模拟手环发来 6 条记录，每次保存 2 条。按顺序点击，看看退出时机为什么会改变重启结果。">The reader copies six simulated wristband events in pairs. Step through two crashes to see why their timing matters.</p>
+<nav aria-label="Replica recovery">
+<button id="cp0" data-zh="1 · 保存前两条">1 · Save first pair</button>
+<button id="cp1" data-zh="2 · 写到一半退出">2 · Crash mid-write</button>
+<button id="cp2" data-zh="3 · 重新启动">3 · Restart</button>
+<button id="cp3" data-zh="4 · 保存后丢回执">4 · Lose reply</button>
+<button id="cp4" data-zh="5 · 再次重启">5 · Restart again</button>
+</nav>
+<div role="status" aria-atomic="true">
+<div id="cpStrip" aria-hidden="true"><span id="rec1">1</span><span id="rec2">2</span><span id="rec3">3</span><span id="rec4">4</span><span id="rec5">5</span><span id="rec6">6</span></div>
+<div id="cpStatus"><b id="cpProgress"></b><p id="cpNote"></p></div>
+<p id="cpGroups"></p>
+</div>
+<small data-zh="AI 辅助开发。这里回放 Python 子进程在本地 SQLite 上的实测结果。使用模拟数据，未测试整机断电或外部通知投递。">AI-assisted replay of Python workers exiting against local SQLite with synthetic data. Power loss and external delivery were outside this test.</small>
+<details><summary data-zh="重跑实验">Reproduce both crashes</summary><code>python3 -B mount_demo.py --checkpoint-demo</code></details>
+</section>
+
+<section id="sync">
+<h2 data-zh="新增两条记录，要把一万条历史再传一遍吗？">Two new records. How much history travels back?</h2>
+<p data-zh="模拟手环发来 3 条走路消息，其中一条是重发。切换历史记录数，比较同一批写入的两种返回结果。">A simulated wristband sends three walking messages, including one retry. Choose a history size to compare two responses to the same write.</p>
+<nav aria-label="History">
+<button id="hist0" data-zh="100 条">100 records</button>
+<button id="hist1" data-zh="1,000 条">1,000 records</button>
+<button id="hist2" data-zh="10,000 条">10,000 records</button>
+</nav>
+<div class="pair">
+<div class="response"><small data-zh="完整历史快照">Full snapshot</small><strong id="fullBytes"></strong></div>
+<div class="response compact"><small data-zh="仅写入回执">Write receipt only</small><strong id="receiptBytes"></strong></div>
+</div>
+<p id="syncVolume"></p>
+<h3 data-zh="丢失一页后，从哪里继续？">Where does the reader resume after losing a page?</h3>
+<p data-zh="读端已处理完旧记录。假设每次只取一条新记录，第一页刚返回就断线。只有处理成功后，读端才保存新位置。">The reader already processed the old records. It fetches one change at a time and disconnects before applying page one. It saves its position only after applying a page.</p>
+<nav aria-label="Read progress">
+<button id="read0" data-zh="1 · 断线">1 · Disconnect</button>
+<button id="read1" data-zh="2 · 重新读取">2 · Retry page</button>
+<button id="read2" data-zh="3 · 继续同步">3 · Continue</button>
+</nav>
+<div role="status" id="progressBox"><b id="position"></b><p id="readNote"></p></div>
+<small data-zh="AI 辅助开发。这里回放本地 SQLite 实验，比较未压缩的 JSON 字节数。未测量网速和耗时。历史数据仍保存在磁盘上。">AI-assisted replay from local SQLite runs. Sizes measure uncompressed JSON. Network throughput and latency were not measured. History stays on disk.</small>
+<details><summary data-zh="重跑实验">Reproduce this comparison</summary><code>python3 -B mount_demo.py --sync-demo</code></details>
+</section>
+
+<section id="resume">
+<h2 data-zh="程序突然退出，重发会多出通知吗？">Does a retry create another notification after a crash?</h2>
+<p data-zh="两台模拟手环，共 9 条消息。首批 3 条刚写入本地数据库，进程就退出了，调用方没收到结果。逐步查看重启后的变化。">Two simulated wristbands produce nine messages. The first process exits after saving three messages to SQLite, before returning a result. Follow the recovered records through each step.</p>
+<nav aria-label="SQLite replay">
+<button id="saveStep0" data-zh="1 · 重启">1 · Restart</button>
+<button id="saveStep1" data-zh="2 · 重发首批">2 · Retry first batch</button>
+<button id="saveStep2" data-zh="3 · 接收后续">3 · Continue</button>
+<button id="saveStep3" data-zh="4 · 编号冲突">4 · Conflict</button>
+<button id="saveStep4" data-zh="5 · 全部重放">5 · Replay all</button>
+</nav>
+<div id="ledger" role="status">
+<div class="metrics">
+<div><small data-zh="已保存的不同记录">Distinct records</small><b id="storedCount"></b></div>
+<div><small data-zh="通知总数">Total notifications</small><b id="groupCount"></b></div>
+<div><small data-zh="本步新增通知">New notifications</small><b id="newCount"></b></div>
+<div><small data-zh="本步识别的重发">Retries in this step</small><b id="retryCount"></b></div>
+</div><p id="stepExplain"></p></div>
+<small data-zh="每行一条已保存通知，依次为设备、会话、动作和原始编号。">Saved notifications by device, session, activity and source IDs</small>
+<div id="savedGroups"></div>
+<small data-zh="AI 辅助开发。页面回放真实子进程在临时 SQLite 数据库上的测试结果。动作与故障为模拟，窗口固定为 5 秒。未推送到外部设备。">AI-assisted offline replay of subprocess results from a temporary SQLite database. Movements and failures are simulated. The window is fixed at five seconds. No external delivery.</small>
+<details><summary data-zh="用 Python 重跑这五步">Reproduce the five steps in Python</summary>
+<code>python3 -B mount_demo.py --restart-demo</code></details>
+</section>
+<section>
+<label for="share" data-zh="坐标轴发生旋转的记录占比">Share of clips rotated</label>
+<output id="percent" for="share">10%</output>
+<input id="share" type="range" min="0" max="100" step="1" value="10">
+<nav><button id="p0">0%</button><button id="p10">10%</button><button id="p17">17%</button><button id="p100">100%</button></nav>
+<div id="result" role="status"><h2 id="winner"></h2><p id="reason"></p></div>
+<small data-zh="先点 0%、10%、17%。所有比例都按同一组动作估算。实际设备的方向分布未知。" >Try 0%, 10% and 17%. The activity mix stays fixed. Actual rotation frequencies are unknown.</small>
+<noscript>Enable JavaScript to view results. 请启用 JavaScript。</noscript>
+</section><section>
+<h2 data-zh="每 705 段动作预计识别正确的段数">Expected correct labels per 705 clips</h2>
+<div class="metrics"><div><small data-zh="三轴模型 · 六种方向的范围">Axis model · six scenarios</small><b id="range"></b></div>
+<div><small data-zh="只看加速度大小">Magnitude only</small><b id="stable"></b></div></div>
+<small data-zh="每一行都假设发生旋转的记录只向该方向转动，其余记录保持原方向。">Each row puts the entire rotated share in one direction. The remaining clips keep their recorded axes.</small>
+<table><thead><tr><th scope="col" data-zh="旋转">Turn</th><th scope="col" data-zh="三轴">Axis</th><th scope="col" data-zh="与参照模型相比">Axis minus magnitude</th><th scope="col" data-zh="差值">Gap</th></tr></thead>
+<tbody><tr><th scope="row">X +90°</th><td id="n-x90"></td><td aria-hidden="true"><div class="track"><i id="b-x90"></i></div></td><td id="d-x90"></td></tr>
+<tr><th scope="row">X +180°</th><td id="n-x180"></td><td aria-hidden="true"><div class="track"><i id="b-x180"></i></div></td><td id="d-x180"></td></tr>
+<tr><th scope="row">Y +90°</th><td id="n-y90"></td><td aria-hidden="true"><div class="track"><i id="b-y90"></i></div></td><td id="d-y90"></td></tr>
+<tr><th scope="row">Y +180°</th><td id="n-y180"></td><td aria-hidden="true"><div class="track"><i id="b-y180"></i></div></td><td id="d-y180"></td></tr>
+<tr><th scope="row">Z +90°</th><td id="n-z90"></td><td aria-hidden="true"><div class="track"><i id="b-z90"></i></div></td><td id="d-z90"></td></tr>
+<tr><th scope="row">Z +180°</th><td id="n-z180"></td><td aria-hidden="true"><div class="track"><i id="b-z180"></i></div></td><td id="d-z180"></td></tr></tbody></table>
+<small id="scale"></small>
+<small data-zh="正数表示三轴模型多识别对了几段，负数表示只看加速度大小的模型更准。小数代表模拟期望值。">Positive gaps favor the axis model. Negative gaps favor magnitude only. Fractions are expected counts.</small>
+</section>
+<section id="drill">
+<h2 data-zh="总体更准，单个动作也更准吗？">Does the overall winner recognize each activity better?</h2>
+<div class="filters">
+<label><span data-zh="选择动作（同时用于下方误报分析）">Activity for both panels</span><select id="activity"><option value="0" data-zh="上楼">Climb stairs</option><option value="1" data-zh="喝水">Drink</option><option value="2" data-zh="起床">Get out of bed</option><option value="3" data-zh="倒水">Pour water</option><option value="4" data-zh="坐下">Sit down</option><option value="5" data-zh="站起">Stand up</option><option value="6" data-zh="走路">Walk</option></select></label>
+<label><span data-zh="旋转方向">Rotation</span><select id="frame">
+<option value="x90">X +90°</option><option value="x180">X +180°</option>
+<option value="y90">Y +90°</option><option value="y180">Y +180°</option>
+<option value="z90" selected>Z +90°</option><option value="z180">Z +180°</option></select></label>
+<button id="stairs" data-zh="试一下上楼 · 10%">Try stairs · 10%</button>
+</div>
+<div id="comparison" role="status"></div>
+<small data-zh="下表显示所选动作被识别成了什么。浅绿色行是正确答案。每列合计都是该动作的真实段数。上方滑块同时控制这张表。">See how each model labels the selected clips. The green row is correct. Each column sums to the number of true clips. Use the slider above to change both tables.</small>
+<table><thead><tr><th scope="col" data-zh="识别结果">Predicted label</th><th scope="col" data-zh="三轴">Axis</th><th scope="col" data-zh="仅幅值">Magnitude</th><th scope="col" data-zh="上方三轴，下方仅幅值">Axis above · magnitude below</th></tr></thead>
+<tbody><tr id="row0"><th scope="row"><span data-zh="上楼">Climb stairs</span><span id="mark0"></span></th><td id="axis0"></td><td id="mag0"></td><td aria-hidden="true"><div class="rails"><i id="a0"></i><i class="neg" id="m0"></i></div></td></tr>
+<tr id="row1"><th scope="row"><span data-zh="喝水">Drink</span><span id="mark1"></span></th><td id="axis1"></td><td id="mag1"></td><td aria-hidden="true"><div class="rails"><i id="a1"></i><i class="neg" id="m1"></i></div></td></tr>
+<tr id="row2"><th scope="row"><span data-zh="起床">Get out of bed</span><span id="mark2"></span></th><td id="axis2"></td><td id="mag2"></td><td aria-hidden="true"><div class="rails"><i id="a2"></i><i class="neg" id="m2"></i></div></td></tr>
+<tr id="row3"><th scope="row"><span data-zh="倒水">Pour water</span><span id="mark3"></span></th><td id="axis3"></td><td id="mag3"></td><td aria-hidden="true"><div class="rails"><i id="a3"></i><i class="neg" id="m3"></i></div></td></tr>
+<tr id="row4"><th scope="row"><span data-zh="坐下">Sit down</span><span id="mark4"></span></th><td id="axis4"></td><td id="mag4"></td><td aria-hidden="true"><div class="rails"><i id="a4"></i><i class="neg" id="m4"></i></div></td></tr>
+<tr id="row5"><th scope="row"><span data-zh="站起">Stand up</span><span id="mark5"></span></th><td id="axis5"></td><td id="mag5"></td><td aria-hidden="true"><div class="rails"><i id="a5"></i><i class="neg" id="m5"></i></div></td></tr>
+<tr id="row6"><th scope="row"><span data-zh="走路">Walk</span><span id="mark6"></span></th><td id="axis6"></td><td id="mag6"></td><td aria-hidden="true"><div class="rails"><i id="a6"></i><i class="neg" id="m6"></i></div></td></tr></tbody></table>
+<small data-zh="统计的是各自模型的预计分类数量，无法据此确定两者是否在同一条记录上出错。">These are expected label counts for each model. They do not identify which individual recordings both models got wrong.</small>
+</section>
+<section id="alerts">
+<h2 data-zh="手环报了这个动作，有多少次是真的？">When the model flags this activity, how often is it right?</h2>
+<p id="scenario"></p>
+<label for="prevalence" data-zh="假设这个动作实际占比为">Assumed frequency of this activity</label>
+<output id="frequency" for="prevalence"></output>
+<input id="prevalence" type="range" min="0" max="100" step="1" value="1">
+<nav><button id="rare" data-zh="少见 · 1%">Rare · 1%</button><button id="often" data-zh="常见 · 20%">Frequent · 20%</button></nav>
+<small data-zh="下面每个模型都模拟 1,000 段记录。绿色表示报对，橙色表示误报。条形长度表示两者在全部提示中的占比。">Each model sees 1,000 hypothetical clips. Green shows the share of correct alerts and orange the share of false alerts.</small>
+<div class="pair" aria-live="polite"><div class="model">
+<h3 data-zh="三轴模型">Axis</h3>
+<small data-zh="提示中报对的比例">Precision among alerts</small>
+<strong id="fullPrecision"></strong>
+<div id="fullSplit" class="split" aria-hidden="true"><span id="fullFill"></span></div>
+<p><span data-zh="报对">Correct alerts</span> <b id="fullTrue"></b> ·
+<span data-zh="误报">False alerts</span> <b id="fullFalse"></b></p>
+<small id="fullNote"></small></div><div class="model">
+<h3 data-zh="仅幅值模型">Magnitude</h3>
+<small data-zh="提示中报对的比例">Precision among alerts</small>
+<strong id="normPrecision"></strong>
+<div id="normSplit" class="split" aria-hidden="true"><span id="normFill"></span></div>
+<p><span data-zh="报对">Correct alerts</span> <b id="normTrue"></b> ·
+<span data-zh="误报">False alerts</span> <b id="normFalse"></b></p>
+<small id="normNote"></small></div></div>
+<small data-zh="这里只改变目标动作的比例。假设其他六种动作之间的相对比例不变，每种动作的识别表现也不变。短横线表示模型没有发出提示，无法计算报对的比例。小数来自模拟推算。">Only the target frequency changes. The other six activities keep their relative proportions and each activity keeps its error pattern. A dash means no alerts, so precision is undefined. Counts are expectations.</small>
+<a href="#drill" data-zh="回到上方，换动作或方向">Change activity or rotation above</a>
+</section>
+<section id="decision">
+<h2 data-zh="一次漏报，相当于几次误报？">How many false alerts is one miss worth?</h2>
+<small data-zh="每 1,000 段中，误报一次记 1 分，漏报一次按你设定的分数计算。总分越低越好。点“倒水示例”，再依次点 5、6、7，看结果怎样变化。">For 1,000 clips, count one point per false alert and choose a penalty for each missed event. Lower totals are better. Try the pouring example, then select 5, 6 and 7.</small>
+<button id="pour" data-zh="倒水示例 · 发生率 1%">Try pouring · 1% frequency</button>
+<p id="caseSummary"></p>
+<label for="penalty" data-zh="每次漏报记分">Penalty per miss</label>
+<output id="weight" for="penalty"></output>
+<input id="penalty" type="range" min="1" max="100" step="1" value="5">
+<nav><button id="w5">5</button><button id="w6">6</button><button id="w7">7</button></nav>
+<p id="choice" role="status"></p>
+<table><thead><tr><th scope="col" data-zh="策略">Policy</th><th scope="col" data-zh="漏报">Misses</th><th scope="col" data-zh="误报">False alerts</th><th scope="col" data-zh="总分">Loss</th></tr></thead>
+<tbody><tr id="fullPolicy"><th scope="row" id="fullName"></th><td id="fullMissed"></td><td id="fullErrors"></td><td id="fullLoss"></td></tr>
+<tr id="normPolicy"><th scope="row" id="normName"></th><td id="normMissed"></td><td id="normErrors"></td><td id="normLoss"></td></tr>
+<tr id="neverPolicy"><th scope="row" id="neverName"></th><td id="neverMissed"></td><td id="neverErrors"></td><td id="neverLoss"></td></tr>
+<tr id="alwaysPolicy"><th scope="row" id="alwaysName"></th><td id="alwaysMissed"></td><td id="alwaysErrors"></td><td id="alwaysLoss"></td></tr></tbody></table>
+<small data-zh="总分 = 漏报次数 × 每次漏报分数 + 误报次数。按精确值排名，显示时才四舍五入。两个极端策略用于对照。若从不提示得分最低，它依然漏掉全部目标动作。">Loss = misses × penalty + false alerts. Rankings use unrounded values. Both extremes are controls. Staying silent misses every target even if it scores lowest.</small>
+<h3 data-zh="不同漏报分数下，哪种策略总分最低？">Lowest loss by penalty</h3>
+<p id="bands"></p>
+<small data-zh="分数来自假设，不代表经济损失或医疗风险。接收提示的能力、连续误报和延迟都未计入。">Penalties are hypothetical. This comparison excludes alert capacity, repeated alerts and delay. It does not estimate financial loss or clinical risk.</small>
+<details><summary data-zh="把这组参数发给同事复算">Reproduce this scenario with a teammate</summary>
+<small data-zh="在同一版项目目录运行以下命令，输出每千段的模拟结果。">Run this in the same project revision to reproduce the projections per 1,000 clips.</small>
+<code id="command"></code></details>
+<a href="#alerts" data-zh="修改动作发生率">Change frequency</a> · <a href="#drill" data-zh="修改动作或方向">Change activity or rotation</a>
+</section>
+<section id="limits">
+<h2 data-zh="团队接得住这些提醒吗？">Can the team handle the alerts?</h2>
+<p data-zh="先检查能否识别出足够多的目标动作，再检查总提示量。两项都达标才比较漏报与误报总分。">Check the share of real events detected and the total alerts to review. Compare losses only among policies that meet both limits.</p>
+<button id="tryLimit" data-zh="试试倒水案例 · 上限 42 条">Try pouring · 42 alerts</button>
+<p id="context"></p>
+<div class="pair">
+<div><label for="floor" data-zh="至少识别出多少目标动作">Minimum share detected</label>
+<output id="floorText" for="floor"></output>
+<input type="range" id="floor" min="0" max="100" step="1" value="63"></div>
+<div><label for="ceiling" data-zh="每千段允许的平均提示数上限">Max mean alerts per 1,000 clips</label>
+<output id="ceilingText" for="ceiling"></output>
+<input type="range" id="ceiling" min="0" max="1000" step="1" value="42"></div>
+</div>
+<div id="limitResult" role="status"><strong id="status"></strong><div id="required"></div></div>
+<button id="fit" data-zh="采用最低所需上限">Use minimum feasible budget</button>
+<table><thead><tr><th scope="col" data-zh="策略">Policy</th><th scope="col" data-zh="识别出">Detected</th><th scope="col" data-zh="提示数">Alerts</th><th scope="col" data-zh="达标情况">Eligibility</th></tr></thead>
+<tbody><tr id="fullLimit"><th scope="row" id="fullLabel"></th><td id="fullRecall"></td><td id="fullVolume"></td><td id="fullWhy"></td></tr>
+<tr id="normLimit"><th scope="row" id="normLabel"></th><td id="normRecall"></td><td id="normVolume"></td><td id="normWhy"></td></tr>
+<tr id="neverLimit"><th scope="row" id="neverLabel"></th><td id="neverRecall"></td><td id="neverVolume"></td><td id="neverWhy"></td></tr>
+<tr id="alwaysLimit"><th scope="row" id="alwaysLabel"></th><td id="alwaysRecall"></td><td id="alwaysVolume"></td><td id="alwaysWhy"></td></tr></tbody></table>
+<small data-zh="提示数包括报对和误报。按未舍入的期望值判断，绿色为达标策略中总分最低的行。目标动作出现率为零时，识别比例无法计算，只有把最低要求设为零才能继续比较。">Alerts include correct and false alerts. Green marks the lowest loss among eligible policies using unrounded values. At zero frequency, detection is undefined. A zero minimum disables that requirement.</small>
+<small data-zh="模拟平均值无法保证每批都不超量。这里只比较四种固定规则，未模拟高峰、排队和响应时间。">These projections compare four fixed rules. Average volume cannot guarantee a cap on any individual batch. Bursts, queues and response times are outside the simulation.</small>
+<details><summary data-zh="复现这次容量检查">Reproduce this capacity check</summary><code id="limitCommand"></code></details>
+<a href="#decision" data-zh="改漏报分数">Change penalty</a> · <a href="#alerts" data-zh="改动作占比">Change frequency</a> · <a href="#drill" data-zh="换动作或方向">Change activity or rotation</a>
+</section>
+<section id="risk">
+<h2 data-zh="平均够用，单批会不会超量？">How often would a batch exceed capacity?</h2>
+<p data-zh="每批 1,000 段动作。点“连续倒水”，对比同样的平均提示量下，独立触发和每 5 段一起触发的超量概率。再点“采用所需容量”。">Each batch has 1,000 clips. Try the burst example to compare independent alerts with groups of five at the same mean. Then apply the required capacity.</p>
+<button id="burstExample" data-zh="连续倒水 · 53 条">Pouring in bursts · 53 slots</button>
+<button id="batchExample" data-zh="倒水 · 43 条">Pouring · 43 slots</button>
+<p id="riskCase"></p>
+<div class="pair">
+<div><label for="block" data-zh="每组同步触发的片段数">Clips sharing one outcome</label>
+<select id="block"><option value="1" selected data-zh="1 · 互相独立">1 · Independent</option><option>2</option><option>5</option><option>10</option><option>20</option></select></div>
+<div><label for="coverage" data-zh="希望多少批次不超量">Target share of batches within capacity</label>
+<select id="coverage"><option value="90">90%</option><option selected value="95">95%</option><option value="99">99%</option></select></div>
+<div><label for="slots" data-zh="每批能处理的提示数">Alerts handled per batch</label>
+<output for="slots" id="slotText"></output>
+<input type="range" id="slots" min="0" max="1000" step="1" value="42"></div>
+</div>
+<div id="riskResult" role="status"><strong id="riskTitle"></strong><div id="riskGap"></div></div>
+<button id="applyBudget" data-zh="采用所需容量">Apply required capacity</button>
+<small data-zh="条形表示超量概率。只有满足最低识别要求的策略才参与容量比较。若最低要求为零，从不提示也能达标。">Bars show the probability of overflow. Only policies meeting the detection minimum count toward capacity. A zero minimum allows silence.</small>
+<div id="riskGrid"><div class="riskCard">
+<strong id="fullRisk"></strong><b id="fullRiskName"></b>
+<div class="riskRail" aria-hidden="true"><span id="fullBar"></span></div>
+<small><span data-zh="所需容量">Required slots</span> <b id="fullBudget"></b> ·
+<span id="fullState"></span></small>
+<small id="fullMean"></small>
+<small class="baseline" id="fullBase" hidden></small></div>
+<div class="riskCard">
+<strong id="normRisk"></strong><b id="normRiskName"></b>
+<div class="riskRail" aria-hidden="true"><span id="normBar"></span></div>
+<small><span data-zh="所需容量">Required slots</span> <b id="normBudget"></b> ·
+<span id="normState"></span></small>
+<small id="normMean"></small>
+<small class="baseline" id="normBase" hidden></small></div>
+<div class="riskCard">
+<strong id="neverRisk"></strong><b id="neverRiskName"></b>
+<div class="riskRail" aria-hidden="true"><span id="neverBar"></span></div>
+<small><span data-zh="所需容量">Required slots</span> <b id="neverBudget"></b> ·
+<span id="neverState"></span></small>
+<small id="neverMean"></small>
+<small class="baseline" id="neverBase" hidden></small></div>
+<div class="riskCard">
+<strong id="alwaysRisk"></strong><b id="alwaysRiskName"></b>
+<div class="riskRail" aria-hidden="true"><span id="alwaysBar"></span></div>
+<small><span data-zh="所需容量">Required slots</span> <b id="alwaysBudget"></b> ·
+<span id="alwaysState"></span></small>
+<small id="alwaysMean"></small>
+<small class="baseline" id="alwaysBase" hidden></small></div></div>
+<small data-zh="模拟假设：组与组之间独立，同组片段要么全部提示，要么都不提示。每条都占一个处理名额。平均提示数不变，识别比例按总体计算。组长仅为压力测试设定，未从实测时间序列估计，不能保证实际排班够用。">Each group independently produces either one alert per clip or none. Each alert consumes a slot. Mean volume and population recall stay fixed. Group sizes are stress scenarios, not measured sequences or staffing guarantees.</small>
+<details><summary data-zh="复现超量概率">Reproduce batch risk</summary><code id="riskCommand"></code></details>
+<a href="#limits" data-zh="调整最低识别要求">Edit detection minimum</a> · <a href="#alerts" data-zh="改动作占比">Edit frequency</a> · <a href="#drill" data-zh="换动作或方向">Edit activity or rotation</a>
+</section>
+<section id="merge">
+<h2 data-zh="同一个动作，要提醒几次？">How many notifications does one movement need?</h2>
+<p data-zh="模拟两台手环的 9 条消息。设备 A 在第 0、1、4、5、6 秒提示倒水。先看 5 秒窗口，再改成 6 秒，留意第 5 秒的提醒。">Replay nine messages from two simulated wristbands. Device A flags pouring at 0, 1, 4, 5 and 6 seconds. Change the window from five to six seconds and watch the alert at second five.</p>
+<nav aria-label="Replay">
+<button id="mergeOff" data-zh="只去重">Retries only</button>
+<button id="mergeOn" data-zh="合并 5 秒内提醒">Group for 5 seconds</button>
+<button id="mergeFail" data-zh="模拟编号冲突">Simulate ID conflict</button>
+</nav>
+<div class="pair">
+<div><label for="seconds" data-zh="合并窗口（秒）">Window in seconds</label>
+<output for="seconds" id="widthText"></output>
+<input id="seconds" type="range" min="0" max="10" value="5"></div>
+<div id="mergeResult" role="status"><b id="volume"></b><p id="detail"></p></div>
+</div>
+<div id="tickets"></div>
+<small data-zh="每行是一条通知，保留全部原始序号。仅合并同设备、同会话、同动作的提醒，从首条开始计时，达到边界就新开一条。若连续两次独立动作相距很近，窗口过长可能把它们混在一起。">Each row is one notification with all source IDs. Only matching device, session and action can share a row. Timing starts at the first alert. The boundary opens a new row. Large windows can group distinct movements.</small>
+<details><summary data-zh="查看模拟输入和复现命令">Inspect synthetic input and replay command</summary>
+<p data-zh="把下方数组保存为 events.json，在项目目录运行命令。">Save the array as events.json and run the command in the project directory.</p>
+<code id="mergeCommand"></code><pre id="trace"></pre></details>
+<small data-zh="AI 辅助开发。此处回放的是 Python 生成的模拟结果，与上方 1,000 段预测独立。没有向外发送通知。">AI-assisted replay of Python results on synthetic messages, separate from the 1,000-clip projections. No notifications are sent.</small>
+</section>
+</main>
+<footer><p data-zh="AI 辅助开发。使用公开数据中 16 人的按人留出评测汇总。旋转和占比均为模拟，假定旋转与动作及难度无关。结果只适用于这六种变换，未做实际换戴或临床验证。">AI-assisted demo using held-out results from 16 participants. Rotations and proportions are synthetic, independent of activity and difficulty. Only six transforms were tested. Physical remounting and clinical performance remain untested.</p>
+<p>Bruno, Mastrogiovanni &amp; Sgorbissa · <a href="https://archive.ics.uci.edu/dataset/283/dataset+for+adl+recognition+with+wrist+worn+accelerometer">UCI 283</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://github.com/weizechen020420-sketch/motion-relay/blob/2e47ff37169239e4dc4bbf984891cfc4c69752dd/ROTATION.md" data-zh="原始评测说明">Original evaluation</a></p></footer>
+<script>
+"use strict";
+const table=[{"full":{"x90":49900,"x180":49900,"y90":49900,"y180":49900,"z90":49900,"z180":49900},"norm":47300,"verdict":"full"},{"full":{"x90":49635,"x180":49630,"y90":49682,"y180":49614,"z90":49740,"z180":49701},"norm":47300,"verdict":"full"},{"full":{"x90":49370,"x180":49360,"y90":49464,"y180":49328,"z90":49580,"z180":49502},"norm":47300,"verdict":"full"},{"full":{"x90":49105,"x180":49090,"y90":49246,"y180":49042,"z90":49420,"z180":49303},"norm":47300,"verdict":"full"},{"full":{"x90":48840,"x180":48820,"y90":49028,"y180":48756,"z90":49260,"z180":49104},"norm":47300,"verdict":"full"},{"full":{"x90":48575,"x180":48550,"y90":48810,"y180":48470,"z90":49100,"z180":48905},"norm":47300,"verdict":"full"},{"full":{"x90":48310,"x180":48280,"y90":48592,"y180":48184,"z90":48940,"z180":48706},"norm":47300,"verdict":"full"},{"full":{"x90":48045,"x180":48010,"y90":48374,"y180":47898,"z90":48780,"z180":48507},"norm":47300,"verdict":"full"},{"full":{"x90":47780,"x180":47740,"y90":48156,"y180":47612,"z90":48620,"z180":48308},"norm":47300,"verdict":"full"},{"full":{"x90":47515,"x180":47470,"y90":47938,"y180":47326,"z90":48460,"z180":48109},"norm":47300,"verdict":"full"},{"full":{"x90":47250,"x180":47200,"y90":47720,"y180":47040,"z90":48300,"z180":47910},"norm":47300,"verdict":"mixed"},{"full":{"x90":46985,"x180":46930,"y90":47502,"y180":46754,"z90":48140,"z180":47711},"norm":47300,"verdict":"mixed"},{"full":{"x90":46720,"x180":46660,"y90":47284,"y180":46468,"z90":47980,"z180":47512},"norm":47300,"verdict":"mixed"},{"full":{"x90":46455,"x180":46390,"y90":47066,"y180":46182,"z90":47820,"z180":47313},"norm":47300,"verdict":"mixed"},{"full":{"x90":46190,"x180":46120,"y90":46848,"y180":45896,"z90":47660,"z180":47114},"norm":47300,"verdict":"mixed"},{"full":{"x90":45925,"x180":45850,"y90":46630,"y180":45610,"z90":47500,"z180":46915},"norm":47300,"verdict":"mixed"},{"full":{"x90":45660,"x180":45580,"y90":46412,"y180":45324,"z90":47340,"z180":46716},"norm":47300,"verdict":"mixed"},{"full":{"x90":45395,"x180":45310,"y90":46194,"y180":45038,"z90":47180,"z180":46517},"norm":47300,"verdict":"norm"},{"full":{"x90":45130,"x180":45040,"y90":45976,"y180":44752,"z90":47020,"z180":46318},"norm":47300,"verdict":"norm"},{"full":{"x90":44865,"x180":44770,"y90":45758,"y180":44466,"z90":46860,"z180":46119},"norm":47300,"verdict":"norm"},{"full":{"x90":44600,"x180":44500,"y90":45540,"y180":44180,"z90":46700,"z180":45920},"norm":47300,"verdict":"norm"},{"full":{"x90":44335,"x180":44230,"y90":45322,"y180":43894,"z90":46540,"z180":45721},"norm":47300,"verdict":"norm"},{"full":{"x90":44070,"x180":43960,"y90":45104,"y180":43608,"z90":46380,"z180":45522},"norm":47300,"verdict":"norm"},{"full":{"x90":43805,"x180":43690,"y90":44886,"y180":43322,"z90":46220,"z180":45323},"norm":47300,"verdict":"norm"},{"full":{"x90":43540,"x180":43420,"y90":44668,"y180":43036,"z90":46060,"z180":45124},"norm":47300,"verdict":"norm"},{"full":{"x90":43275,"x180":43150,"y90":44450,"y180":42750,"z90":45900,"z180":44925},"norm":47300,"verdict":"norm"},{"full":{"x90":43010,"x180":42880,"y90":44232,"y180":42464,"z90":45740,"z180":44726},"norm":47300,"verdict":"norm"},{"full":{"x90":42745,"x180":42610,"y90":44014,"y180":42178,"z90":45580,"z180":44527},"norm":47300,"verdict":"norm"},{"full":{"x90":42480,"x180":42340,"y90":43796,"y180":41892,"z90":45420,"z180":44328},"norm":47300,"verdict":"norm"},{"full":{"x90":42215,"x180":42070,"y90":43578,"y180":41606,"z90":45260,"z180":44129},"norm":47300,"verdict":"norm"},{"full":{"x90":41950,"x180":41800,"y90":43360,"y180":41320,"z90":45100,"z180":43930},"norm":47300,"verdict":"norm"},{"full":{"x90":41685,"x180":41530,"y90":43142,"y180":41034,"z90":44940,"z180":43731},"norm":47300,"verdict":"norm"},{"full":{"x90":41420,"x180":41260,"y90":42924,"y180":40748,"z90":44780,"z180":43532},"norm":47300,"verdict":"norm"},{"full":{"x90":41155,"x180":40990,"y90":42706,"y180":40462,"z90":44620,"z180":43333},"norm":47300,"verdict":"norm"},{"full":{"x90":40890,"x180":40720,"y90":42488,"y180":40176,"z90":44460,"z180":43134},"norm":47300,"verdict":"norm"},{"full":{"x90":40625,"x180":40450,"y90":42270,"y180":39890,"z90":44300,"z180":42935},"norm":47300,"verdict":"norm"},{"full":{"x90":40360,"x180":40180,"y90":42052,"y180":39604,"z90":44140,"z180":42736},"norm":47300,"verdict":"norm"},{"full":{"x90":40095,"x180":39910,"y90":41834,"y180":39318,"z90":43980,"z180":42537},"norm":47300,"verdict":"norm"},{"full":{"x90":39830,"x180":39640,"y90":41616,"y180":39032,"z90":43820,"z180":42338},"norm":47300,"verdict":"norm"},{"full":{"x90":39565,"x180":39370,"y90":41398,"y180":38746,"z90":43660,"z180":42139},"norm":47300,"verdict":"norm"},{"full":{"x90":39300,"x180":39100,"y90":41180,"y180":38460,"z90":43500,"z180":41940},"norm":47300,"verdict":"norm"},{"full":{"x90":39035,"x180":38830,"y90":40962,"y180":38174,"z90":43340,"z180":41741},"norm":47300,"verdict":"norm"},{"full":{"x90":38770,"x180":38560,"y90":40744,"y180":37888,"z90":43180,"z180":41542},"norm":47300,"verdict":"norm"},{"full":{"x90":38505,"x180":38290,"y90":40526,"y180":37602,"z90":43020,"z180":41343},"norm":47300,"verdict":"norm"},{"full":{"x90":38240,"x180":38020,"y90":40308,"y180":37316,"z90":42860,"z180":41144},"norm":47300,"verdict":"norm"},{"full":{"x90":37975,"x180":37750,"y90":40090,"y180":37030,"z90":42700,"z180":40945},"norm":47300,"verdict":"norm"},{"full":{"x90":37710,"x180":37480,"y90":39872,"y180":36744,"z90":42540,"z180":40746},"norm":47300,"verdict":"norm"},{"full":{"x90":37445,"x180":37210,"y90":39654,"y180":36458,"z90":42380,"z180":40547},"norm":47300,"verdict":"norm"},{"full":{"x90":37180,"x180":36940,"y90":39436,"y180":36172,"z90":42220,"z180":40348},"norm":47300,"verdict":"norm"},{"full":{"x90":36915,"x180":36670,"y90":39218,"y180":35886,"z90":42060,"z180":40149},"norm":47300,"verdict":"norm"},{"full":{"x90":36650,"x180":36400,"y90":39000,"y180":35600,"z90":41900,"z180":39950},"norm":47300,"verdict":"norm"},{"full":{"x90":36385,"x180":36130,"y90":38782,"y180":35314,"z90":41740,"z180":39751},"norm":47300,"verdict":"norm"},{"full":{"x90":36120,"x180":35860,"y90":38564,"y180":35028,"z90":41580,"z180":39552},"norm":47300,"verdict":"norm"},{"full":{"x90":35855,"x180":35590,"y90":38346,"y180":34742,"z90":41420,"z180":39353},"norm":47300,"verdict":"norm"},{"full":{"x90":35590,"x180":35320,"y90":38128,"y180":34456,"z90":41260,"z180":39154},"norm":47300,"verdict":"norm"},{"full":{"x90":35325,"x180":35050,"y90":37910,"y180":34170,"z90":41100,"z180":38955},"norm":47300,"verdict":"norm"},{"full":{"x90":35060,"x180":34780,"y90":37692,"y180":33884,"z90":40940,"z180":38756},"norm":47300,"verdict":"norm"},{"full":{"x90":34795,"x180":34510,"y90":37474,"y180":33598,"z90":40780,"z180":38557},"norm":47300,"verdict":"norm"},{"full":{"x90":34530,"x180":34240,"y90":37256,"y180":33312,"z90":40620,"z180":38358},"norm":47300,"verdict":"norm"},{"full":{"x90":34265,"x180":33970,"y90":37038,"y180":33026,"z90":40460,"z180":38159},"norm":47300,"verdict":"norm"},{"full":{"x90":34000,"x180":33700,"y90":36820,"y180":32740,"z90":40300,"z180":37960},"norm":47300,"verdict":"norm"},{"full":{"x90":33735,"x180":33430,"y90":36602,"y180":32454,"z90":40140,"z180":37761},"norm":47300,"verdict":"norm"},{"full":{"x90":33470,"x180":33160,"y90":36384,"y180":32168,"z90":39980,"z180":37562},"norm":47300,"verdict":"norm"},{"full":{"x90":33205,"x180":32890,"y90":36166,"y180":31882,"z90":39820,"z180":37363},"norm":47300,"verdict":"norm"},{"full":{"x90":32940,"x180":32620,"y90":35948,"y180":31596,"z90":39660,"z180":37164},"norm":47300,"verdict":"norm"},{"full":{"x90":32675,"x180":32350,"y90":35730,"y180":31310,"z90":39500,"z180":36965},"norm":47300,"verdict":"norm"},{"full":{"x90":32410,"x180":32080,"y90":35512,"y180":31024,"z90":39340,"z180":36766},"norm":47300,"verdict":"norm"},{"full":{"x90":32145,"x180":31810,"y90":35294,"y180":30738,"z90":39180,"z180":36567},"norm":47300,"verdict":"norm"},{"full":{"x90":31880,"x180":31540,"y90":35076,"y180":30452,"z90":39020,"z180":36368},"norm":47300,"verdict":"norm"},{"full":{"x90":31615,"x180":31270,"y90":34858,"y180":30166,"z90":38860,"z180":36169},"norm":47300,"verdict":"norm"},{"full":{"x90":31350,"x180":31000,"y90":34640,"y180":29880,"z90":38700,"z180":35970},"norm":47300,"verdict":"norm"},{"full":{"x90":31085,"x180":30730,"y90":34422,"y180":29594,"z90":38540,"z180":35771},"norm":47300,"verdict":"norm"},{"full":{"x90":30820,"x180":30460,"y90":34204,"y180":29308,"z90":38380,"z180":35572},"norm":47300,"verdict":"norm"},{"full":{"x90":30555,"x180":30190,"y90":33986,"y180":29022,"z90":38220,"z180":35373},"norm":47300,"verdict":"norm"},{"full":{"x90":30290,"x180":29920,"y90":33768,"y180":28736,"z90":38060,"z180":35174},"norm":47300,"verdict":"norm"},{"full":{"x90":30025,"x180":29650,"y90":33550,"y180":28450,"z90":37900,"z180":34975},"norm":47300,"verdict":"norm"},{"full":{"x90":29760,"x180":29380,"y90":33332,"y180":28164,"z90":37740,"z180":34776},"norm":47300,"verdict":"norm"},{"full":{"x90":29495,"x180":29110,"y90":33114,"y180":27878,"z90":37580,"z180":34577},"norm":47300,"verdict":"norm"},{"full":{"x90":29230,"x180":28840,"y90":32896,"y180":27592,"z90":37420,"z180":34378},"norm":47300,"verdict":"norm"},{"full":{"x90":28965,"x180":28570,"y90":32678,"y180":27306,"z90":37260,"z180":34179},"norm":47300,"verdict":"norm"},{"full":{"x90":28700,"x180":28300,"y90":32460,"y180":27020,"z90":37100,"z180":33980},"norm":47300,"verdict":"norm"},{"full":{"x90":28435,"x180":28030,"y90":32242,"y180":26734,"z90":36940,"z180":33781},"norm":47300,"verdict":"norm"},{"full":{"x90":28170,"x180":27760,"y90":32024,"y180":26448,"z90":36780,"z180":33582},"norm":47300,"verdict":"norm"},{"full":{"x90":27905,"x180":27490,"y90":31806,"y180":26162,"z90":36620,"z180":33383},"norm":47300,"verdict":"norm"},{"full":{"x90":27640,"x180":27220,"y90":31588,"y180":25876,"z90":36460,"z180":33184},"norm":47300,"verdict":"norm"},{"full":{"x90":27375,"x180":26950,"y90":31370,"y180":25590,"z90":36300,"z180":32985},"norm":47300,"verdict":"norm"},{"full":{"x90":27110,"x180":26680,"y90":31152,"y180":25304,"z90":36140,"z180":32786},"norm":47300,"verdict":"norm"},{"full":{"x90":26845,"x180":26410,"y90":30934,"y180":25018,"z90":35980,"z180":32587},"norm":47300,"verdict":"norm"},{"full":{"x90":26580,"x180":26140,"y90":30716,"y180":24732,"z90":35820,"z180":32388},"norm":47300,"verdict":"norm"},{"full":{"x90":26315,"x180":25870,"y90":30498,"y180":24446,"z90":35660,"z180":32189},"norm":47300,"verdict":"norm"},{"full":{"x90":26050,"x180":25600,"y90":30280,"y180":24160,"z90":35500,"z180":31990},"norm":47300,"verdict":"norm"},{"full":{"x90":25785,"x180":25330,"y90":30062,"y180":23874,"z90":35340,"z180":31791},"norm":47300,"verdict":"norm"},{"full":{"x90":25520,"x180":25060,"y90":29844,"y180":23588,"z90":35180,"z180":31592},"norm":47300,"verdict":"norm"},{"full":{"x90":25255,"x180":24790,"y90":29626,"y180":23302,"z90":35020,"z180":31393},"norm":47300,"verdict":"norm"},{"full":{"x90":24990,"x180":24520,"y90":29408,"y180":23016,"z90":34860,"z180":31194},"norm":47300,"verdict":"norm"},{"full":{"x90":24725,"x180":24250,"y90":29190,"y180":22730,"z90":34700,"z180":30995},"norm":47300,"verdict":"norm"},{"full":{"x90":24460,"x180":23980,"y90":28972,"y180":22444,"z90":34540,"z180":30796},"norm":47300,"verdict":"norm"},{"full":{"x90":24195,"x180":23710,"y90":28754,"y180":22158,"z90":34380,"z180":30597},"norm":47300,"verdict":"norm"},{"full":{"x90":23930,"x180":23440,"y90":28536,"y180":21872,"z90":34220,"z180":30398},"norm":47300,"verdict":"norm"},{"full":{"x90":23665,"x180":23170,"y90":28318,"y180":21586,"z90":34060,"z180":30199},"norm":47300,"verdict":"norm"},{"full":{"x90":23400,"x180":22900,"y90":28100,"y180":21300,"z90":33900,"z180":30000},"norm":47300,"verdict":"norm"}];
+const matrices={"full":[[3100,0,100,0,100,100,6800],[0,8600,0,1400,0,0,0],[100,0,7600,200,0,2200,0],[0,3800,0,6200,0,0,0],[100,400,0,200,9100,100,100],[200,500,1500,0,0,8000,0],[1800,100,0,100,0,700,7300]],"norm":[[7000,0,500,0,0,800,1900],[0,8500,0,1500,0,0,0],[100,200,5100,100,0,3700,900],[0,3300,100,6500,100,0,0],[300,300,200,500,7900,400,400],[200,500,2700,0,0,6600,200],[3000,100,300,100,0,800,5700]],"x90":[[3000,0,300,0,0,300,6600],[0,1400,8400,200,0,0,0],[100,0,9500,0,0,400,100],[0,100,8300,1500,0,100,0],[100,0,8800,0,500,500,100],[100,100,9100,0,0,900,0],[2400,0,400,0,0,600,6600]],"x180":[[3100,0,100,0,0,0,7000],[0,1300,6400,0,0,1900,400],[900,0,7200,0,0,1900,100],[0,0,4600,0,0,2700,2700],[400,0,6200,0,0,3000,400],[200,0,5500,0,0,4400,100],[2900,0,200,0,0,0,6900]],"y90":[[2800,0,600,2100,2000,100,2600],[0,9800,0,200,0,0,0],[100,900,4400,1000,3100,600,0],[0,8600,0,1400,0,0,0],[100,1700,1400,500,5900,300,100],[0,1600,2900,800,3000,1900,0],[2000,300,400,3000,2400,0,1900]],"y180":[[6200,0,100,0,0,1200,2700],[0,300,100,100,100,7100,2300],[600,0,5900,0,1700,1800,100],[200,600,400,900,100,4700,3100],[400,0,3900,0,500,5100,100],[200,100,1100,0,5000,3800,0],[5000,100,0,0,0,1200,3700]],"z90":[[5400,0,2900,0,0,0,1900],[0,6900,400,2700,0,0,0],[100,100,9400,100,0,400,0],[0,2400,900,6700,0,0,0],[100,200,7700,800,900,200,100],[100,900,7200,100,0,1900,0],[3800,0,3300,200,0,0,2700]],"z180":[[5100,500,1900,0,0,300,2400],[0,4900,300,4800,0,0,0],[100,700,8100,400,100,700,0],[0,3200,300,6500,0,0,0],[0,1300,7900,100,300,300,100],[0,1700,7300,0,0,1200,0],[3900,500,1400,100,0,200,3900]]};
+const activities=[["Climb stairs", "上楼"], ["Drink", "喝水"], ["Get out of bed", "起床"], ["Pour water", "倒水"], ["Sit down", "坐下"], ["Stand up", "站起"], ["Walk", "走路"]];
+const get=id=>document.getElementById(id);
+const put=(id,value)=>{get(id).textContent=value};
+const labels=Array.from(document.querySelectorAll("[data-zh]"),el=>[el,el.textContent]);
+const format=n=>(n/100).toFixed(2);
+const presets=[0,10,17,100];
+let zh=false;
+const t=(en,cn)=>zh?cn:en;
+const keys=["climb_stairs", "drink_glass", "getup_bed", "pour_water", "sitdown_chair", "standup_chair", "walk"];
+const policies=["full","norm","never","always"];
+const weights=[5,6,7];
+// Relative binomial masses, anchored at the mode to avoid underflow near 1.
+function batchRisk(mean,cap,coverage,block=1){
+  if(mean===0 || mean===1000)return {risk:Number(mean>cap),budget:mean};
+  const n=1000/block, p=mean/1000, mode=Math.floor((n+1)*p);
+  const mass=new Float64Array(n+1);
+  mass[mode]=1;
+  for(let k=mode;k>0;k--)mass[k-1]=mass[k]*k/(n+1-k)*((1-p)/p);
+  for(let k=mode;k<n;k++)mass[k+1]=mass[k]*(n-k)/(k+1)*(p/(1-p));
+  let total=0, excess=0;
+  for(let k=n;k>=0;k--){
+    total+=mass[k];
+    if(k*block>cap)excess+=mass[k];
+  }
+  let budget=0, cumulative=mass[0];
+  while(budget<n && cumulative*100<coverage*total)cumulative+=mass[++budget];
+  return {risk:Math.min(1,excess/total),budget:budget*block};
+}
+function showRisk(rows,cap,floor,names){
+  const coverage=Number(get("coverage").value), block=Number(get("block").value);
+  get("slots").value=String(cap);
+  put("slotText",String(cap));
+  put("riskCase",get("caseSummary").textContent+" · "+t("Detect at least ","至少识别 ")+floor+"%");
+  const valid=[];
+  for(const k of policies){
+    const {mean,detected}=rows[k];
+    const base=batchRisk(mean,cap,coverage);
+    const {risk,budget}=block===1?base:batchRisk(mean,cap,coverage,block);
+    if(detected)valid.push(budget);
+    put(k+"RiskName",names[k]);
+    const certain=mean===0 || mean===1000 || cap===1000;
+    const format=x=>!certain && x<0.00005?"<0.01%":
+      !certain && x>=0.99995?">99.99%":(100*x).toFixed(2)+"%";
+    put(k+"Risk",format(risk));
+    put(k+"Mean",t("Mean alerts · ","平均提示数 · ")+mean.toFixed(2));
+    get(k+"Base").hidden=block===1;
+    put(k+"Base",t("Independent · ","独立触发 · ")+format(base.risk)+
+      t(" overflow · "," 超量 · 需 ")+base.budget+t(" slots needed"," 条"));
+    put(k+"Budget",String(budget));
+    const pass=detected && budget<=cap;
+    get(k+"Bar").style.width=100*risk+"%";
+    get(k+"Bar").className=pass?"safe":"";
+    put(k+"State",!detected?t("Detection requirement unmet","未满足识别要求"):
+      pass?t("Both targets met","两项达标"):t("Capacity too low","容量不足"));
+  }
+  const need=valid.length?Math.min(...valid):null;
+  get("riskResult").className=need!==null && cap>=need?"lowest":"blocked";
+  put("riskTitle",need===null?t("Detection cannot be measured without targets","没有目标动作，无法衡量识别比例"):
+    coverage+"% · "+t("Minimum capacity per batch","每批最低容量")+" "+need);
+  put("riskGap",need===null?t("Adjust frequency or the detection minimum.","请调整动作占比或最低识别要求。"):
+    cap<need?t("Additional slots needed · ","还需增加的名额 · ")+(need-cap):
+    t("At least one policy qualifies.","至少有一种策略达标。"));
+  get("applyBudget").disabled=need===null || need===cap;
+  get("applyBudget").onclick=()=>{
+    if(need!==null){get("ceiling").value=String(need);showActivity()}
+  };
+  put("riskCommand",get("limitCommand").textContent+" --coverage "+coverage+
+    (block===1?"":" --block-size "+block));
+}
+function showLimits(counts,scale,q,penalty,names,loss){
+  const floor=Number(get("floor").value), cap=Number(get("ceiling").value);
+  const target=10*q*scale;
+  const eligible=[], volumes=[], rows={};
+  put("context",get("caseSummary").textContent+" · "+t("Miss penalty ","漏报记分 ")+penalty);
+  put("floorText",floor+"%");
+  put("ceilingText",String(cap));
+  for(const key of policies){
+    const [missed,errors]=counts[key];
+    const hits=target-missed, volume=hits+errors;
+    const detected=floor===0 || (target>0 && 100*hits>=floor*target);
+    const fits=volume<=cap*scale;
+    rows[key]={mean:volume/scale,detected};
+    if(detected)volumes.push(volume);
+    if(detected && fits)eligible.push(key);
+    put(key+"Label",names[key]);
+    const pct=target?(100*hits/target).toFixed(2):null;
+    const shown=(volume/scale).toFixed(2);
+    // Do not let rounding silently turn a failed constraint into a displayed equality.
+    put(key+"Recall",target?(!detected && Number(pct)===floor?"<"+floor:pct)+"%":"—");
+    put(key+"Volume",!fits && Number(shown)===cap?">"+cap:shown);
+    const reasons=[];
+    if(!detected)reasons.push(target?t("Too many misses","漏报过多"):t("No targets","无目标动作"));
+    if(!fits)reasons.push(t("Over budget","提示超量"));
+    put(key+"Why",reasons.length?reasons.join(" · "):t("Eligible","达标"));
+  }
+  const min=Math.min(...eligible.map(k=>loss(k,penalty)));
+  const best=eligible.filter(k=>loss(k,penalty)===min);
+  for(const key of policies)get(key+"Limit").className=best.includes(key)?"lowest":"";
+  const required=volumes.length?Math.ceil(Math.min(...volumes)/scale):null;
+  get("limitResult").className=best.length?"lowest":"blocked";
+  put("status",best.length?t("Lowest eligible loss","达标且总分最低")+" · "+
+      best.map(k=>names[k]).join(" / ")+" · "+(min/scale).toFixed(2):
+      t("No policy meets both limits","没有策略同时达标"));
+  put("required",required===null?
+    t("No target clips. Detection cannot be measured.","没有目标动作，无法衡量识别比例。"):
+    t("Minimum whole alert budget · ","上限至少要设为 ")+required+
+    (required>cap?t(" · short by "," · 还差 ")+(required-cap):""));
+  get("fit").disabled=required===null || required===cap;
+  get("fit").onclick=()=>{
+    if(required!==null){get("ceiling").value=String(required);showActivity()}
+  };
+  put("limitCommand",get("command").textContent+" --min-recall "+floor+" --max-alerts "+cap);
+  showRisk(rows,cap,floor,names);
+}
+function showDecision(i,p,frame,q,name,counts,scale){
+  const penalty=Number(get("penalty").value);
+  const names={full:t("Axis","三轴"),norm:t("Magnitude","仅幅值"),
+    never:t("Never alert","从不提示"),always:t("Always alert","每段都提示")};
+  counts.never=[10*q*scale,0];
+  counts.always=[0,10*(100-q)*scale];
+  // Use integer numerators over one denominator. Equal scores keep every winner.
+  const loss=(k,w)=>counts[k][0]*w+counts[k][1];
+  function lowest(w){
+    const min=Math.min(...policies.map(k=>loss(k,w)));
+    return policies.filter(k=>loss(k,w)===min);
+  }
+  const winners=lowest(penalty);
+  put("caseSummary",name+" · "+q+"% "+t("frequency","发生率")+" · "+p+"% "+
+    t("rotated","旋转")+" · "+frame[0].toUpperCase()+" +"+frame.slice(1)+"°");
+  put("weight",String(penalty));
+  for(const w of weights)get("w"+w).setAttribute("aria-pressed",String(w===penalty));
+  const number=n=>(n/scale).toFixed(2);
+  for(const k of policies){
+    get(k+"Policy").className=winners.includes(k)?"lowest":"";
+    put(k+"Name",names[k]);
+    put(k+"Missed",number(counts[k][0]));
+    put(k+"Errors",number(counts[k][1]));
+    put(k+"Loss",number(loss(k,penalty)));
+  }
+  const lowestScore=number(loss(winners[0],penalty));
+  const sameDisplay=policies.some(k=>!winners.includes(k)&&number(loss(k,penalty))===lowestScore);
+  put("choice",(winners.length>1?t("Tied for lowest loss","并列最低"):t("Lowest loss","总分最低"))+
+      " · "+winners.map(k=>names[k]).join(" / ")+" · "+lowestScore+
+      (sameDisplay?t(" · Rounding hides a small difference."," · 显示分数相同，未舍入的分数有差别。"):""));
+  const groups=[];
+  for(let w=1;w<=100;w++){
+    const label=lowest(w).map(k=>names[k]).join(" / ");
+    const last=groups[groups.length-1];
+    if(last && last.label===label)last.end=w;
+    else groups.push({start:w,end:w,label});
+  }
+  put("bands",groups.map(({start,end,label})=>
+    (start===end?start:start+"–"+end)+" → "+label).join("   |   "));
+  put("command","python3 -B mount.py --percent "+p+" --frame "+frame+" --activity "+
+    keys[i]+" --prevalence "+q+" --miss-cost "+penalty);
+  showLimits(counts,scale,q,penalty,names,loss);
+}
+function showAlerts(i,p,frame,name){
+  const q=Number(get("prevalence").value);
+  put("frequency",q+"%");
+  put("scenario",name+" · "+p+"% "+t("rotated","旋转")+" · "+frame[0].toUpperCase()+" +"+frame.slice(1)+"° · "+
+    t("Actual occurrences per 1,000 clips","每 1,000 段中实际出现的段数")+" "+10*q);
+  get("rare").setAttribute("aria-pressed",String(q===1));
+  get("often").setAttribute("aria-pressed",String(q===20));
+  const counts={};
+  const sizes=matrices.norm.map(row=>row.reduce((a,b)=>a+b,0));
+  const positives=sizes[i], negatives=sizes.reduce((a,b)=>a+b,0)-positives;
+  for(const model of ["full","norm"]){
+    const base=matrices[model], turned=model==="full"?matrices[frame]:base;
+    // Scan the prediction column, preserving the original mix of non-target clips.
+    const column=base.map((row,j)=>((100-p)*row[i]+p*turned[j][i])/100);
+    const hits=column[i], errors=column.reduce((a,b)=>a+b,0)-hits;
+    counts[model]=[10*q*(positives-hits)*negatives,10*(100-q)*errors*positives];
+    const right=10*q*hits/positives, wrong=10*(100-q)*errors/negatives;
+    const count=right+wrong, precision=count?100*right/count:0;
+    put(model+"Precision",count?precision.toFixed(1)+"%":"—");
+    put(model+"True",right.toFixed(2));
+    put(model+"False",wrong.toFixed(2));
+    get(model+"Split").className=count?"split":"split empty";
+    get(model+"Fill").style.width=precision+"%";
+    const mostlyFalse=wrong>right;
+    get(model+"Note").className=mostlyFalse?"warn":"";
+    put(model+"Note",!count?t("No alerts","没有提示"):mostlyFalse?
+      t("More than half are false alerts","超过一半是误报"):t("At least half are correct","至少一半报对了"));
+  }
+  showDecision(i,p,frame,q,name,counts,positives*negatives);
+}
+function showActivity(){
+  const p=Number(get("share").value), frame=get("frame").value, i=Number(get("activity").value);
+  const axis=matrices.full[i].map((v,j)=>((100-p)*v+p*matrices[frame][i][j])/100);
+  const mag=matrices.norm[i], size=mag.reduce((sum,v)=>sum+v,0);
+  const total=table[p].full[frame], ref=table[p].norm;
+  const reversed=(total-ref)*(axis[i]-mag[i])<0;
+  const name=activities[i][Number(zh)];
+  showAlerts(i,p,frame,name);
+  get("comparison").className=reversed?"reversal":"";
+  put("comparison",p+"% · "+frame[0].toUpperCase()+" +"+frame.slice(1)+"° · "+
+    t("Correct per 705 (axis vs magnitude) · ","705 段中预计正确（三轴对比仅幅值）· ")+
+    format(total)+" / "+format(ref)+" · "+name+" ("+size/100+") · "+
+    format(axis[i])+" / "+format(mag[i])+
+    (reversed?t(". The ranking reverses for this activity.","。这个动作的排名与总体相反。"):""));
+  for(let j=0;j<axis.length;j++){
+    get("row"+j).className=i===j?"hit":"";
+    put("mark"+j,i===j?t(" · correct"," · 正确"):"");
+    put("axis"+j,format(axis[j]));
+    put("mag"+j,format(mag[j]));
+    get("a"+j).style.width=100*axis[j]/size+"%";
+    get("m"+j).style.width=100*mag[j]/size+"%";
+  }
+}
+function display(){
+  const p=Number(get("share").value);
+  showActivity();
+  const {full,norm,verdict}=table[p];
+  const values=Object.values(full),lo=Math.min(...values),hi=Math.max(...values);
+  const limit=Math.ceil(Math.max(Math.abs(hi-norm),Math.abs(lo-norm),1)/1000)*1000;
+  put("percent",p+"%");
+  put("range",lo===hi?format(lo):format(lo)+" – "+format(hi));
+  put("stable",format(norm));
+  put("scale",t("Bar scale · ","条形图刻度 · ")+"−"+limit/100+" / 0 / +"+limit/100);
+  for(const [key,n] of Object.entries(full)){
+    const delta=n-norm, bar=get("b-"+key);
+    put("n-"+key,format(n));
+    put("d-"+key,(delta>0?"+":"")+format(delta));
+    bar.className=delta<0?"neg":"";
+    bar.style.left=(50+50*Math.min(0,delta)/limit)+"%";
+    bar.style.width=50*Math.abs(delta)/limit+"%";
+  }
+  for(const n of presets)get("p"+n).setAttribute("aria-pressed",String(n===p));
+  get("result").className=verdict;
+  if(verdict==="mixed"){
+    put("winner",t("Direction matters","还要看往哪个方向转"));
+    put("reason",t("The ranking depends on rotation direction. Check the mounting pattern before choosing a model.",
+      "同一比例下，旋转方向不同，领先的模型也可能不同。选模型前先确认实际佩戴方向。"));
+  }else{
+    const axis=verdict==="full";
+    put("winner",axis?t("Axis model leads","三轴模型领先"):t("Magnitude model leads","只看加速度大小的模型领先"));
+    put("reason",t("Across all six scenarios the lead is at least ","在六种模拟情景下，每 705 段至少多识别对 ")+
+      format(axis?lo-norm:norm-hi)+t(" expected correct labels per 705 clips."," 段（期望值）。"));
+  }
+}
+get("penalty").oninput=showActivity;
+for(const w of weights)get("w"+w).onclick=()=>{get("penalty").value=String(w);showActivity()};
+function resetPour(){
+  get("activity").value=String(keys.indexOf("pour_water"));
+  get("frame").value="z90";
+  get("share").value="10";
+  get("prevalence").value="1";
+  get("penalty").value="5";
+  display();
+}
+get("pour").onclick=resetPour;
+get("tryLimit").onclick=()=>{
+  get("floor").value="63";
+  get("ceiling").value="42";
+  resetPour();
+};
+function pouringBatch(block,slots){
+  get("block").value=String(block);
+  get("coverage").value="95";
+  get("floor").value="63";
+  get("ceiling").value=String(slots);
+  resetPour();
+}
+get("batchExample").onclick=()=>pouringBatch(1,43);
+get("burstExample").onclick=()=>pouringBatch(5,53);
+get("block").onchange=showActivity;
+get("coverage").onchange=showActivity;
+get("slots").oninput=()=>{get("ceiling").value=get("slots").value;showActivity()};
+get("floor").oninput=showActivity;
+get("ceiling").oninput=showActivity;
+get("share").oninput=display;
+get("prevalence").oninput=showActivity;
+get("rare").onclick=()=>{get("prevalence").value="1";showActivity()};
+get("often").onclick=()=>{get("prevalence").value="20";showActivity()};
+get("activity").onchange=showActivity;
+get("frame").onchange=showActivity;
+get("stairs").onclick=()=>{
+  get("share").value="10";
+  get("activity").value="0";
+  get("frame").value="z90";
+  display();
+};
+for(const n of presets)get("p"+n).onclick=()=>{get("share").value=String(n);display()};
+const replay={"events":[{"device":"A","session":"S1","activity":"pour_water","seq":1,"second":0},{"device":"A","session":"S1","activity":"pour_water","seq":2,"second":1},{"device":"B","session":"S1","activity":"pour_water","seq":1,"second":2},{"device":"A","session":"S1","activity":"pour_water","seq":3,"second":4},{"device":"A","session":"S1","activity":"pour_water","seq":4,"second":5},{"device":"A","session":"S1","activity":"pour_water","seq":5,"second":6},{"device":"A","session":"S1","activity":"drink_glass","seq":6,"second":7},{"device":"A","session":"S2","activity":"pour_water","seq":1,"second":8},{"device":"A","session":"S1","activity":"pour_water","seq":1,"second":0}],"invalid":[{"device":"A","session":"S1","activity":"pour_water","seq":1,"second":0},{"device":"A","session":"S1","activity":"pour_water","seq":2,"second":1},{"device":"B","session":"S1","activity":"pour_water","seq":1,"second":2},{"device":"A","session":"S1","activity":"pour_water","seq":3,"second":4},{"device":"A","session":"S1","activity":"pour_water","seq":4,"second":5},{"device":"A","session":"S1","activity":"pour_water","seq":5,"second":6},{"device":"A","session":"S1","activity":"drink_glass","seq":6,"second":7},{"device":"A","session":"S2","activity":"pour_water","seq":1,"second":8},{"device":"A","session":"S1","activity":"drink_glass","seq":1,"second":0}],"results":[{"received":9,"unique":8,"retries":1,"notifications":8,"groups":[{"device":"A","session":"S1","activity":"pour_water","start":0,"end":0,"seqs":[1]},{"device":"A","session":"S1","activity":"pour_water","start":1,"end":1,"seqs":[2]},{"device":"B","session":"S1","activity":"pour_water","start":2,"end":2,"seqs":[1]},{"device":"A","session":"S1","activity":"pour_water","start":4,"end":4,"seqs":[3]},{"device":"A","session":"S1","activity":"pour_water","start":5,"end":5,"seqs":[4]},{"device":"A","session":"S1","activity":"pour_water","start":6,"end":6,"seqs":[5]},{"device":"A","session":"S1","activity":"drink_glass","start":7,"end":7,"seqs":[6]},{"device":"A","session":"S2","activity":"pour_water","start":8,"end":8,"seqs":[1]}]},{"received":9,"unique":8,"retries":1,"notifications":8,"groups":[{"device":"A","session":"S1","activity":"pour_water","start":0,"end":0,"seqs":[1]},{"device":"A","session":"S1","activity":"pour_water","start":1,"end":1,"seqs":[2]},{"device":"B","session":"S1","activity":"pour_water","start":2,"end":2,"seqs":[1]},{"device":"A","session":"S1","activity":"pour_water","start":4,"end":4,"seqs":[3]},{"device":"A","session":"S1","activity":"pour_water","start":5,"end":5,"seqs":[4]},{"device":"A","session":"S1","activity":"pour_water","start":6,"end":6,"seqs":[5]},{"device":"A","session":"S1","activity":"drink_glass","start":7,"end":7,"seqs":[6]},{"device":"A","session":"S2","activity":"pour_water","start":8,"end":8,"seqs":[1]}]},{"received":9,"unique":8,"retries":1,"notifications":6,"groups":[{"device":"A","session":"S1","activity":"pour_water","start":0,"end":1,"seqs":[1,2]},{"device":"B","session":"S1","activity":"pour_water","start":2,"end":2,"seqs":[1]},{"device":"A","session":"S1","activity":"pour_water","start":4,"end":5,"seqs":[3,4]},{"device":"A","session":"S1","activity":"pour_water","start":6,"end":6,"seqs":[5]},{"device":"A","session":"S1","activity":"drink_glass","start":7,"end":7,"seqs":[6]},{"device":"A","session":"S2","activity":"pour_water","start":8,"end":8,"seqs":[1]}]},{"received":9,"unique":8,"retries":1,"notifications":5,"groups":[{"device":"A","session":"S1","activity":"pour_water","start":0,"end":1,"seqs":[1,2]},{"device":"B","session":"S1","activity":"pour_water","start":2,"end":2,"seqs":[1]},{"device":"A","session":"S1","activity":"pour_water","start":4,"end":6,"seqs":[3,4,5]},{"device":"A","session":"S1","activity":"drink_glass","start":7,"end":7,"seqs":[6]},{"device":"A","session":"S2","activity":"pour_water","start":8,"end":8,"seqs":[1]}]},{"received":9,"unique":8,"retries":1,"notifications":5,"groups":[{"device":"A","session":"S1","activity":"pour_water","start":0,"end":1,"seqs":[1,2]},{"device":"B","session":"S1","activity":"pour_water","start":2,"end":2,"seqs":[1]},{"device":"A","session":"S1","activity":"pour_water","start":4,"end":6,"seqs":[3,4,5]},{"device":"A","session":"S1","activity":"drink_glass","start":7,"end":7,"seqs":[6]},{"device":"A","session":"S2","activity":"pour_water","start":8,"end":8,"seqs":[1]}]},{"received":9,"unique":8,"retries":1,"notifications":5,"groups":[{"device":"A","session":"S1","activity":"pour_water","start":0,"end":4,"seqs":[1,2,3]},{"device":"B","session":"S1","activity":"pour_water","start":2,"end":2,"seqs":[1]},{"device":"A","session":"S1","activity":"pour_water","start":5,"end":6,"seqs":[4,5]},{"device":"A","session":"S1","activity":"drink_glass","start":7,"end":7,"seqs":[6]},{"device":"A","session":"S2","activity":"pour_water","start":8,"end":8,"seqs":[1]}]},{"received":9,"unique":8,"retries":1,"notifications":5,"groups":[{"device":"A","session":"S1","activity":"pour_water","start":0,"end":5,"seqs":[1,2,3,4]},{"device":"B","session":"S1","activity":"pour_water","start":2,"end":2,"seqs":[1]},{"device":"A","session":"S1","activity":"pour_water","start":6,"end":6,"seqs":[5]},{"device":"A","session":"S1","activity":"drink_glass","start":7,"end":7,"seqs":[6]},{"device":"A","session":"S2","activity":"pour_water","start":8,"end":8,"seqs":[1]}]},{"received":9,"unique":8,"retries":1,"notifications":4,"groups":[{"device":"A","session":"S1","activity":"pour_water","start":0,"end":6,"seqs":[1,2,3,4,5]},{"device":"B","session":"S1","activity":"pour_water","start":2,"end":2,"seqs":[1]},{"device":"A","session":"S1","activity":"drink_glass","start":7,"end":7,"seqs":[6]},{"device":"A","session":"S2","activity":"pour_water","start":8,"end":8,"seqs":[1]}]},{"received":9,"unique":8,"retries":1,"notifications":4,"groups":[{"device":"A","session":"S1","activity":"pour_water","start":0,"end":6,"seqs":[1,2,3,4,5]},{"device":"B","session":"S1","activity":"pour_water","start":2,"end":2,"seqs":[1]},{"device":"A","session":"S1","activity":"drink_glass","start":7,"end":7,"seqs":[6]},{"device":"A","session":"S2","activity":"pour_water","start":8,"end":8,"seqs":[1]}]},{"received":9,"unique":8,"retries":1,"notifications":4,"groups":[{"device":"A","session":"S1","activity":"pour_water","start":0,"end":6,"seqs":[1,2,3,4,5]},{"device":"B","session":"S1","activity":"pour_water","start":2,"end":2,"seqs":[1]},{"device":"A","session":"S1","activity":"drink_glass","start":7,"end":7,"seqs":[6]},{"device":"A","session":"S2","activity":"pour_water","start":8,"end":8,"seqs":[1]}]},{"received":9,"unique":8,"retries":1,"notifications":4,"groups":[{"device":"A","session":"S1","activity":"pour_water","start":0,"end":6,"seqs":[1,2,3,4,5]},{"device":"B","session":"S1","activity":"pour_water","start":2,"end":2,"seqs":[1]},{"device":"A","session":"S1","activity":"drink_glass","start":7,"end":7,"seqs":[6]},{"device":"A","session":"S2","activity":"pour_water","start":8,"end":8,"seqs":[1]}]}]};
+let conflict=false;
+function showMerge(){
+  const width=Number(get("seconds").value);
+  const result=replay.results[width];
+  const input=conflict?replay.invalid:replay.events;
+  for(const [id,active] of [["mergeOff",!conflict && !width],["mergeOn",!conflict && width===5],["mergeFail",conflict]])
+    get(id).setAttribute("aria-pressed",String(active));
+  put("widthText",String(width));
+  put("trace","[\n  "+input.map(row=>JSON.stringify(row)).join(",\n  ")+"\n]");
+  put("mergeCommand","python3 -B mount.py --merge-window "+width+" --events events.json");
+  get("mergeResult").className=conflict?"blocked":"lowest";
+  if(conflict){
+    put("volume",t("Batch rejected","整批拒绝"));
+    put("detail",t("A / S1 / #1 changed from pouring to drinking. Resolve the conflict before replay.",
+      "A / S1 / #1 从倒水变成喝水。请先核对原始记录，再重放。"));
+    put("tickets","");
+    return;
+  }
+  put("volume",result.received+t(" messages → "," 条消息 → ")+result.notifications+t(" notifications"," 条通知"));
+  put("detail",result.retries+t(" retry removed · "," 条重发去重 · ")+
+      (result.unique-result.notifications)+t(" grouped · "," 条并入已有通知 · ")+
+      result.unique+t(" unique events retained"," 条不同记录全部保留"));
+  put("tickets",result.groups.map(g=>{
+    const action=activities[keys.indexOf(g.activity)][Number(zh)];
+    const time=g.start+(g.end===g.start?"":"–"+g.end)+t(" s"," 秒");
+    return g.device+" / "+g.session+"    "+action+"    "+time+"    "+g.seqs.map(id=>"#"+id).join(" ");
+  }).join("\n"));
+}
+function presetMerge(width,fail){
+  get("seconds").value=String(width);
+  conflict=fail;
+  showMerge();
+}
+get("mergeOff").onclick=()=>presetMerge(0,false);
+get("mergeOn").onclick=()=>presetMerge(5,false);
+get("mergeFail").onclick=()=>presetMerge(5,true);
+get("seconds").oninput=()=>presetMerge(get("seconds").value,false);
+const recovery={"exit":73,"steps":[{"groups":[{"activity":"pour_water","device":"A","end":1,"seqs":[1,2],"session":"S1","start":0},{"activity":"pour_water","device":"B","end":2,"seqs":[1],"session":"S1","start":2}],"notifications":0,"received":0,"retries":0,"total_notifications":2,"total_unique":3,"unique":0},{"groups":[{"activity":"pour_water","device":"A","end":1,"seqs":[1,2],"session":"S1","start":0},{"activity":"pour_water","device":"B","end":2,"seqs":[1],"session":"S1","start":2}],"notifications":0,"received":3,"retries":3,"total_notifications":2,"total_unique":3,"unique":0},{"groups":[{"activity":"pour_water","device":"A","end":4,"seqs":[1,2,3],"session":"S1","start":0},{"activity":"pour_water","device":"B","end":2,"seqs":[1],"session":"S1","start":2},{"activity":"pour_water","device":"A","end":6,"seqs":[4,5],"session":"S1","start":5},{"activity":"drink_glass","device":"A","end":7,"seqs":[6],"session":"S1","start":7},{"activity":"pour_water","device":"A","end":8,"seqs":[1],"session":"S2","start":8}],"notifications":3,"received":6,"retries":1,"total_notifications":5,"total_unique":8,"unique":5},{"groups":[{"activity":"pour_water","device":"A","end":4,"seqs":[1,2,3],"session":"S1","start":0},{"activity":"pour_water","device":"B","end":2,"seqs":[1],"session":"S1","start":2},{"activity":"pour_water","device":"A","end":6,"seqs":[4,5],"session":"S1","start":5},{"activity":"drink_glass","device":"A","end":7,"seqs":[6],"session":"S1","start":7},{"activity":"pour_water","device":"A","end":8,"seqs":[1],"session":"S2","start":8}],"notifications":0,"received":0,"retries":0,"total_notifications":5,"total_unique":8,"unique":0},{"groups":[{"activity":"pour_water","device":"A","end":4,"seqs":[1,2,3],"session":"S1","start":0},{"activity":"pour_water","device":"B","end":2,"seqs":[1],"session":"S1","start":2},{"activity":"pour_water","device":"A","end":6,"seqs":[4,5],"session":"S1","start":5},{"activity":"drink_glass","device":"A","end":7,"seqs":[6],"session":"S1","start":7},{"activity":"pour_water","device":"A","end":8,"seqs":[1],"session":"S2","start":8}],"notifications":0,"received":9,"retries":9,"total_notifications":5,"total_unique":8,"unique":0}],"window":5};
+let currentStep=0;
+function showRecovery(step){
+  currentStep=step;
+  const snapshot=recovery.steps[step];
+  const notes=[
+    t("The first worker exited without a reply. A fresh process found both saved notifications.",
+      "首个进程没有返回结果就退出了。新进程重新打开数据库，找到了两条通知。"),
+    t("All three IDs were already stored. The original groups are unchanged.",
+      "首批 3 条编号都已保存，重发没有产生新通知。"),
+    t("A / S1 / #3 joined the earlier pouring group at second 4. At second 5, #4 opened the next group.",
+      "A / S1 的第 3 条在第 4 秒并入重启前的倒水通知。第 4 条在第 5 秒开启新组。"),
+    t("The batch added #7, then reused #1 for a different activity. The whole batch rolled back, including #7.",
+      "这批先写入第 7 条，随后第 1 条编号被另一种动作占用。整批回滚，第 7 条也没有留下。"),
+    t("All nine messages were already known. Eight distinct records still map to five notifications.",
+      "9 条消息全都见过。数据库仍保留 8 条不同记录，对应 5 条通知。")
+  ];
+  recovery.steps.forEach((_,i)=>get("saveStep"+i).setAttribute("aria-pressed",String(i===step)));
+  put("storedCount",String(snapshot.total_unique));
+  put("groupCount",String(snapshot.total_notifications));
+  put("newCount",step===0?"—":String(snapshot.notifications));
+  put("retryCount",step===0||step===3?"—":String(snapshot.retries));
+  get("ledger").className=step===3?"blocked":"lowest";
+  put("stepExplain",notes[step]);
+  put("savedGroups",snapshot.groups.map(g=>g.device+" / "+g.session+"    "+
+    activities[keys.indexOf(g.activity)][Number(zh)]+"    "+g.seqs.map(i=>"#"+i).join(" ")).join("\n"));
+}
+recovery.steps.forEach((_,i)=>get("saveStep"+i).onclick=()=>showRecovery(i));
+showRecovery(0);
+const scenarios=[{"full_bytes":2370,"history":100,"page_bytes":321,"pages":[{"changes":[{"activity":"walk","device":"A","group_id":101,"id":101,"second":100,"seq":101,"session":"S1"}],"has_more":true,"next_cursor":101},{"changes":[{"activity":"walk","device":"A","group_id":101,"id":102,"second":101,"seq":102,"session":"S1"}],"has_more":false,"next_cursor":102}],"receipt":{"cursor":102,"notifications":1,"received":3,"retries":1,"unique":2},"receipt_bytes":77},{"full_bytes":23077,"history":1000,"page_bytes":331,"pages":[{"changes":[{"activity":"walk","device":"A","group_id":1001,"id":1001,"second":1000,"seq":1001,"session":"S1"}],"has_more":true,"next_cursor":1001},{"changes":[{"activity":"walk","device":"A","group_id":1001,"id":1002,"second":1001,"seq":1002,"session":"S1"}],"has_more":false,"next_cursor":1002}],"receipt":{"cursor":1002,"notifications":1,"received":3,"retries":1,"unique":2},"receipt_bytes":78},{"full_bytes":242684,"history":10000,"page_bytes":341,"pages":[{"changes":[{"activity":"walk","device":"A","group_id":10001,"id":10001,"second":10000,"seq":10001,"session":"S1"}],"has_more":true,"next_cursor":10001},{"changes":[{"activity":"walk","device":"A","group_id":10001,"id":10002,"second":10001,"seq":10002,"session":"S1"}],"has_more":false,"next_cursor":10002}],"receipt":{"cursor":10002,"notifications":1,"received":3,"retries":1,"unique":2},"receipt_bytes":79}];
+const digits=value=>value.toLocaleString("en-US");
+let historyChoice=2,readStep=0;
+function showSync(choice,step){
+  historyChoice=choice;
+  readStep=step;
+  const row=scenarios[choice], n=row.history, pages=row.pages;
+  scenarios.forEach((_,i)=>{
+    get("hist"+i).setAttribute("aria-pressed",String(i===choice));
+    get("read"+i).setAttribute("aria-pressed",String(i===step));
+  });
+  const bytes=v=>digits(v)+t(" bytes"," 字节");
+  put("fullBytes",bytes(row.full_bytes));
+  put("receiptBytes",bytes(row.receipt_bytes));
+  put("syncVolume",t("The receipt omits history. Including both change pages, the reader and writer receive ",
+    "回执不含历史明细。加上两页新增记录，读写两端共收到 ")+bytes(row.receipt_bytes+row.page_bytes)+
+    t(" on a successful run, excluding retries.","，未计入掉线重试。"));
+  const position=step?pages[step-1].next_cursor:n;
+  put("position",t("Reader position · ","已处理到第 ")+digits(position)+t(" / "," 条，共 ")+digits(row.receipt.cursor)+t(""," 条"));
+  get("progressBox").className=step===0?"blocked":"lowest";
+  const first=pages[0].changes[0], last=pages[1].changes[0];
+  const notes=[
+    t("The lost page was never applied. Skipping to the write receipt would miss both new records.",
+      "第一页尚未处理。若直接跳到写入回执的位置，两条新记录都会漏掉。"),
+    t("The same page returns. Open notification #","重读同一页，创建通知 #")+first.group_id+
+      t(" and save the reader position.","，再保存读取位置。"),
+    t("Record #","第 ")+last.id+t(" joins notification #"," 条并入已有通知 #")+last.group_id+
+      t(". Both records are present in one group.", "。两条记录齐全，只产生一条通知。")
+  ];
+  put("readNote",notes[step]);
+}
+scenarios.forEach((_,i)=>{
+  get("hist"+i).onclick=()=>showSync(i,0);
+  get("read"+i).onclick=()=>showSync(historyChoice,i);
+});
+showSync(2,0);
+const cutoverCases=[{"audit":{"checked":4,"cursor":4,"first_bad_id":null,"head":6,"reason":null,"status":"BEHIND"},"plain_exit":0,"plans":[{"blockers":["BEHIND"],"decision":"HOLD","exit":4,"expected_head":6},{"blockers":["HEAD_CHANGED","BEHIND"],"decision":"HOLD","exit":4,"expected_head":7}]},{"audit":{"checked":6,"cursor":6,"first_bad_id":null,"head":6,"reason":null,"status":"MATCH"},"plain_exit":0,"plans":[{"blockers":[],"decision":"PASS","exit":0,"expected_head":6},{"blockers":["HEAD_CHANGED"],"decision":"HOLD","exit":4,"expected_head":7}]},{"audit":{"checked":6,"cursor":6,"first_bad_id":null,"head":7,"reason":null,"status":"BEHIND"},"plain_exit":0,"plans":[{"blockers":["HEAD_CHANGED","BEHIND"],"decision":"HOLD","exit":4,"expected_head":6},{"blockers":["BEHIND"],"decision":"HOLD","exit":4,"expected_head":7}]},{"audit":{"checked":7,"cursor":7,"first_bad_id":null,"head":7,"reason":null,"status":"MATCH"},"plain_exit":0,"plans":[{"blockers":["HEAD_CHANGED"],"decision":"HOLD","exit":4,"expected_head":6},{"blockers":[],"decision":"PASS","exit":0,"expected_head":7}]},{"audit":{"checked":2,"cursor":7,"first_bad_id":3,"head":7,"reason":"CHANGED","status":"DIVERGED"},"plain_exit":3,"plans":[{"blockers":["DIVERGED","HEAD_CHANGED"],"decision":"HOLD","exit":3,"expected_head":6},{"blockers":["DIVERGED"],"decision":"HOLD","exit":3,"expected_head":7}]}];
+let gateMoment=3,gatePlan=0;
+function showGate(moment,plan){
+  gateMoment=moment;
+  gatePlan=plan;
+  const item=cutoverCases[moment], a=item.audit, result=item.plans[plan];
+  cutoverCases.forEach((_,i)=>get("moment"+i).setAttribute("aria-pressed",String(i===moment)));
+  item.plans.forEach((_,i)=>get("target"+i).setAttribute("aria-pressed",String(i===plan)));
+  for(const [key,value] of [["Plan",result.expected_head],["Source",a.head],["Copy",a.cursor]]){
+    put("val"+key,String(value));
+    get("bar"+key).style.width=(100*value/7)+"%";
+  }
+  const pass=result.decision==="PASS";
+  const reasons={
+    HEAD_CHANGED:t("The source ends at "+a.head+" but the plan specifies "+result.expected_head+". Review the scope before switching.",
+      "源库最新编号是 "+a.head+"，计划截止编号是 "+result.expected_head+"。先确认这次应该迁移到哪一条。"),
+    BEHIND:t("Finish copying the remaining events, then check again.",
+      "副本还没追平，先补齐数据再检查。"),
+    DIVERGED:t("Event "+a.first_bad_id+" differs. Preserve the copy and investigate the mismatch.",
+      "第 "+a.first_bad_id+" 条内容不一致。保留副本，先查明原因。")
+  };
+  get("gateBox").className=pass?"lowest":"blocked";
+  put("gateTitle",pass?t("PASS · The checked data fits the plan","通过 · 已核对数据符合计划"):
+    t("HOLD · Do not switch","暂停 · 暂不切换数据库"));
+  put("gateAdvice",pass?t("All "+a.checked+" events match. Keep writes paused and verify again before switching.",
+    "已核对 "+a.checked+" 条，内容全部相同。实际切换前需暂停写入并再次检查。"):
+    result.blockers.map(key=>reasons[key]).join(" "));
+  put("gateProof",t("Audit exit ","普通核对退出码 ")+item.plain_exit+" ("+a.status+")"+
+    t(" · Plan check exit "," · 按计划检查退出码 ")+result.exit+" ("+result.decision+")");
+}
+cutoverCases.forEach((_,i)=>get("moment"+i).onclick=()=>showGate(i,gatePlan));
+cutoverCases[0].plans.forEach((_,i)=>get("target"+i).onclick=()=>showGate(gateMoment,i));
+showGate(gateMoment,gatePlan);
+const audits=[{"case":"changed","exit":3,"replica":[0,1,3,3,4,5],"result":{"checked":2,"cursor":6,"first_bad_id":3,"head":6,"reason":"CHANGED","status":"DIVERGED"},"source":[0,1,2,3,4,5]},{"case":"missing","exit":3,"replica":[0,1,2,null,4,5],"result":{"checked":3,"cursor":6,"first_bad_id":4,"head":6,"reason":"MISSING","status":"DIVERGED"},"source":[0,1,2,3,4,5]},{"case":"behind","exit":0,"replica":[0,1,2,3,null,null],"result":{"checked":4,"cursor":4,"first_bad_id":null,"head":6,"reason":null,"status":"BEHIND"},"source":[0,1,2,3,4,5]},{"case":"rebuilt","exit":0,"replica":[0,1,2,3,4,5],"result":{"checked":6,"cursor":6,"first_bad_id":null,"head":6,"reason":null,"status":"MATCH"},"source":[0,1,2,3,4,5]}];
+let auditStep=0;
+function showAudit(step){
+  auditStep=step;
+  const row=audits[step], report=row.result;
+  audits.forEach((_,i)=>get("audit"+i).setAttribute("aria-pressed",String(i===step)));
+  row.source.forEach((value,i)=>{
+    put("srcTime"+i,String(value));
+    const item=row.replica[i], bad=i+1===report.first_bad_id;
+    put("copyTime"+i,item===null?"—":String(item));
+    get("copyTime"+i).className=bad?"different":item===null?"waiting":"";
+  });
+  const match=report.status==="MATCH", behind=report.status==="BEHIND";
+  const decision=match?t("All six records match","6 条记录完全一致"):
+    behind?t("Wait for the remaining events","等同步完成后再切换"):
+    t("Stop at event #","暂停切换，第 ")+report.first_bad_id+t(" differs"," 条有差异");
+  const detail={
+    changed:t("Event 3 changed from 2 s to 3 s. Counting records and checking the last event missed this edit.",
+      "第 3 条从第 2 秒变成第 3 秒。只数记录或检查最后一条，都看不出这个改动。"),
+    missing:t("Event 4 is missing even though event 6 is present. Preserve the suspect copy and rebuild separately.",
+      "第 6 条还在，但第 4 条丢了。保留有问题的副本，另建新副本再核对。"),
+    behind:t("Events 1–4 match. Copy the last two and check again before switching.",
+      "前 4 条一致，最后两条尚未同步。补齐后再核对。"),
+    rebuilt:t("A new file was populated from the source. Recheck after pausing writes before any real cutover.",
+      "已从源库另建一份副本。实际切换前，应先暂停写入，再做最后一次核对。")
+  };
+  get("auditDecision").className=match?"lowest":"blocked";
+  put("auditVerdict",decision);
+  put("auditDetail",detail[row.case]);
+  put("auditEvidence",t("Source position ","源库进度 ")+report.head+t(" · Copy position "," · 副本进度 ")+
+    report.cursor+t(" · Matching prefix "," · 从头连续匹配 ")+report.checked+
+    t(" · Exit "," 条 · 退出码 ")+row.exit+" · "+report.status);
+}
+audits.forEach((_,i)=>get("audit"+i).onclick=()=>showAudit(i));
+showAudit(0);
+
+const checkpoints=[{"exit":0,"reply":{"after":2,"applied":2,"before":0,"has_more":true},"rows":[[1,1],[2,1]],"saved":2},{"exit":74,"reply":null,"rows":[[1,1],[2,1]],"saved":2},{"exit":0,"reply":{"after":4,"applied":2,"before":2,"has_more":true},"rows":[[1,1],[2,1],[3,1],[4,1]],"saved":4},{"exit":73,"reply":null,"rows":[[1,1],[2,1],[3,1],[4,1],[5,1],[6,6]],"saved":6},{"exit":0,"reply":{"after":6,"applied":0,"before":6,"has_more":false},"rows":[[1,1],[2,1],[3,1],[4,1],[5,1],[6,6]],"saved":6}];
+let cpStep=0;
+function showCheckpoint(step){
+  cpStep=step;
+  const state=checkpoints[step];
+  checkpoints.forEach((_,i)=>get("cp"+i).setAttribute("aria-pressed",String(i===step)));
+  for(let id=1;id<=6;id++){
+    const stored=state.rows.some(row=>row[0]===id);
+    get("rec"+id).className=stored?"saved":step===1 && id===3?"undone":"";
+    put("rec"+id, id+(stored?" ✓":step===1 && id===3?" ×":""));
+  }
+  const notes=[
+    t("Events 1 and 2 were saved together with the reader position.","第 1、2 条记录和读取进度一起保存。"),
+    t("The worker exited after inserting event 3. The unfinished page rolled back. Restart at 3.",
+      "刚写下第 3 条，进程就退出。整页尚未提交，第 3 条随之撤销。下次从第 3 条开始。"),
+    t("The next worker read the saved position and copied events 3 and 4 together.",
+      "新进程读出上次保存的位置，把第 3、4 条一起补齐。"),
+    t("The worker saved events 5 and 6, then exited before reporting success. Both survived.",
+      "第 5、6 条已保存，进程没来得及返回成功消息就退出。两条记录都还在。"),
+    t("The reader resumed after 6 and added ","从第 6 条之后继续，本次新增 ")+
+      (state.reply?.applied??0)+t(" rows. All six events are present once."," 条。6 条记录各保存一次。")
+  ];
+  get("cpStatus").className=state.exit?"blocked":"lowest";
+  put("cpProgress",t("Saved ","已保存 ")+state.saved+" / 6 · "+
+    (state.exit?t("No reply · exit ","无回执 · 退出码 ")+state.exit:t("Success","收到回执")));
+  put("cpNote",notes[step]);
+  const groups=new Map();
+  for(const [id,group] of state.rows){
+    if(!groups.has(group)) groups.set(group,[]);
+    groups.get(group).push(id);
+  }
+  put("cpGroups",Array.from(groups,([key,ids])=>t("Alert #","提醒 #")+key+" ← "+ids.join(", ")).join("   ·   "));
+}
+checkpoints.forEach((_,i)=>get("cp"+i).onclick=()=>showCheckpoint(i));
+showCheckpoint(0);
+
+get("lang").onclick=()=>{
+  zh=!zh;document.documentElement.lang=zh?"zh-CN":"en";
+  put("lang",zh?"English":"中文");
+  for(const [el,en] of labels)el.textContent=zh?el.dataset.zh:en;
+  showMerge();
+  showSync(historyChoice,readStep);
+  showCheckpoint(cpStep);
+  showAudit(auditStep);
+  showGate(gateMoment,gatePlan);
+  showRecovery(currentStep);
+  display();
+};
+presetMerge(5,false);
+display();
+</script></body></html>

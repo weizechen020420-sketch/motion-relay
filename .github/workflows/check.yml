@@ -20,6 +20,5 @@ jobs:
         run: |
           cc --version
           python3 -B -m unittest discover
-          node --test test_edge.cjs test_lab.cjs
-          python3 -B relay.py --check
-          python3 -B receiver.py --check
+          node --test test_edge.cjs test_lab.cjs test_mix.cjs test_capacity.cjs
+          python3 -B verify.py

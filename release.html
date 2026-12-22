@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>Motion Relay · Release handoff</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff3f4;color:#102e3a;font:16px/1.55 system-ui,sans-serif}
+main{max-width:940px;width:92%;margin:32px auto}header{display:flex;justify-content:space-between;align-items:center;font-size:13px;letter-spacing:.1em}
+h1{font-size:clamp(26px,4.6vw,42px);line-height:1.12;letter-spacing:-.03em;margin:32px 0 8px}p{margin:8px 0 20px}
+button{font:inherit;background:white;color:inherit;border:1px solid #c5d0d6;border-radius:9px;padding:10px 14px;cursor:pointer;text-align:left}button:hover{border-color:#08766e}button:focus-visible{outline:3px solid #3673b7;outline-offset:2px}
+section{display:grid;grid-template-columns:2fr 3fr;gap:18px;margin:26px 0}
+nav{display:grid;gap:7px}button[aria-pressed=true]{background:#123945;color:white}
+article{border-radius:16px;background:white;padding:clamp(18px,4vw,32px);border:1px solid #dce4e8}
+b{color:#087168}#status{display:inline-block;background:#dcf4ed;padding:4px 12px;border-radius:18px;font-size:15px}
+#status.hold{background:#ffebdf;color:#952c0d}h2{font-size:25px;line-height:1.25;margin:20px 0 12px}
+aside{border-top:1px solid #dce4e8;padding-top:16px;font-size:15px}footer{font-size:14px;color:#496371}
+@media(max-width:650px){section{grid-template-columns:1fr}nav{grid-template-columns:1fr 1fr;font-size:14px}main{margin:16px auto}button{padding:8px}article{grid-row:1}}
+</style>
+<main>
+<header><strong>MOTION RELAY　/　CI</strong><button id="language">中文</button></header>
+<h1 id="title"></h1><p id="intro"></p>
+<section>
+<nav id="cases" aria-label="Snapshots / 快照"></nav>
+<article aria-live="polite"><b id="status"></b><h2 id="headline"></h2><p id="detail"></p>
+<aside><strong id="count"></strong><p id="action"></p></aside></article>
+</section>
+<footer id="note"></footer>
+</main>
+<script>
+const results=[[1, 0], [4, 1], [5, 2], [4, null], [5, null], [6, null], [5, null]];
+const el=id=>document.getElementById(id);
+let zh=false, selected=4;
+const word=(en,cn)=>zh?cn:en;
+const cases=[
+ ["Data only","只有数据","The snapshot matches the reference data. The checker has yet to arrive.","快照中只有参考数据，评测代码尚未加入。"],
+ ["Code ready","代码齐全","The model checker and its dependencies match. The report page is still pending.","评测代码及其依赖已齐全，还缺演示页。"],
+ ["Complete","完整交付","All five planned files match byte for byte. Confirm the live branch and CI separately.","五个文件与计划逐字节相符。还需单独确认远端分支和自动测试。"],
+ ["Missing dependency","漏传依赖","The HTML exists but features.py is missing. Even with four files this differs from the four-file code stage.","网页已上传，但缺少 features.py。文件数同为四个，内容却和代码阶段不同。"],
+ ["One extra newline","多了一个换行","A newline was appended to regression.py. All five names match. One file digest differs.","评测代码末尾多了一个换行。五个文件名都对，但一个文件的内容发生了变化。"],
+ ["Concurrent addition","有人同时加文件","Another contributor added a file during handoff. Reconcile their change before planning a new release.","交班期间有人新加了文件。先保留对方改动，再重新制定发布计划。"],
+ ["Stale commit ID","提交号已过期","The files match, but the ZIP comment differs from the observed commit. Verify the source again.","内容相同，但压缩包标记的提交号与观察到的不同。需要重新核对来源。"]
+];
+function show(){
+ document.documentElement.lang=zh?"zh-CN":"en";
+ el("language").textContent=word("中文","English");
+ el("title").textContent=word("Where did the last upload stop?","上一班传到哪一步了？");
+ el("intro").textContent=word("Compare Complete with One extra newline. The file count stays at five. Should the next shift continue?","对比“完整交付”和“多了一个换行”。同样是五个文件，下一班能接着发吗？");
+ const [n,stage]=results[selected],hold=stage===null;
+ buttons.forEach((button,i)=>{
+  button.textContent=(i+1)+"　"+cases[i][Number(zh)];
+  button.setAttribute("aria-pressed",String(i===selected));
+ });
+ el("status").className=hold?"hold":"";
+ el("status").textContent=hold?word("Hold","暂停"):word("Matched stage ","匹配阶段 ")+stage;
+ el("headline").textContent=cases[selected][Number(zh)];
+ el("detail").textContent=cases[selected][2+Number(zh)];
+ el("count").textContent=word(n+" files in snapshot","快照文件数为 "+n);
+ el("action").textContent=hold?word("Keep the current files. Compare with the trusted plan before resuming.","保留原文件。对照可信清单查清差异后再继续。"):
+ [word("Next review the code batch.","下一步核对代码批次。"),word("Next review the HTML report.","下一步核对网页报告。"),word("Nothing left to upload in this example.","此示例无需重复上传。")][stage];
+ el("note").textContent=word("AI-assisted replay of seven local ZIP checks. Files come from the model review. Snapshots, commit IDs and faults are simulated. The explanations use known injected changes. No connection to GitHub, upload or authentication.","AI 辅助制作。回放七次本地 ZIP 检查，文件来自模型评测项目。快照、提交号和故障均为模拟，解释来自预设的故障。页面不会连接 GitHub、上传文件或验证身份。");
+}
+const buttons=cases.map((_,i)=>{
+ const b=document.createElement("button");
+ b.onclick=()=>{selected=i;show()};
+ el("cases").appendChild(b);
+ return b;
+});
+el("language").onclick=()=>{zh=!zh;show()};
+show();
+</script>
+</html>

@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Motion Relay · Review planner / 复核规划</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4ef;color:#183630;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header>div,footer{width:min(94%,1040px);margin:auto}
+header{background:#123631;color:#fff;padding:22px 0 32px}header b{letter-spacing:.1em;color:#b3f9bf}
+header p{color:#d5e8dd;max-width:750px;margin-bottom:0}h1{font-size:clamp(27px,4vw,42px);letter-spacing:-.025em;line-height:1.18;margin:30px 0 8px}
+button,input{font:inherit;color:inherit;border:1px solid #b3c7c0;background:white;padding:9px;border-radius:9px;min-width:0}
+button{cursor:pointer;font-size:14px;font-weight:650}button:hover{background:#d1f3df}#lang{float:right;color:#143b34}
+:focus-visible{outline:3px solid #de8323;outline-offset:2px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+main>div{display:grid;grid-template-columns:300px 1fr;gap:16px}
+section,aside{min-width:0;background:white;border:1px solid #d8e3dc;border-radius:18px;padding:clamp(14px,2vw,25px)}
+h2{font-size:19px;margin:0 0 15px}p{margin:8px 0 16px}
+label{display:block;font-size:14px;font-weight:600;margin:0 0 14px}input{display:block;margin-top:4px;width:100%;font-weight:500}
+small,footer{font-size:14px;color:#48645d}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.metrics b{font-size:clamp(25px,4vw,38px);display:block;line-height:1.25}
+#message{padding:13px 15px;border-radius:10px;font-weight:600;background:#fff1dc;color:#813809;margin:18px 0}
+#message.good{background:#e1f6e8;color:#065441}
+#message.bad{background:#fce9e7;color:#802c22}
+figure{margin:20px 0 10px}figcaption{font-size:14px;font-weight:650}
+svg{width:100%;height:165px;background:#f5f8f6;margin-top:10px;border-radius:8px}
+#trace{stroke:#096f67;fill:none;stroke-width:3}#budget{stroke:#ac591b;stroke-width:2;stroke-dasharray:6 5}
+path,line{vector-effect:non-scaling-stroke}#holes{fill:#f7cec8}
+#probe{stroke:#193632;stroke-width:1.5;opacity:.65}
+input[type=range]{accent-color:#087268;padding:0;margin:10px 0}
+#detail{font-size:14px}footer{padding:20px 0 36px}a{color:#005f58}
+@media(max-width:740px){main>div{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr;gap:8px}aside h2,aside small{grid-column:1/-1}aside label{margin:0}label{align-content:end}.metrics small{font-size:12px}nav button{flex:1 auto}svg{height:125px}}
+.handoff{border-top:1px solid #d0e0da;margin-top:20px;padding-top:16px}
+.handoff h2{margin-bottom:4px}.handoff label{margin:12px 0 4px}
+.codebox{display:flex;align-items:center;gap:8px;margin-top:6px}
+.codebox button{background:#0f584d;color:white;flex:none;min-height:44px}
+.codebox button:disabled{background:#69827c}
+.codebox input,.codebox textarea{margin:0;font:15px/1.45 ui-monospace,monospace;color:#133931;width:100%;min-width:0;padding:10px;border-radius:8px;background:#f2f7f4;border:1px solid #aac4bc}
+.codebox textarea{resize:vertical;background:white}
+#notice{color:#105849;font-weight:650;margin-top:6px}
+#notice.bad{color:#8c2819}
+#preview{margin:12px 0;padding:14px;background:#f2f7f4;border-radius:10px}
+#preview h3{font-size:16px;margin:0 0 6px}
+#changes{white-space:pre-line;font-size:14px;margin-bottom:10px}
+#caution:not(:empty){background:#ffefd8;color:#803209;padding:9px;border-radius:6px;font-weight:650}
+#preview dl{margin:10px 0 0}
+#preview dl>div:not([hidden]){display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;padding:7px 0;border-top:1px solid #c4dacf}
+#preview dd{margin:0;font-weight:650}
+#restore{background:#0f584d;color:white;min-height:44px}
+#restore:disabled{background:#677d76;cursor:default}
+#example{margin-top:8px}
+#boundary{padding:16px;border-radius:12px;background:#edf5f1}
+#boundary h2{margin:0 0 6px}
+#extent{font-weight:720;font-size:clamp(20px,3vw,27px);color:#09534a}
+#boundary p{margin:6px 0;font-size:15px}
+#breakpoint:not(:empty){border-left:3px solid #b7591d;padding-left:10px;margin:12px 0;color:#803209}
+#explain summary{cursor:pointer;font-weight:650;color:#065950}
+#explain{border-top:1px solid #bfd9ca;padding-top:9px;font-size:14px}
+@media(max-width:520px){.codebox{display:block}.codebox button{width:100%;margin-top:4px}.codebox input,.codebox textarea{font-size:14px;padding:8px 5px}}
+</style></head>
+<body><header><div><button id="lang">中文</button><b>MOTION RELAY</b>
+<h1 data-zh="这一班的复核名额够用吗？">Can this shift handle the reviews?</h1>
+<p data-zh="手环采集了 839 段动作。给出陌生动作的数量范围，比较 12 种识别设置，找出班前固定一套规则需要多少人工复核名额。">A wrist sensor records 839 clips. Forecast a range of unfamiliar actions and compare 12 settings before committing to one for the shift.</p></div></header>
+<main><nav><button id="base" data-zh="差 22 个名额">22 short</button><button id="fit" data-zh="刚好够用">Exact fit</button><button id="never" data-zh="加人也不够">No eligible rule</button><button id="known" data-zh="已知准确构成">Known mix</button></nav>
+<div><aside><h2 data-zh="模拟条件">Batch assumptions</h2>
+<label><span data-zh="陌生动作最少段数">Minimum unfamiliar</span><input id="low" type="number" min="0" max="839" value="100"></label>
+<label><span data-zh="陌生动作最多段数">Maximum unfamiliar</span><input id="high" type="number" min="0" max="839" value="200"></label>
+<label><span data-zh="可复核段数">Available reviews</span><input id="slots" type="number" min="0" max="839" value="558"></label>
+<label><span data-zh="已知动作错判上限">Wrong familiar labels allowed</span><input id="wrong" type="number" min="0" max="839" value="66"></label>
+<label><span data-zh="陌生动作误收上限">False accepts allowed</span><input id="falseCap" type="number" min="0" max="839" value="30"></label>
+<small data-zh="一个名额复核一段。两个错误上限均按期望值判断。">One slot covers one clip. Both error limits apply to expected counts.</small></aside>
+<section><h2 data-zh="最低复核需求">Minimum review slots</h2>
+<div class="metrics"><div><small data-zh="提前固定规则">Rule fixed</small><b id="fixed">—</b></div>
+<div><small data-zh="已知准确构成">Mix known</small><b id="informed">—</b></div>
+<div><small data-zh="固定规则多需">Extra slots</small><b id="extra">—</b></div></div>
+<noscript>Enable JavaScript to calculate. 请启用 JavaScript。</noscript>
+<div id="message" role="status"></div><p id="policy"></p>
+<div id="boundary" hidden>
+<h2 data-zh="固定预算能覆盖多少陌生动作？">How many unfamiliar clips can this budget cover?</h2>
+<small data-zh="保持下限和两个错误上限不变，向上试到 839 段。整个区间只能用一套规则。">Hold the lower bound and both error limits fixed. Test upper bounds up to 839 with one rule for the entire interval.</small>
+<div id="extent" role="status"></div>
+<p id="coverRule"></p>
+<p id="breakpoint"></p>
+<details id="explain"><summary data-zh="如果事先知道准确段数呢？">What if the exact count were known?</summary>
+<p id="pointCost"></p></details>
+</div>
+<figure id="chart"><figcaption data-zh="按实际构成分别选规则时的最低复核需求">Minimum reviews if the mix is known</figcaption>
+<svg viewBox="0 0 600 160" preserveAspectRatio="none" aria-hidden="true"><path id="holes"/><path id="trace"/><path id="budget"/><path id="probe"/></svg>
+<small id="scale"></small>
+<label><span id="mixLabel" data-zh="拖动查看某一构成">Inspect a mix</span><input id="mix" type="range" min="100" max="200" value="133" aria-labelledby="mixLabel"></label>
+<div id="detail" aria-live="polite"></div></figure>
+<div class="handoff"><h2 data-zh="离线交接">Shift handoff</h2>
+<small data-zh="仅含五项参数和滑块位置。选中后复制给下一班，对方可在相同版本中恢复并重新计算。">Only the five inputs and slider position are included. Select and copy the code to reproduce the calculation in the same version.</small>
+<label for="outgoing" data-zh="当前交接码">Current code</label>
+<div class="codebox"><input id="outgoing" readonly autocomplete="off"><button id="selectCode" data-zh="选中交接码">Select code</button></div>
+<label for="incoming" data-zh="粘贴上班次的交接码">Paste a code from another shift</label>
+<div class="codebox"><textarea id="incoming" rows="2" spellcheck="false" autocomplete="off" placeholder="MR1-100-200-558-70-30-133-59"></textarea></div>
+<button id="example" data-zh="预览示例 · 允许错判 70 段">Preview example · allow 70 errors</button>
+<div aria-live="polite" aria-atomic="true">
+<div id="preview" hidden>
+<h3 data-zh="交接预览 · 当前设置未变">Preview · current settings unchanged</h3>
+<div id="changes"></div>
+<div id="caution"></div>
+<dl>
+<div id="localRow"><dt data-zh="当前方案">Current plan</dt><dd id="localResult"></dd></div>
+<div><dt data-zh="对方方案">Incoming plan</dt><dd id="nextResult"></dd></div>
+<div id="heldRow"><dt data-zh="对方方案沿用本班错误上限">Incoming plan with current error limits</dt><dd id="heldResult"></dd></div>
+</dl>
+</div></div>
+<button id="restore" disabled data-zh="恢复并重算">Restore</button>
+<button id="dismiss" data-zh="清空预览">Clear preview</button>
+<div role="status" id="notice"></div>
+<small data-zh="校验位仅用于发现误输，不验证来源。网页不会主动发送数据。">Check digits help catch typing errors. They do not prove origin. Nothing is sent automatically.</small>
+</div></section></div>
+</main><footer><p data-zh="先点“差 22 个名额”，再把可复核段数改为 579 或 580。预算会改变是否够用，但固定规则多需的名额与预算无关。">Start with 22 short. Change the budget to 579 and then 580. The shortfall changes while the extra cost of fixing the rule stays the same.</p>
+<p data-zh="AI 辅助开发。基于 UCI 手腕动作数据的 705 段已知动作、134 段陌生动作汇总结果，假设两组识别率各自不变。模拟不预测真实排班人数或临床表现。计算在本机完成，无需上传。">AI-assisted simulation using public UCI wrist activity aggregates for 705 familiar and 134 unfamiliar clips. Group rates are held constant. Actual demand and clinical performance are unknown. All calculations run offline.</p>
+<a href="https://github.com/weizechen020420-sketch/motion-relay/blob/2e47ff37169239e4dc4bbf984891cfc4c69752dd/open_set.json" data-zh="查看原始汇总表">Source counts</a> · <a href="https://archive.ics.uci.edu/dataset/283/dataset+for+adl+recognition+with+wrist+worn+accelerometer">UCI 283</a></footer>
+<script id="engine">@@ENGINE@@</script>
+<script id="codec">@@CODEC@@</script>
+<script id="app">
+"use strict";
+const rows=@@ROWS@@;
+const get=id=>document.getElementById(id);
+const boxes=["low","high","slots","wrong","falseCap"].map(get);
+const labels=Array.from(document.querySelectorAll("[data-zh]"),el=>[el,el.textContent]);
+let zh=false;
+const t=(en,cn)=>zh?cn:en;
+const put=(id,v)=>{get(id).textContent=v??"—"};
+const path=(id,d)=>get(id).setAttribute("d",d);
+function describe(plan){
+  if(plan.minimum===null)return t("No eligible rule","无达标规则");
+  const status=plan.shortfall?t("short by ","还差 ")+plan.shortfall:t("fits","够用");
+  return t("Need ","需 ")+plan.minimum+" / "+plan.values[2]+" · "+status;
+}
+function preview(){
+  const code=get("incoming").value;
+  get("preview").hidden=true;
+  get("restore").disabled=true;
+  get("dismiss").disabled=!code;
+  for(const id of ["changes","caution","localResult","nextResult","heldResult"])put(id,"");
+  if(!code)return;
+  let result;
+  try{result=compareCase(rows,get("outgoing").value,code);}
+  catch(error){
+    get("notice").className="bad";
+    put("notice",t("Cannot preview. Check all digits and the MR1 version.","无法预览，请核对数字和 MR1 版本。"));
+    return;
+  }
+  const {local,incoming,held,changed,relaxed}=result;
+  const names=zh?["陌生段数下限","陌生段数上限","复核名额","已知动作错判上限","陌生动作误收上限","滑块位置"]:
+    ["Minimum unfamiliar","Maximum unfamiliar","Review slots","Familiar error limit","False accept limit","Slider position"];
+  const indices=local?changed:names.map((_,i)=>i);
+  put("changes",indices.map(i=>names[i]+"  "+(local?local.values[i]+" → ":"")+incoming.values[i]).join("\n")||
+    t("All six values match.","六项设置完全相同。"));
+  get("localRow").hidden=!local;
+  get("heldRow").hidden=!held||!changed.some(i=>i===3||i===4);
+  if(!local){
+    put("caution",t("Complete the current inputs to compare plans.","请补全当前参数，再对比两班方案。"));
+  }else{
+    put("localResult",describe(local));
+    put("heldResult",describe(held));
+    if(relaxed.length){
+      put("caution",t("Higher limits for ","对方放宽了")+relaxed.map(i=>names[i]).join(zh?"、":", ")+
+        (incoming.shortfall===0&&held.shortfall!==0?
+          t(". This plan fails under the current limits.","。沿用本班标准时，方案无法通过。"):
+          t(". Compare under the current limits before restoring.","。恢复前请核对原标准下的结果。")));
+    }
+  }
+  put("nextResult",describe(incoming));
+  get("preview").hidden=false;
+  get("restore").disabled=false;
+}
+function refreshCode(n){
+  put("notice","");
+  get("outgoing").value=n===null?"":encodeCase([...boxes.map(el=>Number(el.value)),n]);
+  get("selectCode").disabled=n===null;
+  preview();
+}
+function draw(curve,low,high,slots){
+  const values=curve.filter(v=>v!==null).concat(slots);
+  const min=Math.max(0,Math.min(...values)-15), max=Math.min(839,Math.max(...values)+15);
+  const step=600/curve.length;
+  const y=v=>154-148*(v-min)/(max-min);
+  let trace="",holes="",joined=false;
+  curve.forEach((v,i)=>{
+    if(v===null){
+      holes+="M"+i*step+" 0h"+step+"v160h-"+step+"Z";
+      joined=false;
+    }else{
+      trace+=(joined?"L":"M")+i*step+" "+y(v)+"h"+step;
+      joined=true;
+    }
+  });
+  path("trace",trace); path("holes",holes); path("budget","M0 "+y(slots)+"h600");
+  put("scale",t("Teal = reviews · dashed = budget · pink = no rule",
+                "绿线为复核需求，虚线为预算，粉色为无解区间")+
+      t(" · Vertical "," · 纵轴 ")+min+"–"+max+t(" · Unfamiliar "," · 横轴陌生段数 ")+low+"–"+high);
+  const mix=get("mix");
+  const saved=Number(mix.value);
+  mix.min=low; mix.max=high; mix.disabled=low===high;
+  mix.value=Math.min(high,Math.max(low,saved));
+  mix.oninput=()=>{
+    const n=Number(mix.value),v=curve[n-low];
+    refreshCode(n);
+    path("probe","M"+(n-low+0.5)*step+" 0v160");
+    put("detail",n+t(" unfamiliar · "," 段陌生动作 · ")+(v===null?t("No eligible setting","无达标设置"):
+      v+t(" reviews"," 个复核名额")));
+  };
+  mix.oninput();
+}
+function showBoundary([low,high,slots,wrong,falseCap]){
+  const {end,firstFail,policy,needed,shortfall}=reviewBoundary(rows,low,slots,wrong,falseCap);
+  const span=n=>low===n?String(n):low+"–"+n;
+  get("boundary").hidden=false;
+  put("extent",end===null?
+    t("No coverage from ","从 ")+low+t(" unfamiliar clips"," 段起就无法覆盖"):
+    t("Covers ","可覆盖 ")+span(end)+t(" unfamiliar clips"," 段陌生动作"));
+  let rule="";
+  if(policy){
+    const gap=end-high;
+    const status=gap<0?t("Forecast exceeds this by ","预测上限超出 ")+(-gap):
+      gap>0?t("Extra coverage above forecast maximum · ","比预测上限多覆盖 ")+gap:
+      t("At the forecast maximum","恰好达到预测上限");
+    rule=status+(gap?t(" clips"," 段"):"")+" · "+
+      t("Margin ","门槛 ")+policy.threshold.toFixed(2)+
+      (policy.rule==="guarded"?t(" with distance check"," 加距离检查"):"")+
+      t(" · Requires "," · 需 ")+Math.ceil(policy.reviews)+t(" reviews"," 个名额");
+  }
+  put("coverRule",rule);
+  put("breakpoint","");
+  put("pointCost","");
+  get("explain").hidden=firstFail===null||firstFail===low;
+  if(firstFail===null)return;
+  const failure=needed===null?
+    t("No fixed rule meets both error limits, even with more reviews.","增加名额也无效，没有固定规则同时满足两项错误上限。"):
+    t("Need ","需 ")+needed+t(" reviews, short by "," 个名额，还差 ")+shortfall+t("."," 个。");
+  put("breakpoint",span(firstFail)+t(" unfamiliar clips · "," 段陌生动作 · ")+failure);
+  if(firstFail===low)return;
+  const point=forecast(rows,firstFail,firstFail,slots,wrong,falseCap).minimum;
+  put("pointCost",t("Exactly ","如果确定恰好有 ")+firstFail+t(" unfamiliar clips · "," 段陌生动作，")+
+    (point===null?t("No rule meets both limits.","也没有规则达标。"):
+      t("Minimum ","最少需 ")+point+t(" reviews."," 个复核名额。"))+
+    t(" Here a rule can be chosen for that count alone. Before the shift it must cover every count in the interval.",
+      "此时只需针对这一种构成选规则。班前固定规则必须同时覆盖整个区间。"));
+}
+function render(){
+  const args=boxes.map(el=>/^[0-9]+$/.test(el.value)?Number(el.value):NaN);
+  const [low,high,slots]=args;
+  const msg=get("message");
+  if(args.some(n=>!Number.isInteger(n)||n<0||n>839)||low>high){
+    refreshCode(null);
+    get("boundary").hidden=true;
+    for(const id of ["extent","coverRule","breakpoint","pointCost"])put(id,"");
+    msg.className="bad";
+    put("message",t("Enter whole numbers from 0 to 839. Minimum cannot exceed maximum.","请输入 0 到 839 的整数，最小值不能超过最大值。"));
+    for(const key of ["fixed","informed","extra"])put(key,null);
+    put("policy",""); put("detail",""); get("chart").hidden=true;
+    return;
+  }
+  const out=forecast(rows,...args);
+  showBoundary(args);
+  put("fixed",out.minimum); put("informed",out.informed); put("extra",out.extra);
+  msg.className=out.choice?"good":out.leanest?"":"bad";
+  if(!out.leanest){
+    put("message",t("No single rule meets both error limits across the forecast, even with unlimited reviews.",
+                    "没有一套规则能在整个区间内满足两项错误上限，增加复核名额也无效。"));
+    put("policy",t("Review the mix forecast or evaluate another model. A dash means there is no solution.","请复查预测范围或评估其他模型。横线代表无解。"));
+  }else{
+    const r=out.leanest;
+    put("message",out.choice?t("Fits · ","够用 · ")+(slots-out.minimum)+t(" slots left at minimum demand"," 个名额可余留（按最省名额方案）"):
+      t("Short by ","还差 ")+out.shortfall+t(" reviews"," 个复核名额"));
+    put("policy",t("Lowest demand · margin ","最省名额的方案 · 门槛 ")+r.threshold.toFixed(2)+
+      (r.rule==="guarded"?t(" with distance check"," 加距离检查"):"")+
+      t(". Peak expected reviews ","。预计最高复核量 ")+r.reviews.toFixed(2)+
+      t(". Round up once, using the unrounded estimate."," 段。按未舍入的估算值向上取整。"));
+  }
+  get("chart").hidden=false;
+  draw(out.curve,low,high,slots);
+}
+function useValues(vals,position){
+  boxes.forEach((el,i)=>el.value=String(vals[i]));
+  const mix=get("mix");
+  mix.min=0; mix.max=839; mix.value=position;
+  render();
+}
+get("selectCode").onclick=()=>{
+  const field=get("outgoing");
+  if(!field.value)return;
+  field.focus(); field.select();
+  get("notice").className="";
+  put("notice",t("Selected. Use Copy to share it.","已选中，请使用复制功能。"));
+};
+get("incoming").oninput=()=>{put("notice","");preview();};
+get("example").onclick=()=>{
+  get("incoming").value=encodeCase([100,200,558,70,30,133]);
+  get("incoming").oninput();
+};
+get("dismiss").onclick=()=>{
+  get("incoming").value="";
+  get("incoming").oninput();
+};
+get("restore").onclick=()=>{
+  let values;
+  try{ values=decodeCase(get("incoming").value); }
+  catch(error){
+    get("notice").className="bad";
+    put("notice",t("Invalid code or version. No inputs were changed.","交接码或版本有误，当前参数保持不变。"));
+    return;
+  }
+  get("incoming").value="";
+  useValues(values,values[5]);
+  get("notice").className="";
+  put("notice",t("Restored. Check the recalculated result above.","已恢复，请查看上方重新计算的结果。"));
+};
+for(const el of boxes)el.oninput=render;
+for(const [id,vals] of Object.entries({base:[100,200,558,66,30],fit:[100,200,580,66,30],
+  never:[603,604,839,66,18],known:[134,134,425,66,18]})){
+  get(id).onclick=()=>useValues(vals,vals[0]===100?133:vals[1]);
+}
+get("lang").onclick=()=>{
+  zh=!zh;
+  document.documentElement.lang=zh?"zh-CN":"en";
+  put("lang",zh?"English":"中文");
+  for(const [el,en] of labels)el.textContent=zh?el.dataset.zh:en;
+  render();
+};
+render();
+</script></body></html>

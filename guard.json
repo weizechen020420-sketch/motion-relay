@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "synthetic": true,
+  "mixed": [
+    {
+      "guard": false,
+      "old_delete": true,
+      "current_confirmed": false,
+      "orphan_leases": 1,
+      "rollback": "not requested"
+    },
+    {
+      "guard": true,
+      "old_delete": false,
+      "current_confirmed": true,
+      "orphan_leases": 0,
+      "rollback": "blocked until drained"
+    }
+  ],
+  "crashes": [
+    {
+      "operation": "enable",
+      "exit": "before",
+      "recovered_guard": false,
+      "retry_changed": true,
+      "pending": [
+        1
+      ],
+      "next_seq": 2
+    },
+    {
+      "operation": "enable",
+      "exit": "after",
+      "recovered_guard": true,
+      "retry_changed": false,
+      "pending": [
+        1
+      ],
+      "next_seq": 2
+    },
+    {
+      "operation": "disable",
+      "exit": "before",
+      "recovered_guard": true,
+      "retry_changed": true,
+      "pending": [
+        1
+      ],
+      "next_seq": 2
+    },
+    {
+      "operation": "disable",
+      "exit": "after",
+      "recovered_guard": false,
+      "retry_changed": false,
+      "pending": [
+        1
+      ],
+      "next_seq": 2
+    }
+  ]
+}

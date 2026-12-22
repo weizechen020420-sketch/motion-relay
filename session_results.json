@@ -1,0 +1,67 @@
+{
+  "synthetic": true,
+  "short": [
+    {
+      "stage": "initial",
+      "receiver": "IDLE",
+      "added": [
+        1,
+        2
+      ],
+      "pending": 0,
+      "status": "COMPLETE",
+      "expected": 2,
+      "covered": 2,
+      "first_missing": null,
+      "missing_tail": 0,
+      "missing_inside": 0,
+      "unexpected": 0
+    }
+  ],
+  "long": [
+    {
+      "stage": "initial",
+      "receiver": "IDLE",
+      "added": [
+        1,
+        2
+      ],
+      "pending": 1,
+      "status": "INCOMPLETE",
+      "expected": 3,
+      "covered": 2,
+      "first_missing": 3,
+      "missing_tail": 1,
+      "missing_inside": 0,
+      "unexpected": 0
+    },
+    {
+      "stage": "reply_lost",
+      "receiver": "IDLE",
+      "added": [
+        3
+      ],
+      "pending": 1,
+      "status": "COMPLETE",
+      "expected": 3,
+      "covered": 3,
+      "first_missing": null,
+      "missing_tail": 0,
+      "missing_inside": 0,
+      "unexpected": 0
+    },
+    {
+      "stage": "retried",
+      "receiver": "IDLE",
+      "added": [],
+      "pending": 0,
+      "status": "COMPLETE",
+      "expected": 3,
+      "covered": 3,
+      "first_missing": null,
+      "missing_tail": 0,
+      "missing_inside": 0,
+      "unexpected": 0
+    }
+  ]
+}

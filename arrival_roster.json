@@ -1,0 +1,6 @@
+[
+  {"ref":"A01","device":"east","session":"run","due":1797757200},
+  {"ref":"A02","device":"west","session":"run","due":1797757200},
+  {"ref":"A03","device":"north","session":"run","due":1797757200},
+  {"ref":"A04","device":"south","session":"run","due":1797757260}
+]

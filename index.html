@@ -13,7 +13,7 @@
 <body>
 <header><div class="wrap">
 <div class="brand"><svg width="42" height="36" viewBox="0 0 42 36" aria-hidden="true"><path d="M1 19h7l5-10 7 20 7-25 5 15h9" stroke="#a9ed92" stroke-width="3.4" fill="none" stroke-linejoin="round"/></svg>Motion Relay</div>
-<div class="links"><a href="restart.html">Sender recovery</a><a href="shift.html">Robustness</a><a href="review.html">Release review ↗</a><a href="https://github.com/weizechen020420-sketch/motion-relay/blob/main/GUIDE.md" lang="zh-CN">中文导读</a><a href="https://github.com/weizechen020420-sketch/motion-relay">GitHub ↗</a></div>
+<div class="links"><a href="forecast.html">Forecast</a><a href="tour.html">Quick tour</a><a href="restart.html">Sender recovery</a><a href="shift.html">Robustness</a><a href="capacity.html">Review capacity</a><a href="mix.html">Walking mix</a><a href="review.html">Release review ↗</a><a href="https://github.com/weizechen020420-sketch/motion-relay/blob/main/GUIDE.md" lang="zh-CN">中文导读</a><a href="https://github.com/weizechen020420-sketch/motion-relay">GitHub ↗</a></div>
 </div></header>
 <main class="wrap">
 <nav aria-label="Investigations">
@@ -93,7 +93,11 @@
 <div class="line"></div><h3>Whole queue</h3><div id="netTable"></div>
 </article>
 </div>
-<article class="experiment"><h2>What if storage succeeds but the reply disappears?</h2><p id="receiver"></p><a href="https://github.com/weizechen020420-sketch/motion-relay/blob/main/RECEIVER.md">Inspect the HTTP and SQLite experiment ↗</a> · <a href="restart.html">Explore nine sender restarts →</a></article><details><summary>Try these event numbers</summary><p>During the 20-second outage, pick review 31, then ordinary event 42. Under lost acknowledgements, inspect event 7. With limited storage, compare events 13 and 21. <a href="https://github.com/weizechen020420-sketch/motion-relay/blob/main/NETWORK.md">Read the queue rules</a>.</p></details>
+<article class="experiment"><h2>What if storage succeeds but the reply disappears?</h2><p id="receiver"></p><a href="https://github.com/weizechen020420-sketch/motion-relay/blob/main/RECEIVER.md">Inspect the HTTP and SQLite experiment ↗</a> · <a href="restart.html">Explore nine sender restarts →</a></article>
+<article class="experiment"><h2>Two uploads succeeded. Why is the timeline empty?</h2>
+<p>Start with the missing event replay. Inspect the four-second and five-second snapshots as New York turns its clocks back. The receiver flags a gap without overwriting the arrival history.</p>
+<p><a href="backup.html">Move the sender</a> · <a href="timeline.html">Timeline check</a> · <a href="fair.html">Shared receiver</a> · <a href="release.html">Release handoff</a> · <a href="regression.html">Model regression</a> · <a href="brief.html">Shift boundaries</a> · <a href="incidents.html">Incident journal</a> · <a href="progress.html">Upload progress</a> · <a href="arrival.html">First upload</a> · <a href="fleet.html">Receiver handoff</a> · <a href="marker.html">End marker delivery</a> · <a href="session.html">Final event</a> · <a href="gap.html">Missing event</a> · <a href="ordered.html">Ordered timeline</a> · <a href="wire.html">Sender takeover</a> · <a href="leases.html">Concurrent workers</a> · <a href="receipts.html">Ledger checks</a> · <a href="handoff.html">Shift notes</a> · <a href="live.html">Concurrent review</a> · <a href="order.html">AI consistency</a> · <a href="triage.html">AI triage</a></p></article>
+<details><summary>Try these event numbers</summary><p>During the 20-second outage, pick review 31, then ordinary event 42. Under lost acknowledgements, inspect event 7. With limited storage, compare events 13 and 21. <a href="https://github.com/weizechen020420-sketch/motion-relay/blob/main/NETWORK.md">Read the queue rules</a>.</p></details>
 <a class="next" href="#delivery">Combine real predictions with simulated outages →</a>
 </section>
 <section id="delivery" hidden>

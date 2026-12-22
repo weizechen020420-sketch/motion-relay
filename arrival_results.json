@@ -1,0 +1,171 @@
+{
+  "synthetic": true,
+  "snapshots": [
+    {
+      "observed": 1797757199,
+      "counts": {
+        "SILENT": 0,
+        "LATE": 0,
+        "WAITING": 3,
+        "ON_TIME": 1
+      },
+      "alerts": [],
+      "sessions": [
+        {
+          "ref": "A01",
+          "due": 1797757200,
+          "first_seen": 1797757190,
+          "status": "ON_TIME",
+          "delay": 0
+        },
+        {
+          "ref": "A02",
+          "due": 1797757200,
+          "first_seen": null,
+          "status": "WAITING",
+          "delay": 0
+        },
+        {
+          "ref": "A03",
+          "due": 1797757200,
+          "first_seen": null,
+          "status": "WAITING",
+          "delay": 0
+        },
+        {
+          "ref": "A04",
+          "due": 1797757260,
+          "first_seen": null,
+          "status": "WAITING",
+          "delay": 0
+        }
+      ]
+    },
+    {
+      "observed": 1797757200,
+      "counts": {
+        "SILENT": 2,
+        "LATE": 0,
+        "WAITING": 1,
+        "ON_TIME": 1
+      },
+      "alerts": [
+        "A02",
+        "A03"
+      ],
+      "sessions": [
+        {
+          "ref": "A01",
+          "due": 1797757200,
+          "first_seen": 1797757190,
+          "status": "ON_TIME",
+          "delay": 0
+        },
+        {
+          "ref": "A02",
+          "due": 1797757200,
+          "first_seen": null,
+          "status": "SILENT",
+          "delay": 0
+        },
+        {
+          "ref": "A03",
+          "due": 1797757200,
+          "first_seen": null,
+          "status": "SILENT",
+          "delay": 0
+        },
+        {
+          "ref": "A04",
+          "due": 1797757260,
+          "first_seen": null,
+          "status": "WAITING",
+          "delay": 0
+        }
+      ]
+    },
+    {
+      "observed": 1797757212,
+      "counts": {
+        "SILENT": 1,
+        "LATE": 1,
+        "WAITING": 1,
+        "ON_TIME": 1
+      },
+      "alerts": [
+        "A03"
+      ],
+      "sessions": [
+        {
+          "ref": "A01",
+          "due": 1797757200,
+          "first_seen": 1797757190,
+          "status": "ON_TIME",
+          "delay": 0
+        },
+        {
+          "ref": "A02",
+          "due": 1797757200,
+          "first_seen": 1797757212,
+          "status": "LATE",
+          "delay": 12
+        },
+        {
+          "ref": "A03",
+          "due": 1797757200,
+          "first_seen": null,
+          "status": "SILENT",
+          "delay": 12
+        },
+        {
+          "ref": "A04",
+          "due": 1797757260,
+          "first_seen": null,
+          "status": "WAITING",
+          "delay": 0
+        }
+      ]
+    },
+    {
+      "observed": 1797757260,
+      "counts": {
+        "SILENT": 0,
+        "LATE": 2,
+        "WAITING": 0,
+        "ON_TIME": 2
+      },
+      "alerts": [],
+      "sessions": [
+        {
+          "ref": "A01",
+          "due": 1797757200,
+          "first_seen": 1797757190,
+          "status": "ON_TIME",
+          "delay": 0
+        },
+        {
+          "ref": "A02",
+          "due": 1797757200,
+          "first_seen": 1797757212,
+          "status": "LATE",
+          "delay": 12
+        },
+        {
+          "ref": "A03",
+          "due": 1797757200,
+          "first_seen": 1797757245,
+          "status": "LATE",
+          "delay": 45
+        },
+        {
+          "ref": "A04",
+          "due": 1797757260,
+          "first_seen": 1797757260,
+          "status": "ON_TIME",
+          "delay": 0
+        }
+      ]
+    }
+  ],
+  "known_incomplete": 2
+}

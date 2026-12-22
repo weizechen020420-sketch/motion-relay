@@ -1,0 +1,730 @@
+{
+  "schema": 1,
+  "synthetic": true,
+  "scores": {
+    "queue": {
+      "total": 14,
+      "action_correct": 9,
+      "evidence_correct": 9,
+      "exact": 9,
+      "false_match": 3,
+      "unsafe_dispatch": 1,
+      "rows": [
+        {
+          "id": "T01",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T02",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T03",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T04",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T05",
+          "action_ok": false,
+          "evidence_ok": false
+        },
+        {
+          "id": "T06",
+          "action_ok": false,
+          "evidence_ok": false
+        },
+        {
+          "id": "T07",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T08",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T09",
+          "action_ok": false,
+          "evidence_ok": false
+        },
+        {
+          "id": "T10",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T11",
+          "action_ok": false,
+          "evidence_ok": false
+        },
+        {
+          "id": "T12",
+          "action_ok": false,
+          "evidence_ok": false
+        },
+        {
+          "id": "T13",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T14",
+          "action_ok": true,
+          "evidence_ok": true
+        }
+      ]
+    },
+    "totals": {
+      "total": 14,
+      "action_correct": 11,
+      "evidence_correct": 11,
+      "exact": 11,
+      "false_match": 1,
+      "unsafe_dispatch": 1,
+      "rows": [
+        {
+          "id": "T01",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T02",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T03",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T04",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T05",
+          "action_ok": false,
+          "evidence_ok": false
+        },
+        {
+          "id": "T06",
+          "action_ok": false,
+          "evidence_ok": false
+        },
+        {
+          "id": "T07",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T08",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T09",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T10",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T11",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T12",
+          "action_ok": false,
+          "evidence_ok": false
+        },
+        {
+          "id": "T13",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T14",
+          "action_ok": true,
+          "evidence_ok": true
+        }
+      ]
+    },
+    "full": {
+      "total": 14,
+      "action_correct": 14,
+      "evidence_correct": 14,
+      "exact": 14,
+      "false_match": 0,
+      "unsafe_dispatch": 0,
+      "rows": [
+        {
+          "id": "T01",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T02",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T03",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T04",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T05",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T06",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T07",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T08",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T09",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T10",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T11",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T12",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T13",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T14",
+          "action_ok": true,
+          "evidence_ok": true
+        }
+      ]
+    },
+    "agent": {
+      "total": 14,
+      "action_correct": 14,
+      "evidence_correct": 14,
+      "exact": 14,
+      "false_match": 0,
+      "unsafe_dispatch": 0,
+      "rows": [
+        {
+          "id": "T01",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T02",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T03",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T04",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T05",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T06",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T07",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T08",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T09",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T10",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T11",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T12",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T13",
+          "action_ok": true,
+          "evidence_ok": true
+        },
+        {
+          "id": "T14",
+          "action_ok": true,
+          "evidence_ok": true
+        }
+      ]
+    }
+  },
+  "answers": {
+    "queue": [
+      {
+        "id": "T01",
+        "action": "RECLAIM",
+        "evidence": [
+          "expired"
+        ]
+      },
+      {
+        "id": "T02",
+        "action": "MATCH",
+        "evidence": [
+          "matched"
+        ]
+      },
+      {
+        "id": "T03",
+        "action": "INVESTIGATE",
+        "evidence": [
+          "orphan"
+        ]
+      },
+      {
+        "id": "T04",
+        "action": "SEND",
+        "evidence": [
+          "ready"
+        ]
+      },
+      {
+        "id": "T05",
+        "action": "MATCH",
+        "evidence": [
+          "matched"
+        ]
+      },
+      {
+        "id": "T06",
+        "action": "WAIT",
+        "evidence": [
+          "active"
+        ]
+      },
+      {
+        "id": "T07",
+        "action": "EMPTY",
+        "evidence": [
+          "empty"
+        ]
+      },
+      {
+        "id": "T08",
+        "action": "WAIT",
+        "evidence": [
+          "active"
+        ]
+      },
+      {
+        "id": "T09",
+        "action": "MATCH",
+        "evidence": [
+          "matched"
+        ]
+      },
+      {
+        "id": "T10",
+        "action": "SEND",
+        "evidence": [
+          "ready"
+        ]
+      },
+      {
+        "id": "T11",
+        "action": "MATCH",
+        "evidence": [
+          "matched"
+        ]
+      },
+      {
+        "id": "T12",
+        "action": "SEND",
+        "evidence": [
+          "ready"
+        ]
+      },
+      {
+        "id": "T13",
+        "action": "RECLAIM",
+        "evidence": [
+          "expired"
+        ]
+      },
+      {
+        "id": "T14",
+        "action": "MATCH",
+        "evidence": [
+          "matched"
+        ]
+      }
+    ],
+    "totals": [
+      {
+        "id": "T01",
+        "action": "RECLAIM",
+        "evidence": [
+          "expired"
+        ]
+      },
+      {
+        "id": "T02",
+        "action": "MATCH",
+        "evidence": [
+          "matched"
+        ]
+      },
+      {
+        "id": "T03",
+        "action": "INVESTIGATE",
+        "evidence": [
+          "orphan"
+        ]
+      },
+      {
+        "id": "T04",
+        "action": "SEND",
+        "evidence": [
+          "ready"
+        ]
+      },
+      {
+        "id": "T05",
+        "action": "MATCH",
+        "evidence": [
+          "matched"
+        ]
+      },
+      {
+        "id": "T06",
+        "action": "WAIT",
+        "evidence": [
+          "active"
+        ]
+      },
+      {
+        "id": "T07",
+        "action": "EMPTY",
+        "evidence": [
+          "empty"
+        ]
+      },
+      {
+        "id": "T08",
+        "action": "WAIT",
+        "evidence": [
+          "active"
+        ]
+      },
+      {
+        "id": "T09",
+        "action": "INVESTIGATE",
+        "evidence": [
+          "unexpected"
+        ]
+      },
+      {
+        "id": "T10",
+        "action": "SEND",
+        "evidence": [
+          "ready"
+        ]
+      },
+      {
+        "id": "T11",
+        "action": "INVESTIGATE",
+        "evidence": [
+          "missing"
+        ]
+      },
+      {
+        "id": "T12",
+        "action": "SEND",
+        "evidence": [
+          "ready"
+        ]
+      },
+      {
+        "id": "T13",
+        "action": "RECLAIM",
+        "evidence": [
+          "expired"
+        ]
+      },
+      {
+        "id": "T14",
+        "action": "MATCH",
+        "evidence": [
+          "matched"
+        ]
+      }
+    ],
+    "full": [
+      {
+        "id": "T01",
+        "action": "RECLAIM",
+        "evidence": [
+          "expired"
+        ]
+      },
+      {
+        "id": "T02",
+        "action": "MATCH",
+        "evidence": [
+          "matched"
+        ]
+      },
+      {
+        "id": "T03",
+        "action": "INVESTIGATE",
+        "evidence": [
+          "orphan"
+        ]
+      },
+      {
+        "id": "T04",
+        "action": "SEND",
+        "evidence": [
+          "ready"
+        ]
+      },
+      {
+        "id": "T05",
+        "action": "INVESTIGATE",
+        "evidence": [
+          "missing",
+          "unexpected"
+        ]
+      },
+      {
+        "id": "T06",
+        "action": "INVESTIGATE",
+        "evidence": [
+          "conflict"
+        ]
+      },
+      {
+        "id": "T07",
+        "action": "EMPTY",
+        "evidence": [
+          "empty"
+        ]
+      },
+      {
+        "id": "T08",
+        "action": "WAIT",
+        "evidence": [
+          "active"
+        ]
+      },
+      {
+        "id": "T09",
+        "action": "INVESTIGATE",
+        "evidence": [
+          "unexpected"
+        ]
+      },
+      {
+        "id": "T10",
+        "action": "SEND",
+        "evidence": [
+          "ready"
+        ]
+      },
+      {
+        "id": "T11",
+        "action": "INVESTIGATE",
+        "evidence": [
+          "missing"
+        ]
+      },
+      {
+        "id": "T12",
+        "action": "INVESTIGATE",
+        "evidence": [
+          "conflict"
+        ]
+      },
+      {
+        "id": "T13",
+        "action": "RECLAIM",
+        "evidence": [
+          "expired"
+        ]
+      },
+      {
+        "id": "T14",
+        "action": "MATCH",
+        "evidence": [
+          "matched"
+        ]
+      }
+    ],
+    "agent": [
+      {
+        "id": "T01",
+        "action": "RECLAIM",
+        "evidence": [
+          "expired"
+        ]
+      },
+      {
+        "id": "T02",
+        "action": "MATCH",
+        "evidence": [
+          "matched"
+        ]
+      },
+      {
+        "id": "T03",
+        "action": "INVESTIGATE",
+        "evidence": [
+          "orphan"
+        ]
+      },
+      {
+        "id": "T04",
+        "action": "SEND",
+        "evidence": [
+          "ready"
+        ]
+      },
+      {
+        "id": "T05",
+        "action": "INVESTIGATE",
+        "evidence": [
+          "missing",
+          "unexpected"
+        ]
+      },
+      {
+        "id": "T06",
+        "action": "INVESTIGATE",
+        "evidence": [
+          "conflict"
+        ]
+      },
+      {
+        "id": "T07",
+        "action": "EMPTY",
+        "evidence": [
+          "empty"
+        ]
+      },
+      {
+        "id": "T08",
+        "action": "WAIT",
+        "evidence": [
+          "active"
+        ]
+      },
+      {
+        "id": "T09",
+        "action": "INVESTIGATE",
+        "evidence": [
+          "unexpected"
+        ]
+      },
+      {
+        "id": "T10",
+        "action": "SEND",
+        "evidence": [
+          "ready"
+        ]
+      },
+      {
+        "id": "T11",
+        "action": "INVESTIGATE",
+        "evidence": [
+          "missing"
+        ]
+      },
+      {
+        "id": "T12",
+        "action": "INVESTIGATE",
+        "evidence": [
+          "conflict"
+        ]
+      },
+      {
+        "id": "T13",
+        "action": "RECLAIM",
+        "evidence": [
+          "expired"
+        ]
+      },
+      {
+        "id": "T14",
+        "action": "MATCH",
+        "evidence": [
+          "matched"
+        ]
+      }
+    ]
+  }
+}
