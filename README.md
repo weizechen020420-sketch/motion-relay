@@ -1,24 +1,18 @@
 # Motion Relay
 
-**A wrist tracker recognizes the right movement. Can it still miss the deadline?**
+Motion Relay tests wrist activity recognition and message delivery. The model uses recorded movements. A simulator replays the predictions through a queue. A separate HTTP test checks what happens when a database write succeeds but the reply never arrives.
 
-This project follows a wrist movement from a 32 Hz acceleration signal through a classifier, a queue on the device and an HTTP receiver backed by SQLite. The model study uses public recordings from 16 people. The network interruptions are simulated.
+[Compare queue policies](https://weizechen020420-sketch.github.io/motion-relay/#delivery) · [Interactive tour](https://weizechen020420-sketch.github.io/motion-relay/tour.html) · [中文导读](GUIDE.md) · [Run locally](#run-locally) · [CI](https://github.com/weizechen020420-sketch/motion-relay/actions/workflows/check.yml)
 
-[**Interactive tour**](https://weizechen020420-sketch.github.io/motion-relay/tour.html) · [中文导读](GUIDE.md) · [Run locally](#run-locally) · [Test results](https://github.com/weizechen020420-sketch/motion-relay/actions/workflows/check.yml) · [Portfolio](https://github.com/weizechen020420-sketch/engineering-portfolio#readme)
+## Wrist activity recognition
 
-## Follow one prediction
+The [baseline](MODEL.md) classifies seven activities from pre-cut, 32 Hz wrist recordings. Each of the 16 participants takes a turn as the test subject. The nearest-centroid classifier gets **499 of 705 trials right**. Accuracy drops from 70.78% to 65.09% when each person has equal weight because the number of recordings ranges from six to 245 per person.
 
-| Step | Try it in the browser | Inspect the implementation |
-| :--- | :--- | :--- |
-| 01 · Measure | [Rotate the sensor](https://weizechen020420-sketch.github.io/motion-relay/mount.html) and see when the model ranking changes. | [Coordinate transforms](MOUNT.md) · [Features](features.py) |
-| 02 · Classify | [Compare models](https://weizechen020420-sketch.github.io/motion-relay/regression.html). Which activity gets worse as overall accuracy rises? | [Held-out evaluation](MODEL.md) · [C99 parity](PARITY.md) · [Regression tests](REGRESSION.md) |
-| 03 · Review | [Set a review budget](https://weizechen020420-sketch.github.io/motion-relay/forecast.html). Compare 579 places with 580. | [Capacity calculation](FORECAST.md) · [Fixed policy](https://weizechen020420-sketch.github.io/motion-relay/tour.html#advance) |
-| 04 · Deliver | [Lose a reply](https://weizechen020420-sketch.github.io/motion-relay/wire.html), then [restart the sender](https://weizechen020420-sketch.github.io/motion-relay/restart.html). Check whether the retry duplicates a row. | [HTTP retries](WIRE.md) · [Durable queue](RESTART.md) |
-| 05 · Recover | [Find the missing event](https://weizechen020420-sketch.github.io/motion-relay/timeline.html). Why do eight stored events produce only two visible entries? | [Ordering](TIMELINE.md) · [Database migration](BACKUP.md) |
+At a review threshold of 0.15, the model assigns 405 labels, 339 of them correct. It sends the remaining 300 cases for review. These 705 decisions form the input to the [queue simulation](pipeline.py).
 
-## What changes when the link fails?
+## Five seconds to deliver a decision
 
-[**Compare the two delivery policies**](https://weizechen020420-sketch.github.io/motion-relay/#delivery). In a fixed simulation with a 20-second interruption in each batch, giving review requests priority gets **36 more reviews** to the receiver within five seconds. The same change costs **11 timely, correct automatic labels**. Choose the objective before choosing the queue.
+The clock starts after classification. During a 20-second outage in each batch, the queue builds up. Once the link returns, sending review requests first helps triage but delays some correct labels. The table counts requests that reached the receiver, regardless of when a person might review them.
 
 | Outcome across 705 held-out decisions | Connected | Outage, FIFO | Outage, reviews first |
 | --- | ---: | ---: | ---: |
@@ -28,7 +22,18 @@ This project follows a wrist movement from a 32 Hz acceleration signal through a
 | Late, any type | 0 | 290 | 270 |
 | Missing | 0 | 0 | 0 |
 
-All three columns use the original 60-feature model with a 0.15 review threshold. Recorded motion comes from UCI. The order, link, failures and clock are synthetic. The deadline starts after classification. A review request may reach the receiver long before anyone can assess it. [Rebuild the comparison](PIPELINE.md).
+I'd keep first-in, first-out (FIFO) for a display that needs timely correct labels. The trade-off held across [64 simulated event orders](SENSITIVITY.md) with the same outage. Prioritizing review got 31–57 more requests through on time at the cost of 4–18 timely correct labels. [Rebuild the table](PIPELINE.md).
+
+## A retry after a successful write
+
+In the [local HTTP test](RECEIVER.md), SQLite saves event 7 at second 6. The connection closes before the sender gets a reply. The retry at second 7 must return the original arrival time and leave just one row. Across the synthetic fixture, 78 requests produce 72 distinct events.
+
+Run the [receiver](receiver.py) and [pipeline tests](test_pipeline.py) without downloading the wrist data.
+
+```sh
+python3 -B receiver.py --check
+python3 -B -m unittest test_receiver test_pipeline
+```
 
 ## Investigate a failure
 
@@ -170,6 +175,6 @@ python3 -B neural.py --zip "$ADL" --check
 
 ## Scope and credit
 
-This engineering portfolio project uses right-wrist, pre-segmented actions. It does not locate action boundaries in a continuous stream or validate a medical use. The C runner targets a host compiler. Hardware timing, power consumption, network conditions and reviewer response times remain unmeasured. The lab uses local scripts, synthetic examples and aggregate model files.
+The classifier uses right-wrist, pre-segmented actions. It does not locate action boundaries in a continuous stream or validate a medical use. The C runner targets a host compiler. Hardware timing, power consumption, network conditions and reviewer response times remain unmeasured. The lab uses local scripts, synthetic examples and aggregate model files.
 
 Bruno, B., Mastrogiovanni, F., & Sgorbissa, A. (2012). [Dataset for ADL Recognition with Wrist-worn Accelerometer](https://doi.org/10.24432/C5PC99). UCI Machine Learning Repository. The UCI page lists [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The older archive README requests separate arrangements for redistribution or commercial applications. See [data handling](MODEL.md#data-credit). This project trains on seven activities, holds out the remaining seven for a challenge, computes features and publishes aggregate results and model centers. Original trial files, recording names, per-person scores and individual feature vectors are excluded.

@@ -1,12 +1,14 @@
-# 从手腕动作到可靠的数据记录
+# Motion Relay 的三组实验
 
-一位使用者戴着手环上楼。手环每秒读出 32 组三轴加速度数据。算法需要识别动作，判断拿不准时要不要请人复核。断网后，设备还得记住哪些消息没有送达。
+[动作分类](MODEL.md)用的是 16 人的公开手腕数据。每次留出一个人做测试，按记录段数统计，准确率是 70.78%。每人权重相同，准确率就降到 65.09%。其中一人贡献了 245 段记录，另一人只有 6 段。
+
+[断网模拟](https://weizechen020420-sketch.github.io/motion-relay/#delivery)用这 705 次分类结果测试发送顺序。[重试实验](RECEIVER.md)另外生成 72 条消息，在本机检查服务器写入成功但回执丢失时会不会重复入库。
 
 [**打开双语演示**](https://weizechen020420-sketch.github.io/motion-relay/tour.html)　·　[回到技术路线](https://github.com/weizechen020420-sketch/engineering-portfolio/blob/main/PATH.md#中文导读)　·　[运行代码](README.md#run-locally)
 
-## 第一次看，按这五步走
+## 交互实验索引
 
-| 步骤 | 在网页上试什么 | 这一关要学会什么 |
+| 步骤 | 在网页上试什么 | 观察结果 |
 | :--- | :--- | :--- |
 | 01 测量 | [改变手环方向](https://weizechen020420-sketch.github.io/motion-relay/mount.html)，看两种算法的排名。 | 同一个动作，传感器方向变了，读数也会变。 |
 | 02 分类 | [比较两种模型](https://weizechen020420-sketch.github.io/motion-relay/regression.html)，找出更容易认错的动作。 | 总分提高时，某一类动作的错误可能增多。 |
@@ -14,7 +16,7 @@
 | 04 传输 | [模拟丢失回执](https://weizechen020420-sketch.github.io/motion-relay/wire.html)，看第 1 条消息到底有没有入库。 | 设备没收到回复时，先确认服务端是否已保存，重发时要防止重复记录。 |
 | 05 恢复 | [模拟更换设备](https://weizechen020420-sketch.github.io/motion-relay/backup.html)，切到中文，按顺序点完四步。 | 只复制数据库主文件可能漏掉两条消息。正确迁移后，应看到 3 条不同消息、0 条待确认、下个编号为 4。 |
 
-## 做一次工程判断
+## 什么时候保留先到先发
 
 [切换发送顺序](https://weizechen020420-sketch.github.io/motion-relay/#delivery)。在每批模拟断网 20 秒的情况下，优先发复核请求，能让按时送达的复核请求从 189 条增至 225 条，却让按时送达且识别正确的自动结果从 182 条降到 171 条。假如你的首要目标是尽快给出正确的自动结果，这次就该保留先到先发的顺序。
 
