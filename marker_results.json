@@ -1,0 +1,98 @@
+{
+  "synthetic": true,
+  "transport": "HTTP loopback",
+  "frames": [
+    {
+      "stage": "offline",
+      "sender_exit": 71,
+      "marker_posts": 0,
+      "receiver_decisions": [],
+      "marker_pending": true,
+      "marker_rows": 0,
+      "events": 2,
+      "event_queue": [
+        3
+      ],
+      "status": "UNKNOWN",
+      "first_missing": null
+    },
+    {
+      "stage": "lost_reply",
+      "sender_exit": 72,
+      "marker_posts": 1,
+      "receiver_decisions": [
+        201
+      ],
+      "marker_pending": true,
+      "marker_rows": 1,
+      "events": 2,
+      "event_queue": [
+        3
+      ],
+      "status": "INCOMPLETE",
+      "expected": 3,
+      "covered": 2,
+      "first_missing": 3,
+      "missing_tail": 1,
+      "missing_inside": 0,
+      "unexpected": 0
+    },
+    {
+      "stage": "retry",
+      "sender_exit": 73,
+      "marker_posts": 1,
+      "receiver_decisions": [
+        200
+      ],
+      "marker_pending": false,
+      "marker_rows": 1,
+      "events": 2,
+      "event_queue": [
+        3
+      ],
+      "status": "INCOMPLETE",
+      "expected": 3,
+      "covered": 2,
+      "first_missing": 3,
+      "missing_tail": 1,
+      "missing_inside": 0,
+      "unexpected": 0
+    },
+    {
+      "stage": "restart",
+      "sender_exit": 0,
+      "marker_posts": 0,
+      "receiver_decisions": [],
+      "marker_pending": false,
+      "marker_rows": 1,
+      "events": 2,
+      "event_queue": [
+        3
+      ],
+      "status": "INCOMPLETE",
+      "expected": 3,
+      "covered": 2,
+      "first_missing": 3,
+      "missing_tail": 1,
+      "missing_inside": 0,
+      "unexpected": 0
+    },
+    {
+      "stage": "last_event",
+      "sender_exit": null,
+      "marker_posts": 0,
+      "receiver_decisions": [],
+      "marker_pending": false,
+      "marker_rows": 1,
+      "events": 3,
+      "event_queue": [],
+      "status": "COMPLETE",
+      "expected": 3,
+      "covered": 3,
+      "first_missing": null,
+      "missing_tail": 0,
+      "missing_inside": 0,
+      "unexpected": 0
+    }
+  ]
+}

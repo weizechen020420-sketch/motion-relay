@@ -1,0 +1,115 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motion Relay · Upload progress</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:980px;background:#f3f6f8;padding:3vw;
+color:#183047;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#112f46;color:white;border-radius:16px;padding:clamp(16px,4vw,36px)}
+header b{letter-spacing:.12em;color:#8ce3ce;font-size:13px}h1{line-height:1.25;font-size:clamp(25px,4vw,38px)}
+header p{margin-bottom:0}h2{margin:22px 0 0;font-size:21px}section p{margin:4px 0 16px}section{display:none}
+input{opacity:0;position:absolute;width:1px;height:1px}label{display:inline-block;cursor:pointer;
+margin-right:8px;padding:8px 19px;border:1px solid #587185;border-radius:22px;font-weight:bold}
+input:checked+label{background:#143b52;color:white}input:focus-visible+label{outline:3px solid #c67718}
+article{background:white;border-left:5px solid var(--ink);padding:16px;display:grid;
+grid-template-columns:65px 2fr 1fr 1fr 1fr;gap:10px;align-items:center;margin:8px 0;border-radius:10px}
+small{display:block;color:#486076}.ACTIVE{--ink:#265888}.STALLED{--ink:#a12618;background:#fff0e9}
+.COMPLETE{--ink:#006757}article div:last-child strong{color:var(--ink);font-size:14px}
+footer{color:#405667;font-size:14px;margin:22px 0}
+@media(max-width:760px){article{grid-template-columns:1fr 1fr 1.2fr;padding:12px;gap:6px;font-size:14px}
+article div:first-of-type{grid-column:2/4}article div:last-child strong{font-size:12px}}
+@media print{section{display:block!important;break-before:page}label,input{display:none}}
+#t0:checked~#p0{display:block}#t1:checked~#p1{display:block}#t2:checked~#p2{display:block}</style><header><b>MOTION RELAY / UPLOAD PROGRESS</b>
+<h1>请求成功了，为什么还在告警？</h1>
+At +10s the server accepts a retry. The number of stored events stays at one.
+<p>第 10 秒收到成功回执，但数据库中仍然只有第 1 条。切换超时秒数，看同一批请求在不同设置下何时触发告警。</p>
+</header><main><p>Timeout · 多久没收到新数据才告警</p><input type="radio" name="limit" id="t0"><label for="t0">5 s</label><input type="radio" name="limit" id="t1" checked><label for="t1">10 s</label><input type="radio" name="limit" id="t2"><label for="t2">15 s</label><section id="p0"><h2>3 / 7 个检查点告警</h2>
+<p>Alert checkpoints　+9s · +10s · +19s</p><article class="ACTIVE">
+<b>+0s</b><div><strong>#1 committed, reply lost</strong><small>第 1 条已保存，回执丢失</small></div>
+<div>1 / 3<small>Stored · 收到</small></div>
+<div>0 s<small>Idle · 未新增</small></div>
+<div><strong>ACTIVE</strong><small>未超时</small></div></article><article class="STALLED">
+<b>+9s</b><div><strong>No new event</strong><small>没有新数据</small></div>
+<div>1 / 3<small>Stored · 收到</small></div>
+<div>9 s<small>Idle · 未新增</small></div>
+<div><strong>STALLED</strong><small>进度停滞</small></div></article><article class="STALLED">
+<b>+10s</b><div><strong>#1 retry · HTTP 200</strong><small>重发第 1 条，收到成功回执</small></div>
+<div>1 / 3<small>Stored · 收到</small></div>
+<div>10 s<small>Idle · 未新增</small></div>
+<div><strong>STALLED</strong><small>进度停滞</small></div></article><article class="ACTIVE">
+<b>+13s</b><div><strong>#3 arrives before #2</strong><small>第 3 条先到，仍缺第 2 条</small></div>
+<div>2 / 3<small>Stored · 收到</small></div>
+<div>0 s<small>Idle · 未新增</small></div>
+<div><strong>ACTIVE</strong><small>未超时</small></div></article><article class="STALLED">
+<b>+19s</b><div><strong>Waiting for #2</strong><small>等待第 2 条补传</small></div>
+<div>2 / 3<small>Stored · 收到</small></div>
+<div>6 s<small>Idle · 未新增</small></div>
+<div><strong>STALLED</strong><small>进度停滞</small></div></article><article class="COMPLETE">
+<b>+20s</b><div><strong>#2 fills the gap</strong><small>第 2 条补到，录制收齐</small></div>
+<div>3 / 3<small>Stored · 收到</small></div>
+<div>0 s<small>Idle · 未新增</small></div>
+<div><strong>COMPLETE</strong><small>已收齐</small></div></article><article class="COMPLETE">
+<b>+60s</b><div><strong>No further upload needed</strong><small>收齐后无需继续上传</small></div>
+<div>3 / 3<small>Stored · 收到</small></div>
+<div>40 s<small>Idle · 未新增</small></div>
+<div><strong>COMPLETE</strong><small>已收齐</small></div></article></section><section id="p1"><h2>1 / 7 个检查点告警</h2>
+<p>Alert checkpoints　+10s</p><article class="ACTIVE">
+<b>+0s</b><div><strong>#1 committed, reply lost</strong><small>第 1 条已保存，回执丢失</small></div>
+<div>1 / 3<small>Stored · 收到</small></div>
+<div>0 s<small>Idle · 未新增</small></div>
+<div><strong>ACTIVE</strong><small>未超时</small></div></article><article class="ACTIVE">
+<b>+9s</b><div><strong>No new event</strong><small>没有新数据</small></div>
+<div>1 / 3<small>Stored · 收到</small></div>
+<div>9 s<small>Idle · 未新增</small></div>
+<div><strong>ACTIVE</strong><small>未超时</small></div></article><article class="STALLED">
+<b>+10s</b><div><strong>#1 retry · HTTP 200</strong><small>重发第 1 条，收到成功回执</small></div>
+<div>1 / 3<small>Stored · 收到</small></div>
+<div>10 s<small>Idle · 未新增</small></div>
+<div><strong>STALLED</strong><small>进度停滞</small></div></article><article class="ACTIVE">
+<b>+13s</b><div><strong>#3 arrives before #2</strong><small>第 3 条先到，仍缺第 2 条</small></div>
+<div>2 / 3<small>Stored · 收到</small></div>
+<div>0 s<small>Idle · 未新增</small></div>
+<div><strong>ACTIVE</strong><small>未超时</small></div></article><article class="ACTIVE">
+<b>+19s</b><div><strong>Waiting for #2</strong><small>等待第 2 条补传</small></div>
+<div>2 / 3<small>Stored · 收到</small></div>
+<div>6 s<small>Idle · 未新增</small></div>
+<div><strong>ACTIVE</strong><small>未超时</small></div></article><article class="COMPLETE">
+<b>+20s</b><div><strong>#2 fills the gap</strong><small>第 2 条补到，录制收齐</small></div>
+<div>3 / 3<small>Stored · 收到</small></div>
+<div>0 s<small>Idle · 未新增</small></div>
+<div><strong>COMPLETE</strong><small>已收齐</small></div></article><article class="COMPLETE">
+<b>+60s</b><div><strong>No further upload needed</strong><small>收齐后无需继续上传</small></div>
+<div>3 / 3<small>Stored · 收到</small></div>
+<div>40 s<small>Idle · 未新增</small></div>
+<div><strong>COMPLETE</strong><small>已收齐</small></div></article></section><section id="p2"><h2>0 / 7 个检查点告警</h2>
+<p>Alert checkpoints　None · 无</p><article class="ACTIVE">
+<b>+0s</b><div><strong>#1 committed, reply lost</strong><small>第 1 条已保存，回执丢失</small></div>
+<div>1 / 3<small>Stored · 收到</small></div>
+<div>0 s<small>Idle · 未新增</small></div>
+<div><strong>ACTIVE</strong><small>未超时</small></div></article><article class="ACTIVE">
+<b>+9s</b><div><strong>No new event</strong><small>没有新数据</small></div>
+<div>1 / 3<small>Stored · 收到</small></div>
+<div>9 s<small>Idle · 未新增</small></div>
+<div><strong>ACTIVE</strong><small>未超时</small></div></article><article class="ACTIVE">
+<b>+10s</b><div><strong>#1 retry · HTTP 200</strong><small>重发第 1 条，收到成功回执</small></div>
+<div>1 / 3<small>Stored · 收到</small></div>
+<div>10 s<small>Idle · 未新增</small></div>
+<div><strong>ACTIVE</strong><small>未超时</small></div></article><article class="ACTIVE">
+<b>+13s</b><div><strong>#3 arrives before #2</strong><small>第 3 条先到，仍缺第 2 条</small></div>
+<div>2 / 3<small>Stored · 收到</small></div>
+<div>0 s<small>Idle · 未新增</small></div>
+<div><strong>ACTIVE</strong><small>未超时</small></div></article><article class="ACTIVE">
+<b>+19s</b><div><strong>Waiting for #2</strong><small>等待第 2 条补传</small></div>
+<div>2 / 3<small>Stored · 收到</small></div>
+<div>6 s<small>Idle · 未新增</small></div>
+<div><strong>ACTIVE</strong><small>未超时</small></div></article><article class="COMPLETE">
+<b>+20s</b><div><strong>#2 fills the gap</strong><small>第 2 条补到，录制收齐</small></div>
+<div>3 / 3<small>Stored · 收到</small></div>
+<div>0 s<small>Idle · 未新增</small></div>
+<div><strong>COMPLETE</strong><small>已收齐</small></div></article><article class="COMPLETE">
+<b>+60s</b><div><strong>No further upload needed</strong><small>收齐后无需继续上传</small></div>
+<div>3 / 3<small>Stored · 收到</small></div>
+<div>40 s<small>Idle · 未新增</small></div>
+<div><strong>COMPLETE</strong><small>已收齐</small></div></article></section>
+</main><footer>Counts refer to sampled checkpoints, not separate incidents. 同一次停滞可能在多个检查点出现。
+这项检查只能发现没有新记录，无法确定设备是否断网。<br>
+AI-assisted · Synthetic motion &amp; clock · Local HTTP + SQLite · 本地回放，无外部通知。</footer></html>

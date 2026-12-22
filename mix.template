@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Motion Relay · Walking mix / 走路占比实验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#112e37;background:#edf1ec;font:16px/1.55 system-ui,sans-serif}
+main{width:min(910px,94%);margin:24px auto}header,article,aside{padding:clamp(16px,4vw,34px);border-radius:20px;margin:12px 0;background:white}
+header{background:#123440;color:#fff}header small{color:#bcf390;letter-spacing:.14em;font-weight:700}
+h1{font-size:clamp(23px,4vw,38px);margin:8px 0}p{margin:.5em 0}label,summary{font-weight:700}
+output{font-size:1.4em;color:#00695a;font-weight:750}input{width:100%;accent-color:#00695a;cursor:pointer;margin:14px 0}
+button{cursor:pointer;font:inherit;font-size:14px;background:white;color:#113846;border:1px solid #829697;border-radius:22px;margin:3px 2px;padding:6px 14px}
+button[aria-pressed=true]{color:white;background:#173e4d}button:focus-visible,input:focus-visible{outline:3px solid #cc6b17}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:7px;margin-top:18px}
+section div{background:#ecf5ef;border-radius:10px;padding:12px}section div:last-child{background:#fff1de}
+b{display:block;font-size:clamp(22px,4vw,31px);font-variant-numeric:tabular-nums}
+#verdict{font-weight:bold}svg{display:block;width:100%;max-width:730px;margin:auto}text{font-size:17px;fill:#213d46}
+summary{cursor:pointer}footer,aside{color:#40565e;font-size:14px}footer{padding:6px 12px}
+</style></head><body><main>
+<header><small>MOTION RELAY　/　MODEL EVALUATION</small>
+<h1>走路越多，神经网络还占优吗？</h1>
+<p lang="en">When does the simpler classifier win?</p>
+原始测试中，神经网络答对 578 段，比用步频等特征的最近中心模型多 26 段。但只看 100 段走路，神经网络答对 76 段，对照模型答对 79 段。</header>
+<article>
+<label for="walk">走路片段占比 · Walking share　</label><output for="walk" id="share">80%</output>
+<input id="walk" type="range" min="0" max="100" step="any" aria-describedby="hint" value="80">
+<div id="choices">
+<button data-w="raw">原始测试 · Observed</button>
+<button data-w="61">61%</button><button data-w="62">62%</button><button data-w="80" aria-pressed="true">80%</button>
+</div>
+<section aria-live="polite">
+<div>对照模型 · Centroid<b id="base">$base%</b></div>
+<div>神经网络 · Neural<b id="net">$net%</b></div>
+<div>相差百分点 · Δ pp<b id="diff">$diff</b></div></section>
+<p id="verdict">模拟估算 · 对照模型领先 / Centroid leads</p>
+<svg viewBox="0 0 590 237" role="img" aria-label="横轴为走路占比，纵轴为神经网络准确率减去对照模型准确率的百分点。两者在约 $tie% 时持平。">
+<rect x="48" y="18" width="500" height="110" fill="#edf7ed"/><rect x="48" y="128" width="500" height="70" fill="#fff5e8"/>
+<g text-anchor="end"><text x="41" y="54">+4</text><text x="41" y="134">0</text><text x="41" y="193">−3</text></g>
+<path d="M48 128H548" stroke="#526671"/><path d="M$cut 20V198" stroke="#546c70" stroke-dasharray="4 5"/>
+<path d="M48 $first L548 $last" stroke="#0b756c" stroke-width="4" fill="none"/>
+<text x="364" y="46">≈ $tie% 持平 · Tie</text>
+<text x="48" y="224">0%</text><text x="298" y="224" text-anchor="middle">走路占比 · Walking share</text><text x="548" y="224" text-anchor="end">100%</text>
+<circle id="dot" cx="448" cy="$initial" r="8" fill="#bf480e" stroke="white" stroke-width="3"/>
+</svg>
+<p id="hint" lang="en">Move the slider to change the share of walking clips. At 80%, the network trails by 1.44 percentage points.</p>
+<p>试试 61% 和 62%。领先方会换，差距却不到 0.05 个百分点。这个交点只描述计算结果，不能用来决定何时切换模型。</p>
+<noscript>开启 JavaScript 可拖动滑块。当前展示 80% 的模拟结果。</noscript>
+</article>
+<aside><details open><summary>怎么算的？ · Method &amp; limits</summary>
+<p>原始测试取自 UCI 手腕动作数据，16 人、7 类动作、705 个已切分片段。走路占 100/705。模拟只改真实类别的占比，假设其余六类保持原比例，每类识别表现不变。每段只预测一次，未加入人工复核。</p>
+<p lang="en">Observed results use published counts from held-out participants. For walking share w, estimated network accuracy is w × 76/100 + (1 − w) × 502/605. The centroid uses 79/100 and 473/605. A negative difference favors the centroid. The crossing is descriptive. No new cohort, device benchmark or statistical significance test.</p>
+</details></aside>
+<footer>AI-assisted · UCI Dataset for ADL Recognition with Wrist-worn Accelerometer, Bruno et al. (2012) · Motion Relay / neural.json · 仅用汇总计数，未重新训练或进行医疗验证。</footer>
+</main><script>
+"use strict";
+const grid=$grid, observed=$observed;
+const el=id=>document.getElementById(id);
+const slider=el("walk"), buttons=document.querySelectorAll("[data-w]");
+function draw(key){
+  const raw=key==="raw", w=raw?10000/705:Math.round(Number(key));
+  const [a,b,d]=raw?observed:grid[w];
+  slider.value=String(w);
+  el("share").textContent=(raw?w.toFixed(2):w)+"%";
+  slider.setAttribute("aria-valuetext",el("share").textContent);
+  el("base").textContent=a.toFixed(2)+"%";
+  el("net").textContent=b.toFixed(2)+"%";
+  el("diff").textContent=(d>0?"+":"")+d.toFixed(2);
+  el("verdict").textContent=(raw?"原始测试 · Observed · ":"模拟估算 · Projected · ")+(d>0?"神经网络领先 / Neural leads":d<0?"对照模型领先 / Centroid leads":"持平 / Tie");
+  el("dot").setAttribute("cx",48+5*w);
+  el("dot").setAttribute("cy",128-20*d);
+  buttons.forEach(btn=>btn.setAttribute("aria-pressed",String(btn.dataset.w===String(key))));
+}
+buttons.forEach(btn=>btn.addEventListener("click",()=>draw(btn.dataset.w)));
+slider.addEventListener("input",()=>draw(Math.round(Number(slider.value))));
+draw(80);
+</script></body></html>

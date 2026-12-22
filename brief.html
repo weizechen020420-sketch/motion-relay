@@ -1,0 +1,35 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Motion Relay · 两次凌晨 1 点半，交班别漏单</title>
+<style>
+body{font:16px/1.55 system-ui,sans-serif;color:#162c37;background:#eff4f5;margin:auto;max-width:850px;padding:4vw}
+header,article{padding:clamp(14px,4vw,30px);border-radius:14px;margin-bottom:18px;background:white}
+header{background:#10384a;color:white}h1,h2,h3,p{margin:.4em 0}h1{font-size:clamp(22px,4vw,34px)}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(144px,100%),1fr));gap:6px;margin:18px 0}
+section div{background:#e7f4ef;padding:12px;border-radius:8px}section div:last-child{background:#ffeacd}
+strong,small{display:block}strong{font-size:28px}small{color:#465f70;overflow-wrap:anywhere}
+summary{cursor:pointer;padding:6px 0;font-weight:600}ul{padding:0;list-style:none;margin:0 0 12px}
+li{border-top:1px solid #d8e3e7;padding:10px 0}li b{color:#086354;display:block}
+@media print{article{break-inside:avoid}}
+</style><header>MOTION RELAY / SHIFT HANDOFF<h1>两次凌晨 1 点半，交班别漏单</h1>Synthetic replay · 模拟数据和时钟，真实本地 SQLite。纽约回拨一小时，香港从 13:30 到 14:30。B02 在第一次交班时触发，第二班接手，第三班才解除。</header>
+<p>Times show the last recorded transition for each entry. An alert can clear before all data arrives.<br>
+每条记录标注的是状态变化时间。告警解除时，数据可能还没收齐。交班时刻的变化只计入上一班。</p>
+<article><h2>01 · 第一次 01:30 交班</h2>
+<p>After · 起点不含<small>UTC 2026-11-01 04:30:00+00:00 · America/New_York 2026-11-01 00:30:00-04:00 · Asia/Hong_Kong 2026-11-01 12:30:00+08:00</small></p>
+<p>Through · 截止含<small>UTC 2026-11-01 05:30:00+00:00 · America/New_York 2026-11-01 01:30:00-04:00 · Asia/Hong_Kong 2026-11-01 13:30:00+08:00</small></p>
+<section><div><strong>0</strong>Carry in 接入</div><div><strong>2</strong>New 新增</div><div><strong>0</strong>Cleared 解除</div><div><strong>2</strong>Carry out 待交接</div></section>
+<h3>Next shift · 待跟进</h3><ul><li><b>A01 #1 · SILENT</b> Check the first upload and schedule. 核对首条上传和计划时间。<small>UTC 2026-11-01 05:28:00+00:00 · America/New_York 2026-11-01 01:28:00-04:00 · Asia/Hong_Kong 2026-11-01 13:28:00+08:00</small></li><li><b>B02 #1 · SILENT</b> Check the first upload and schedule. 核对首条上传和计划时间。<small>UTC 2026-11-01 05:30:00+00:00 · America/New_York 2026-11-01 01:30:00-04:00 · Asia/Hong_Kong 2026-11-01 13:30:00+08:00</small></li></ul>
+<details><summary>Carry in · 上班次留下的记录</summary><ul><li>None recorded · 无记录</li></ul></details>
+<details open><summary>Changes · 本班次变化</summary><ul><li><b>A01 #1 · SILENT</b> OPEN · 新发现<small>UTC 2026-11-01 05:28:00+00:00 · America/New_York 2026-11-01 01:28:00-04:00 · Asia/Hong_Kong 2026-11-01 13:28:00+08:00</small></li><li><b>B02 #1 · SILENT</b> OPEN · 新发现<small>UTC 2026-11-01 05:30:00+00:00 · America/New_York 2026-11-01 01:30:00-04:00 · Asia/Hong_Kong 2026-11-01 13:30:00+08:00</small></li></ul></details></article><article><h2>02 · 第二次 01:30 交班</h2>
+<p>After · 起点不含<small>UTC 2026-11-01 05:30:00+00:00 · America/New_York 2026-11-01 01:30:00-04:00 · Asia/Hong_Kong 2026-11-01 13:30:00+08:00</small></p>
+<p>Through · 截止含<small>UTC 2026-11-01 06:30:00+00:00 · America/New_York 2026-11-01 01:30:00-05:00 · Asia/Hong_Kong 2026-11-01 14:30:00+08:00</small></p>
+<section><div><strong>2</strong>Carry in 接入</div><div><strong>0</strong>New 新增</div><div><strong>1</strong>Cleared 解除</div><div><strong>1</strong>Carry out 待交接</div></section>
+<h3>Next shift · 待跟进</h3><ul><li><b>B02 #1 · SILENT</b> Check the first upload and schedule. 核对首条上传和计划时间。<small>UTC 2026-11-01 05:30:00+00:00 · America/New_York 2026-11-01 01:30:00-04:00 · Asia/Hong_Kong 2026-11-01 13:30:00+08:00</small></li></ul>
+<details><summary>Carry in · 上班次留下的记录</summary><ul><li><b>A01 #1 · SILENT</b> OPEN · 新发现<small>UTC 2026-11-01 05:28:00+00:00 · America/New_York 2026-11-01 01:28:00-04:00 · Asia/Hong_Kong 2026-11-01 13:28:00+08:00</small></li><li><b>B02 #1 · SILENT</b> OPEN · 新发现<small>UTC 2026-11-01 05:30:00+00:00 · America/New_York 2026-11-01 01:30:00-04:00 · Asia/Hong_Kong 2026-11-01 13:30:00+08:00</small></li></ul></details>
+<details open><summary>Changes · 本班次变化</summary><ul><li><b>A01 #1 · ACTIVE</b> RECOVER · 告警解除<small>UTC 2026-11-01 05:34:00+00:00 · America/New_York 2026-11-01 01:34:00-04:00 · Asia/Hong_Kong 2026-11-01 13:34:00+08:00</small></li></ul></details></article><article><h2>03 · 下一班确认恢复</h2>
+<p>After · 起点不含<small>UTC 2026-11-01 06:30:00+00:00 · America/New_York 2026-11-01 01:30:00-05:00 · Asia/Hong_Kong 2026-11-01 14:30:00+08:00</small></p>
+<p>Through · 截止含<small>UTC 2026-11-01 07:30:00+00:00 · America/New_York 2026-11-01 02:30:00-05:00 · Asia/Hong_Kong 2026-11-01 15:30:00+08:00</small></p>
+<section><div><strong>1</strong>Carry in 接入</div><div><strong>0</strong>New 新增</div><div><strong>1</strong>Cleared 解除</div><div><strong>0</strong>Carry out 待交接</div></section>
+<h3>Next shift · 待跟进</h3><ul><li>None recorded · 无记录</li></ul>
+<details><summary>Carry in · 上班次留下的记录</summary><ul><li><b>B02 #1 · SILENT</b> OPEN · 新发现<small>UTC 2026-11-01 05:30:00+00:00 · America/New_York 2026-11-01 01:30:00-04:00 · Asia/Hong_Kong 2026-11-01 13:30:00+08:00</small></li></ul></details>
+<details open><summary>Changes · 本班次变化</summary><ul><li><b>B02 #1 · ACTIVE</b> RECOVER · 告警解除<small>UTC 2026-11-01 06:31:00+00:00 · America/New_York 2026-11-01 01:31:00-05:00 · Asia/Hong_Kong 2026-11-01 14:31:00+08:00</small></li></ul></details></article>
+<footer>AI-assisted · Journal observations only. Gaps can hide incidents. 仅依据已有检查记录，未持续监控，也不发送通知。</footer></html>

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Motion Relay · Review capacity / 人工复核预算</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf1f2;color:#173240;font:16px/1.55 system-ui,sans-serif}
+main{width:min(960px,94%);margin:22px auto}header,section,details{padding:clamp(15px,3vw,28px);margin:14px 0;background:white;border-radius:16px}
+header{background:#143544;color:white}header small{color:#aef0c6;letter-spacing:.15em;font-weight:700}
+h1{font-size:clamp(23px,4vw,36px);margin:8px 0}p{margin:.5em 0}h2{font-size:20px;margin:0 0 6px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:14px}
+label{font-weight:650}label small{display:block;font-weight:400;color:#4e6373}
+input,button{font:inherit;border:1px solid #87a0a6;border-radius:9px;padding:8px}
+input{display:block;width:100%;margin:6px 0;font-size:21px;color:#10384a}
+button{color:#183948;background:#f3f7f8;cursor:pointer;margin:6px 2px}button:hover{background:#dbefe9}
+:focus-visible{outline:3px solid #e39039;outline-offset:2px}
+article{background:#fff0db;padding:16px;border-radius:10px;margin-top:12px}
+article[data-fit=yes],tr[data-fit=yes]{background:#d9f4e6;color:#0b533c}
+strong{display:block;font-size:20px}summary{cursor:pointer;font-weight:650}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:8px;border-bottom:1px solid #d0dde1;text-align:right}
+th:first-child,td:first-child,td:last-child,th:last-child{text-align:left}th{background:#eef3f4}
+footer,details{font-size:14px;color:#41596a}footer{padding:0 14px}
+</style></head><body><main>
+<header><small>MOTION RELAY　/　EDGE AI</small>
+<h1>这批动作，人工能复核得过来吗？</h1>
+<p lang="en">Can the review team handle the batch?</p>
+705 段已知动作，134 段模型没学过的动作。比较 12 种设置，在三个上限内保留尽可能多的正确自动判断。</header>
+<section><form id="limits">
+<label>复核名额 <small>Review slots · 0–839</small><input id="slots" type="number" min="0" max="839" required value="424"></label>
+<label>已知动作最多错判 <small>Wrong known labels · 0–705</small><input id="wrong" type="number" min="0" max="705" required value="66"></label>
+<label>陌生动作最多误收 <small>False accepts · 0–134</small><input id="false" type="number" min="0" max="134" required value="18"></label>
+</form>
+<button data-set="424,66,18">差一名额 · 424</button>
+<button data-set="425,66,18">增加一个名额 · 425</button>
+<button data-set="425,66,21">放宽误收 · 21</button>
+<button data-set="839,66,3">严控误收 · 3</button>
+<article id="answer" aria-live="polite"><strong id="title">还差 1 个复核名额</strong><div id="note">满足两项误判上限至少需要复核 425 段。</div></article>
+<noscript>启用 JavaScript 可修改名额和查看全部设置。</noscript>
+<p>误收是把没学过的动作硬认成已知动作。送去复核只代表需要人看，最终能否判对仍然未知。</p>
+</section>
+<section><h2>逐项核对 · Compare all settings</h2>
+<p>普通规则看前两名的差距。加检还要求样本足够接近动作中心。超限列会列出每一项多出的数量。</p>
+<div class="scroll" role="region" aria-label="12 种方案对照" tabindex="0">
+<table><thead><tr><th>规则 / Rule</th><th>门槛<br>Margin</th><th>正确<br>Correct</th><th>错判<br>Wrong</th><th>误收<br>False</th><th>复核<br>Reviews</th><th>结果 / Excess</th></tr></thead><tbody id="results"></tbody></table>
+</div></section>
+<details open><summary>如何理解结果 · Method and limits</summary>
+<p>名额与上限都是模拟的，每段复核占一个名额。每行四项数字相加都是 839。只在已测试的设置中挑选，不会自动放宽上限。</p>
+<p lang="en">Set all three limits above. The planner maximizes correct automatic decisions among the tested policies that fit. Margin compares the nearest two classes. Guarded adds an absolute distance check. Each deferral takes one slot. The unfamiliar clips come from only five participants. These replay counts cannot establish performance on future users or review turnaround.</p>
+</details>
+<footer>AI-assisted · UCI Dataset for ADL Recognition with Wrist-worn Accelerometer, Bruno et al. (2012) · Motion Relay / open_set.json · 公开汇总数据，未部署新模型，未经临床验证。</footer>
+</main><script>
+"use strict";
+const rows=$rows;
+const el=id=>document.getElementById(id), controls=["slots","wrong","false"].map(el);
+const rule=r=>r.rule==="guarded"?"加检 Guarded":"普通 Margin";
+function draw(){
+  const values=controls.map(c=>Number(c.value));
+  const answer=el("answer"), title=el("title"), note=el("note"), body=el("results");
+  body.replaceChildren();
+  answer.dataset.fit="no";
+  if(controls.some((c,i)=>!c.value.trim()||!Number.isInteger(values[i])||values[i]<0||values[i]>Number(c.max))){
+    title.textContent="请填写范围内的整数 · Check input";
+    note.textContent="";
+    return;
+  }
+  const [slots,wrong,limit]=values;
+  const eligible=rows.filter(r=>r.wrong<=wrong&&r.false_accept<=limit);
+  const minimum=Math.min(...eligible.map(r=>r.reviews));
+  const winner=eligible.filter(r=>r.reviews<=slots).sort((a,b)=>
+    b.correct-a.correct||a.reviews-b.reviews||a.false_accept-b.false_accept||a.wrong-b.wrong||
+    Number(a.rule==="guarded")-Number(b.rule==="guarded")||a.threshold-b.threshold)[0];
+  if(winner){
+    answer.dataset.fit="yes";
+    title.textContent="首选 · "+rule(winner)+" "+winner.threshold.toFixed(2);
+    note.textContent="自动判对 "+winner.correct+" 段，需复核 "+winner.reviews+" 段，剩余 "+(slots-winner.reviews)+" 个名额。 "+winner.correct+" correct, "+winner.reviews+" reviews.";
+  }else if(eligible.length){
+    title.textContent="还差 "+(minimum-slots)+" 个复核名额 · Short by "+(minimum-slots);
+    note.textContent="满足两项误判上限至少需要复核 "+minimum+" 段。 Minimum reviews: "+minimum+".";
+  }else{
+    title.textContent="增加名额也无解 · No eligible policy";
+    note.textContent="没有设置同时满足两项误判上限。 No tested setting meets both error caps.";
+  }
+  for(const r of rows){
+    const tr=document.createElement("tr"), reasons=[];
+    if(r.reviews>slots) reasons.push("复核 R+"+(r.reviews-slots));
+    if(r.wrong>wrong) reasons.push("错判 W+"+(r.wrong-wrong));
+    if(r.false_accept>limit) reasons.push("误收 F+"+(r.false_accept-limit));
+    const status=r===winner?"首选 Best":reasons.join(" · ")||"符合 Fits";
+    tr.dataset.fit=r===winner?"yes":"no";
+    for(const v of [rule(r),r.threshold.toFixed(2),r.correct,r.wrong,r.false_accept,r.reviews,status]){
+      const cell=document.createElement("td");
+      cell.textContent=String(v);
+      tr.append(cell);
+    }
+    body.append(tr);
+  }
+}
+el("limits").addEventListener("submit",event=>event.preventDefault());
+controls.forEach(c=>c.addEventListener("input",draw));
+document.querySelectorAll("[data-set]").forEach(btn=>btn.addEventListener("click",()=>{
+  btn.dataset.set.split(",").forEach((v,i)=>controls[i].value=v);
+  draw();
+}));
+draw();
+</script></body></html>

@@ -1,0 +1,397 @@
+{
+  "synthetic": true,
+  "event_decisions": [
+    201,
+    200,
+    201,
+    201
+  ],
+  "frames": [
+    {
+      "seconds": 0,
+      "action": "commit",
+      "checks": [
+        {
+          "observed": 1797757200,
+          "timeout": 5,
+          "alerts": [],
+          "sessions": [
+            {
+              "ref": "A01",
+              "status": "ACTIVE",
+              "count": 1,
+              "expected": 3,
+              "missing": 2,
+              "latest": 1797757200,
+              "idle": 0
+            }
+          ]
+        },
+        {
+          "observed": 1797757200,
+          "timeout": 10,
+          "alerts": [],
+          "sessions": [
+            {
+              "ref": "A01",
+              "status": "ACTIVE",
+              "count": 1,
+              "expected": 3,
+              "missing": 2,
+              "latest": 1797757200,
+              "idle": 0
+            }
+          ]
+        },
+        {
+          "observed": 1797757200,
+          "timeout": 15,
+          "alerts": [],
+          "sessions": [
+            {
+              "ref": "A01",
+              "status": "ACTIVE",
+              "count": 1,
+              "expected": 3,
+              "missing": 2,
+              "latest": 1797757200,
+              "idle": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seconds": 9,
+      "action": "quiet",
+      "checks": [
+        {
+          "observed": 1797757209,
+          "timeout": 5,
+          "alerts": [
+            "A01"
+          ],
+          "sessions": [
+            {
+              "ref": "A01",
+              "status": "STALLED",
+              "count": 1,
+              "expected": 3,
+              "missing": 2,
+              "latest": 1797757200,
+              "idle": 9
+            }
+          ]
+        },
+        {
+          "observed": 1797757209,
+          "timeout": 10,
+          "alerts": [],
+          "sessions": [
+            {
+              "ref": "A01",
+              "status": "ACTIVE",
+              "count": 1,
+              "expected": 3,
+              "missing": 2,
+              "latest": 1797757200,
+              "idle": 9
+            }
+          ]
+        },
+        {
+          "observed": 1797757209,
+          "timeout": 15,
+          "alerts": [],
+          "sessions": [
+            {
+              "ref": "A01",
+              "status": "ACTIVE",
+              "count": 1,
+              "expected": 3,
+              "missing": 2,
+              "latest": 1797757200,
+              "idle": 9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seconds": 10,
+      "action": "retry",
+      "checks": [
+        {
+          "observed": 1797757210,
+          "timeout": 5,
+          "alerts": [
+            "A01"
+          ],
+          "sessions": [
+            {
+              "ref": "A01",
+              "status": "STALLED",
+              "count": 1,
+              "expected": 3,
+              "missing": 2,
+              "latest": 1797757200,
+              "idle": 10
+            }
+          ]
+        },
+        {
+          "observed": 1797757210,
+          "timeout": 10,
+          "alerts": [
+            "A01"
+          ],
+          "sessions": [
+            {
+              "ref": "A01",
+              "status": "STALLED",
+              "count": 1,
+              "expected": 3,
+              "missing": 2,
+              "latest": 1797757200,
+              "idle": 10
+            }
+          ]
+        },
+        {
+          "observed": 1797757210,
+          "timeout": 15,
+          "alerts": [],
+          "sessions": [
+            {
+              "ref": "A01",
+              "status": "ACTIVE",
+              "count": 1,
+              "expected": 3,
+              "missing": 2,
+              "latest": 1797757200,
+              "idle": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seconds": 13,
+      "action": "third",
+      "checks": [
+        {
+          "observed": 1797757213,
+          "timeout": 5,
+          "alerts": [],
+          "sessions": [
+            {
+              "ref": "A01",
+              "status": "ACTIVE",
+              "count": 2,
+              "expected": 3,
+              "missing": 1,
+              "latest": 1797757213,
+              "idle": 0
+            }
+          ]
+        },
+        {
+          "observed": 1797757213,
+          "timeout": 10,
+          "alerts": [],
+          "sessions": [
+            {
+              "ref": "A01",
+              "status": "ACTIVE",
+              "count": 2,
+              "expected": 3,
+              "missing": 1,
+              "latest": 1797757213,
+              "idle": 0
+            }
+          ]
+        },
+        {
+          "observed": 1797757213,
+          "timeout": 15,
+          "alerts": [],
+          "sessions": [
+            {
+              "ref": "A01",
+              "status": "ACTIVE",
+              "count": 2,
+              "expected": 3,
+              "missing": 1,
+              "latest": 1797757213,
+              "idle": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seconds": 19,
+      "action": "gap",
+      "checks": [
+        {
+          "observed": 1797757219,
+          "timeout": 5,
+          "alerts": [
+            "A01"
+          ],
+          "sessions": [
+            {
+              "ref": "A01",
+              "status": "STALLED",
+              "count": 2,
+              "expected": 3,
+              "missing": 1,
+              "latest": 1797757213,
+              "idle": 6
+            }
+          ]
+        },
+        {
+          "observed": 1797757219,
+          "timeout": 10,
+          "alerts": [],
+          "sessions": [
+            {
+              "ref": "A01",
+              "status": "ACTIVE",
+              "count": 2,
+              "expected": 3,
+              "missing": 1,
+              "latest": 1797757213,
+              "idle": 6
+            }
+          ]
+        },
+        {
+          "observed": 1797757219,
+          "timeout": 15,
+          "alerts": [],
+          "sessions": [
+            {
+              "ref": "A01",
+              "status": "ACTIVE",
+              "count": 2,
+              "expected": 3,
+              "missing": 1,
+              "latest": 1797757213,
+              "idle": 6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seconds": 20,
+      "action": "second",
+      "checks": [
+        {
+          "observed": 1797757220,
+          "timeout": 5,
+          "alerts": [],
+          "sessions": [
+            {
+              "ref": "A01",
+              "status": "COMPLETE",
+              "count": 3,
+              "expected": 3,
+              "missing": 0,
+              "latest": 1797757220,
+              "idle": 0
+            }
+          ]
+        },
+        {
+          "observed": 1797757220,
+          "timeout": 10,
+          "alerts": [],
+          "sessions": [
+            {
+              "ref": "A01",
+              "status": "COMPLETE",
+              "count": 3,
+              "expected": 3,
+              "missing": 0,
+              "latest": 1797757220,
+              "idle": 0
+            }
+          ]
+        },
+        {
+          "observed": 1797757220,
+          "timeout": 15,
+          "alerts": [],
+          "sessions": [
+            {
+              "ref": "A01",
+              "status": "COMPLETE",
+              "count": 3,
+              "expected": 3,
+              "missing": 0,
+              "latest": 1797757220,
+              "idle": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seconds": 60,
+      "action": "closed",
+      "checks": [
+        {
+          "observed": 1797757260,
+          "timeout": 5,
+          "alerts": [],
+          "sessions": [
+            {
+              "ref": "A01",
+              "status": "COMPLETE",
+              "count": 3,
+              "expected": 3,
+              "missing": 0,
+              "latest": 1797757220,
+              "idle": 40
+            }
+          ]
+        },
+        {
+          "observed": 1797757260,
+          "timeout": 10,
+          "alerts": [],
+          "sessions": [
+            {
+              "ref": "A01",
+              "status": "COMPLETE",
+              "count": 3,
+              "expected": 3,
+              "missing": 0,
+              "latest": 1797757220,
+              "idle": 40
+            }
+          ]
+        },
+        {
+          "observed": 1797757260,
+          "timeout": 15,
+          "alerts": [],
+          "sessions": [
+            {
+              "ref": "A01",
+              "status": "COMPLETE",
+              "count": 3,
+              "expected": 3,
+              "missing": 0,
+              "latest": 1797757220,
+              "idle": 40
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

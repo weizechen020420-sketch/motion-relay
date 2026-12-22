@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Motion Relay · Four decisions / 四个工程决策</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#edf2ef;color:#142f36;font:16px/1.55 system-ui,sans-serif}
+#zh{position:absolute;opacity:0}
+#zh:not(:checked)~main [lang="zh-CN"],#zh:checked~main [lang="en"]{display:none}
+#zh:focus-visible+label,a:focus-visible,summary:focus-visible,.scroll:focus-visible{outline:3px solid #ee8933;outline-offset:3px}
+#zh+label{position:absolute;top:24px;right:max(5%,calc(50% - 435px));background:#f3fff4;color:#102e35;border:1px solid #c7d8d4;border-radius:26px;font-size:14px;padding:7px 15px;cursor:pointer}
+#zh:checked+label{background:#adf1c1}
+header{background:#102e35;color:white;padding:30px 0 34px}
+.wrap,article,footer{width:min(90%,870px);margin:auto}
+.brand,.tag{font-weight:750;text-transform:uppercase;letter-spacing:.1em;font-size:13px}
+.brand{color:#adf1c1}h1{font-size:clamp(28px,5vw,46px);line-height:1.13;letter-spacing:-.025em;max-width:740px;margin:36px 0 15px}
+h2{font-size:clamp(22px,3vw,29px);line-height:1.25;margin:8px 0 12px}
+header p{color:#d4e5e3;max-width:700px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:23px}
+nav a{font-size:14px;padding:8px 13px;text-decoration:none;color:#eafff3;border:1px solid #658485;border-radius:10px}
+nav a:hover{background:#23555b}
+article{border:1px solid #d8e4e0;background:white;border-radius:17px;padding:clamp(14px,3vw,28px);margin-top:18px;scroll-margin-top:12px}
+article:target{border-color:#16816c}
+.tag,summary{color:#066550}p{margin:8px 0 16px}
+.scroll{overflow-x:auto}table{font-variant-numeric:tabular-nums;border-collapse:collapse;width:100%;text-align:right;font-size:15px}
+td,th{padding:10px 8px;border-bottom:1px solid #dce9e4}
+th:first-child{text-align:left}thead th{font-size:13px;color:#486260}
+tbody tr:last-child{background:#e9f7ef}td{font-weight:680}
+details{background:#f5f7f8;margin:14px 0 11px;padding:12px 14px;border-radius:10px}
+summary{cursor:pointer;font-weight:670}details p{margin-bottom:0}
+footer,small{color:#465f62;font-size:13px;overflow-wrap:anywhere}footer{padding:22px 0 48px}footer a{color:#075946}
+@media(max-width:540px){td,th{padding:8px 4px;font-size:13px}thead th{font-size:12px}label{top:21px}.brand{font-size:12px}nav a{flex:1 1 44%;padding:6px;font-size:13px}}
+@media print{body,header,header p,.brand{color:black;background:white}nav,label,#zh{display:none}article{break-inside:avoid}.wrap,article,footer{width:100%}}
+fieldset{border:0;margin:20px 0 12px;min-width:0;padding:0}
+legend{font-weight:700;margin-bottom:10px;padding:0}
+fieldset input{position:absolute;opacity:0;width:1px;height:1px}
+fieldset label{display:inline-block;text-align:center;width:23%;margin-right:2%;padding:10px 0;border:1px solid #87aaa3;border-radius:8px;cursor:pointer;font-weight:650}
+fieldset input:checked+label{background:#115549;color:white}
+fieldset input:focus-visible+label{outline:3px solid #ee8933;outline-offset:2px}
+.outcome{display:none;border-left:4px solid #d57a29;padding:10px 14px;margin:14px 0;background:#fff5e6}
+.outcome strong{font-size:20px}.outcome p{margin-bottom:0}
+#p134{background:#edf9f2;border-color:#16816c}
+#n133:checked~div #p133,#n134:checked~div #p134,#n135:checked~div #p135,#n604:checked~div #p604{display:block}
+@media print{fieldset input:not(:checked)+label{display:none}fieldset input:checked+label{display:block;color:black;background:white}}
+.advance{background:#eff4fa;padding:16px;border-radius:12px;margin:16px 0;scroll-margin-top:12px}
+.advance h3{margin:0;font-size:20px;line-height:1.35}
+#freeze{width:20px;height:20px;margin:0 9px 0 0;vertical-align:middle;accent-color:#095646}
+#freeze+label{cursor:pointer;font-weight:650;vertical-align:middle}
+#decision{margin-top:14px;background:white;padding:13px;border-radius:9px}
+#decision strong{color:#075949;font-size:18px}#decision .fixed strong{color:#9b4310}
+#decision p{margin-bottom:0}
+#freeze:not(:checked)~#decision .fixed,#freeze:checked~#decision .free{display:none}
+@media print{#freeze,#freeze+label{display:none}}
+</style></head>
+<body><input type="checkbox" id="zh" aria-label="显示中文 / Show Chinese"><label for="zh">EN / 中文</label>
+<main><header><div class="wrap">
+<div class="brand">Motion Relay</div>
+<h1><span lang="en">From wrist motion to a reliable record</span><span lang="zh-CN">从手腕动作到可靠的数据记录</span></h1>
+<p><span lang="en">Which model should run? Can reviewers keep up? What happens after a lost reply? Explore four separate experiments and open each decision to check the reasoning.</span><span lang="zh-CN">选哪个模型？人工复核得过来吗？没收到回执怎么办？四组独立实验，点开每个表格下的问题，看看结果如何影响决策。</span></p>
+<nav><a href="#mix">01　<span lang="en">Model choice</span><span lang="zh-CN">模型选择</span></a><a href="#capacity">02　<span lang="en">Review limits</span><span lang="zh-CN">复核名额</span></a><a href="#wire">03　<span lang="en">Delivery</span><span lang="zh-CN">断网补发</span></a><a href="#incidents">04　<span lang="en">Handoff</span><span lang="zh-CN">故障交接</span></a></nav></div></header>
+<article id="mix" tabindex="-1">
+<div class="tag">01　<span lang="en">Model choice</span><span lang="zh-CN">模型选择</span></div>
+<h2 id="q1"><span lang="en">Does the neural network always win?</span><span lang="zh-CN">神经网络总是更准吗？</span></h2>
+<p><span lang="en">On 705 clips, the network got 26 more right. On the 100 walking clips alone it got three fewer right. Change only how often walking occurs.</span><span lang="zh-CN">705 段动作里，神经网络多答对 26 段。单看 100 段走路，它反而少答对 3 段。现在只改变走路的占比。</span></p>
+<div class="scroll" tabindex="0" role="region" aria-labelledby="q1">
+<table aria-labelledby="q1"><thead><tr><th scope="col"><span lang="en">Clip mix</span><span lang="zh-CN">片段构成</span></th><th scope="col"><span lang="en">Centroid</span><span lang="zh-CN">最近中心模型</span></th><th scope="col"><span lang="en">Network</span><span lang="zh-CN">神经网络</span></th><th scope="col"><span lang="en">Gap (pp)</span><span lang="zh-CN">相差百分点</span></th></tr></thead><tbody><tr><th scope="row"><span lang="en">Observed</span><span lang="zh-CN">原始测试</span></th><td>78.30%</td><td>81.99%</td><td>+3.69</td></tr><tr><th scope="row"><span lang="en">80% walking</span><span lang="zh-CN">模拟走路占 80%</span></th><td>78.84%</td><td>77.40%</td><td>-1.44</td></tr></tbody></table></div>
+<details><summary><span lang="en">What would you do?</span><span lang="zh-CN">该怎么做？</span></summary><p><span lang="en">The ranking reverses. Keep per-class hit rates and the relative mix of other actions fixed, and walking gets more weight. Verify the intended user mix on new labeled data before choosing a model.</span><span lang="zh-CN">领先的一方换了。这里假设各类动作的识别率不变，其他六类的相对比例也不变。选模型前，先用目标用户的新标注数据验证。</span></p></details>
+
+<small><span lang="en">Held-out users and a hypothetical mix · neural.json</span><span lang="zh-CN">按人留出测试与模拟占比 · neural.json</span></small></article>
+<article id="capacity" tabindex="-1">
+<div class="tag">02　<span lang="en">Review limits</span><span lang="zh-CN">复核名额</span></div>
+<h2 id="q2"><span lang="en">Can one extra review change the decision?</span><span lang="zh-CN">多一个复核名额有用吗？</span></h2>
+<p><span lang="en">Compare 12 settings on 839 clips. Allow at most 66 errors on familiar actions and 18 automatic labels on unfamiliar ones. Each deferred clip takes one slot.</span><span lang="zh-CN">用 839 段动作对比 12 种设置。已知动作最多错判 66 段，陌生动作最多被误认 18 段。每段人工复核占一个名额。</span></p>
+<div class="scroll" tabindex="0" role="region" aria-labelledby="q2">
+<table aria-labelledby="q2"><thead><tr><th scope="col"><span lang="en">Plan</span><span lang="zh-CN">方案</span></th><th scope="col"><span lang="en">Available</span><span lang="zh-CN">可用名额</span></th><th scope="col"><span lang="en">Minimum</span><span lang="zh-CN">最少需要</span></th><th scope="col"><span lang="en">Shortfall</span><span lang="zh-CN">还差</span></th></tr></thead><tbody><tr><th scope="row"><span lang="en">Original budget</span><span lang="zh-CN">初始名额</span></th><td>424</td><td>425</td><td>1</td></tr><tr><th scope="row"><span lang="en">One extra slot</span><span lang="zh-CN">增加一个</span></th><td>425</td><td>425</td><td>0</td></tr></tbody></table></div>
+<details><summary><span lang="en">What would you do?</span><span lang="zh-CN">该怎么做？</span></summary><p><span lang="en">At 425 slots the 0.15 margin with a distance check fits. It automatically gets 330 right. The plain rule needs only 413 reviews but accepts 21 unfamiliar clips. Review outcomes are unknown.</span><span lang="zh-CN">425 个名额时，门槛 0.15 加距离检查可达标，自动判对 330 段。普通规则只需复核 413 段，但误收了 21 段陌生动作。人工最终能否判对未知。</span></p></details>
+<fieldset><legend><span lang="en">Try a shift · unfamiliar clips out of 839</span><span lang="zh-CN">切换情景 · 839 段中有多少段陌生动作？</span></legend><input type="radio" name="novel" id="n133" aria-controls="p133"><label for="n133">133</label><input type="radio" name="novel" id="n134" checked aria-controls="p134"><label for="n134">134</label><input type="radio" name="novel" id="n135" aria-controls="p135"><label for="n135">135</label><input type="radio" name="novel" id="n604" aria-controls="p604"><label for="n604">604</label><div aria-live="polite"><div class="outcome" id="p133"><strong><span lang="en">558 slots · short by 133</span><span lang="zh-CN">需要 558 个名额 · 还差 133 个</span></strong><p><span lang="en">One more familiar clip pushes expected wrong labels to 66.09, above 66. Margin 0.25 alone needs the fewest reviews among eligible settings.</span><span lang="zh-CN">已知动作多一段，原方案预计错判 66.09 段，超过 66 段。达标方案里，单用 0.25 门槛最省复核名额。</span></p></div><div class="outcome" id="p134"><strong><span lang="en">425 slots · exact fit</span><span lang="zh-CN">425 个名额 · 刚好够用</span></strong><p><span lang="en">The original distance check at 0.15 uses both error allowances in full. It has no room for a shift in either direction.</span><span lang="zh-CN">原始数据中，门槛 0.15 加距离检查，错判 66 段、误收 18 段，两项都卡在上限。</span></p></div><div class="outcome" id="p135"><strong><span lang="en">559 slots · short by 134</span><span lang="zh-CN">需要 559 个名额 · 还差 134 个</span></strong><p><span lang="en">One more unfamiliar clip pushes expected false accepts to 18.13, above 18. Margin 0.25 alone needs the fewest reviews among eligible settings.</span><span lang="zh-CN">陌生动作多一段，原方案预计误收 18.13 段，超过 18 段。达标方案里，单用 0.25 门槛最省复核名额。</span></p></div><div class="outcome" id="p604"><strong><span lang="en">No setting fits</span><span lang="zh-CN">没有达标设置</span></strong><p><span lang="en">Even the lowest expected number of false accepts exceeds 18. More reviewers alone cannot fix this within the tested settings.</span><span lang="zh-CN">即使选误收最少的设置，预计误收也超过 18 段。只增加复核名额，现有设置仍无法达标。</span></p></div></div><small><span lang="en">425 slots. Hold group rates fixed and compare expected errors before rounding. Only review demand rounds up. A change of setting causes the jump. Actual demand may differ.</span><span lang="zh-CN">固定 425 个名额，假设两组识别率各自不变。先按未取整的预计错误数筛选，再将复核需求向上取整。名额跳升源于切换设置，实际工作量可能不同。</span></small></fieldset><section class="advance" id="advance"><h3><span lang="en">Can you choose the rule before the shift?</span><span lang="zh-CN">交班前就得定好规则，名额够吗？</span></h3><p><span lang="en">Separate simulation · 839 clips, 100–200 unfamiliar. Allow 66 wrong familiar labels and 30 false accepts. Budget 558 reviews.</span><span lang="zh-CN">独立模拟 · 共 839 段，陌生动作可能有 100 到 200 段。错判上限 66 段，误收上限改为 30 段。预算 558 个复核名额。</span></p>
+<input type="checkbox" id="freeze" aria-controls="decision"><label for="freeze"><span lang="en">Lock one rule in advance</span><span lang="zh-CN">提前锁定同一套规则</span></label>
+<div aria-live="polite" id="decision">
+<div class="free"><strong><span lang="en">558 slots · fits with perfect information</span><span lang="zh-CN">558 个名额 · 事先知道准确构成时够用</span></strong><p><span lang="en">If you knew the exact count, you could pick a different threshold for each of the 101 mixes. Try locking the rule before the batch arrives.</span><span lang="zh-CN">如果提前知道准确数量，101 种构成可以分别选门槛。点上方开关，看看事先固定规则的结果。</span></p></div>
+<div class="fixed"><strong><span lang="en">580 slots · short by 22</span><span lang="zh-CN">580 个名额 · 还差 22 个</span></strong><p><span lang="en">Reserve 22 more reviews for margin 0.25. It needs the fewest slots among settings that meet both expected error caps across the range.</span><span lang="zh-CN">单用 0.25 门槛，再预留 22 个名额。它在整个区间内满足两项预计错误上限的方案中，所需复核名额最少。</span></p></div></div></section>
+<small><span lang="en">Observed counts and simulated limits · open_set.json</span><span lang="zh-CN">公开测试计数与模拟上限 · open_set.json</span></small></article>
+<article id="wire" tabindex="-1">
+<div class="tag">03　<span lang="en">Delivery</span><span lang="zh-CN">断网补发</span></div>
+<h2 id="q3"><span lang="en">No reply. Was the first event saved?</span><span lang="zh-CN">没有回执，第 1 条到底存了吗？</span></h2>
+<p><span lang="en">A sender stops after trying to deliver event 1 of 2. Compare the receiver at the crash, total HTTP requests it saw, and the first time it saved event 1.</span><span lang="zh-CN">发送端尝试上传两条消息中的第 1 条后退出。对比退出时接收端存了几条、最终收到几次 HTTP 请求，以及第 1 条首次入库时间。</span></p>
+<div class="scroll" tabindex="0" role="region" aria-labelledby="q3">
+<table aria-labelledby="q3"><thead><tr><th scope="col"><span lang="en">Fault</span><span lang="zh-CN">故障</span></th><th scope="col"><span lang="en">Saved at exit</span><span lang="zh-CN">退出时已存</span></th><th scope="col"><span lang="en">Total POSTs</span><span lang="zh-CN">总请求</span></th><th scope="col"><span lang="en">First save</span><span lang="zh-CN">首次入库</span></th></tr></thead><tbody><tr><th scope="row"><span lang="en">Refused</span><span lang="zh-CN">拒绝连接</span></th><td>0</td><td>2</td><td>15 s</td></tr><tr><th scope="row"><span lang="en">Lost reply</span><span lang="zh-CN">回执丢失</span></th><td>1</td><td>3</td><td>10 s</td></tr></tbody></table></div>
+<details><summary><span lang="en">What would you do?</span><span lang="zh-CN">该怎么做？</span></summary><p><span lang="en">The lost reply came after a successful write. A retry with the same key confirmed it. Both runs ended with exactly two unique rows and no pending events. The original arrival time survived.</span><span lang="zh-CN">丢回执发生在写入成功之后。用相同编号重试，接收端能认出旧消息。两次实验最终都只存了两条，发件队列清空，首次入库时间也保留了。</span></p></details>
+
+<small><span lang="en">Synthetic events · local HTTP and SQLite · wire_results.json</span><span lang="zh-CN">模拟事件 · 本机 HTTP 与 SQLite · wire_results.json</span></small></article>
+<article id="incidents" tabindex="-1">
+<div class="tag">04　<span lang="en">Handoff</span><span lang="zh-CN">故障交接</span></div>
+<h2 id="q4"><span lang="en">The upload resumed. Is the recording complete?</span><span lang="zh-CN">恢复上传，数据就收齐了吗？</span></h2>
+<p><span lang="en">In a separate three-event replay, an alert clears twice. Compare the number of missing events when each alert clears.</span><span lang="zh-CN">另一次实验有三条消息，先后出现两次上传停滞。对比两次解除告警时还缺几条消息。</span></p>
+<div class="scroll" tabindex="0" role="region" aria-labelledby="q4">
+<table aria-labelledby="q4"><thead><tr><th scope="col"><span lang="en">Recovery</span><span lang="zh-CN">解除告警</span></th><th scope="col"><span lang="en">Elapsed</span><span lang="zh-CN">经过时间</span></th><th scope="col"><span lang="en">Missing</span><span lang="zh-CN">缺失条数</span></th><th scope="col"><span lang="en">Incident</span><span lang="zh-CN">故障编号</span></th></tr></thead><tbody><tr><th scope="row"><span lang="en">Active again</span><span lang="zh-CN">恢复上传</span></th><td>13 s</td><td>1</td><td>1</td></tr><tr><th scope="row"><span lang="en">Complete</span><span lang="zh-CN">全部收齐</span></th><td>20 s</td><td>0</td><td>2</td></tr></tbody></table></div>
+<details><summary><span lang="en">What would you do?</span><span lang="zh-CN">该怎么做？</span></summary><p><span lang="en">Event 3 arrived before event 2. Keep the gap on the handoff until the missing event arrives. Three alerting checks produced two incidents, even after a restart and concurrent checks.</span><span lang="zh-CN">第 3 条先于第 2 条到达。交班时要保留缺号，直到第 2 条补到。即使遇到重启和并发检查，三次报警也只记为两次故障。</span></p></details>
+
+<small><span lang="en">Synthetic clock and events · local journal · incident_results.json</span><span lang="zh-CN">模拟时钟和事件 · 本地日志 · incident_results.json</span></small></article>
+<footer><p><span lang="en">AI-assisted engineering demonstration. The first two comparisons use aggregate results from the UCI Dataset for ADL Recognition with Wrist-worn Accelerometer (Bruno et al., 2012). The other two replay simulated faults. No live sensor, patient data or clinical validation. The tables show recorded or projected results. This page does not run the devices or the models.</span><span lang="zh-CN">AI 辅助开发。前两组使用 UCI 手腕动作数据集的汇总结果，后两组回放模拟故障。页面呈现实验记录和模拟估算，不连接设备、不运行模型，不涉及患者数据或临床验证。</span></p>
+<a href="https://github.com/weizechen020420-sketch/motion-relay">GitHub · Motion Relay</a>　<a href="https://archive.ics.uci.edu/dataset/283/dataset+for+adl+recognition+with+wrist+worn+accelerometer">UCI · Dataset 283</a>
+</footer></main></body></html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Motion Relay · Four decisions / 四个工程决策</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#edf2ef;color:#142f36;font:16px/1.55 system-ui,sans-serif}
+#zh{position:absolute;opacity:0}
+#zh:not(:checked)~main [lang="zh-CN"],#zh:checked~main [lang="en"]{display:none}
+#zh:focus-visible+label,a:focus-visible,summary:focus-visible,.scroll:focus-visible{outline:3px solid #ee8933;outline-offset:3px}
+#zh+label{position:absolute;top:24px;right:max(5%,calc(50% - 435px));background:#f3fff4;color:#102e35;border:1px solid #c7d8d4;border-radius:26px;font-size:14px;padding:7px 15px;cursor:pointer}
+#zh:checked+label{background:#adf1c1}
+header{background:#102e35;color:white;padding:30px 0 34px}
+.wrap,article,footer{width:min(90%,870px);margin:auto}
+.brand,.tag{font-weight:750;text-transform:uppercase;letter-spacing:.1em;font-size:13px}
+.brand{color:#adf1c1}h1{font-size:clamp(28px,5vw,46px);line-height:1.13;letter-spacing:-.025em;max-width:740px;margin:36px 0 15px}
+h2{font-size:clamp(22px,3vw,29px);line-height:1.25;margin:8px 0 12px}
+header p{color:#d4e5e3;max-width:700px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:23px}
+nav a{font-size:14px;padding:8px 13px;text-decoration:none;color:#eafff3;border:1px solid #658485;border-radius:10px}
+nav a:hover{background:#23555b}
+article{border:1px solid #d8e4e0;background:white;border-radius:17px;padding:clamp(14px,3vw,28px);margin-top:18px;scroll-margin-top:12px}
+article:target{border-color:#16816c}
+.tag,summary{color:#066550}p{margin:8px 0 16px}
+.scroll{overflow-x:auto}table{font-variant-numeric:tabular-nums;border-collapse:collapse;width:100%;text-align:right;font-size:15px}
+td,th{padding:10px 8px;border-bottom:1px solid #dce9e4}
+th:first-child{text-align:left}thead th{font-size:13px;color:#486260}
+tbody tr:last-child{background:#e9f7ef}td{font-weight:680}
+details{background:#f5f7f8;margin:14px 0 11px;padding:12px 14px;border-radius:10px}
+summary{cursor:pointer;font-weight:670}details p{margin-bottom:0}
+footer,small{color:#465f62;font-size:13px;overflow-wrap:anywhere}footer{padding:22px 0 48px}footer a{color:#075946}
+@media(max-width:540px){td,th{padding:8px 4px;font-size:13px}thead th{font-size:12px}label{top:21px}.brand{font-size:12px}nav a{flex:1 1 44%;padding:6px;font-size:13px}}
+@media print{body,header,header p,.brand{color:black;background:white}nav,label,#zh{display:none}article{break-inside:avoid}.wrap,article,footer{width:100%}}
+fieldset{border:0;margin:20px 0 12px;min-width:0;padding:0}
+legend{font-weight:700;margin-bottom:10px;padding:0}
+fieldset input{position:absolute;opacity:0;width:1px;height:1px}
+fieldset label{display:inline-block;text-align:center;width:23%;margin-right:2%;padding:10px 0;border:1px solid #87aaa3;border-radius:8px;cursor:pointer;font-weight:650}
+fieldset input:checked+label{background:#115549;color:white}
+fieldset input:focus-visible+label{outline:3px solid #ee8933;outline-offset:2px}
+.outcome{display:none;border-left:4px solid #d57a29;padding:10px 14px;margin:14px 0;background:#fff5e6}
+.outcome strong{font-size:20px}.outcome p{margin-bottom:0}
+#p134{background:#edf9f2;border-color:#16816c}
+#n133:checked~div #p133,#n134:checked~div #p134,#n135:checked~div #p135,#n604:checked~div #p604{display:block}
+@media print{fieldset input:not(:checked)+label{display:none}fieldset input:checked+label{display:block;color:black;background:white}}
+.advance{background:#eff4fa;padding:16px;border-radius:12px;margin:16px 0;scroll-margin-top:12px}
+.advance h3{margin:0;font-size:20px;line-height:1.35}
+#freeze{width:20px;height:20px;margin:0 9px 0 0;vertical-align:middle;accent-color:#095646}
+#freeze+label{cursor:pointer;font-weight:650;vertical-align:middle}
+#decision{margin-top:14px;background:white;padding:13px;border-radius:9px}
+#decision strong{color:#075949;font-size:18px}#decision .fixed strong{color:#9b4310}
+#decision p{margin-bottom:0}
+#freeze:not(:checked)~#decision .fixed,#freeze:checked~#decision .free{display:none}
+@media print{#freeze,#freeze+label{display:none}}
+</style></head>
+<body><input type="checkbox" id="zh" aria-label="显示中文 / Show Chinese"><label for="zh">EN / 中文</label>
+<main><header><div class="wrap">
+<div class="brand">Motion Relay</div>
+<h1><span lang="en">From wrist motion to a reliable record</span><span lang="zh-CN">从手腕动作到可靠的数据记录</span></h1>
+<p><span lang="en">Which model should run? Can reviewers keep up? What happens after a lost reply? Explore four separate experiments and open each decision to check the reasoning.</span><span lang="zh-CN">选哪个模型？人工复核得过来吗？没收到回执怎么办？四组独立实验，点开每个表格下的问题，看看结果如何影响决策。</span></p>
+<nav>$links</nav></div></header>
+$cards
+<footer><p><span lang="en">AI-assisted engineering demonstration. The first two comparisons use aggregate results from the UCI Dataset for ADL Recognition with Wrist-worn Accelerometer (Bruno et al., 2012). The other two replay simulated faults. No live sensor, patient data or clinical validation. The tables show recorded or projected results. This page does not run the devices or the models.</span><span lang="zh-CN">AI 辅助开发。前两组使用 UCI 手腕动作数据集的汇总结果，后两组回放模拟故障。页面呈现实验记录和模拟估算，不连接设备、不运行模型，不涉及患者数据或临床验证。</span></p>
+<a href="https://github.com/weizechen020420-sketch/motion-relay">GitHub · Motion Relay</a>　<a href="https://archive.ics.uci.edu/dataset/283/dataset+for+adl+recognition+with+wrist+worn+accelerometer">UCI · Dataset 283</a>
+</footer></main></body></html>

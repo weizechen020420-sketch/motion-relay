@@ -1,0 +1,55 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motion Relay · Receiver handoff</title>
+<style>
+*{box-sizing:border-box}body{max-width:1040px;margin:auto;padding:3vw;background:#f4f6fa;color:#152743;font:16px/1.55 system-ui,sans-serif}
+header{border-top:5px solid #17685c;padding:20px 0}h1{font-size:clamp(24px,4vw,40px);margin:10px 0;line-height:1.3}
+header strong{font:700 14px monospace;letter-spacing:.12em;color:#17685c}
+header p{max-width:760px;margin:0}.times,.stats,.cards{display:grid;gap:12px;margin:18px 0;grid-template-columns:repeat(4,minmax(0,1fr))}
+.times{font-size:13px}.times strong{font-family:monospace}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.CONFLICT{--ink:#a33230}.INCOMPLETE{--ink:#874610}.UNKNOWN{--ink:#484693}.COMPLETE{--ink:#096a5a}
+article,.stats div{border-radius:10px;background:white;padding:16px;border-left:4px solid var(--ink);overflow-wrap:anywhere}
+.stats div,span{color:var(--ink);font-weight:700}.stats b{font-size:30px}span{display:block;font-size:14px}
+article p,h3{margin:6px 0}small,footer{color:#445473}label{display:inline-block;cursor:pointer;background:#dfe6ef;padding:9px;border-radius:7px;font-size:14px}
+input:checked+label{background:#152743;color:white}input:focus-visible+label{outline:3px solid #df8400}
+#before:checked~section:last-of-type,#after:checked~section:first-of-type{display:none}
+footer{font-size:14px;padding:12px 0;border-top:1px solid #b9c4d4}
+@media(max-width:920px){.times,.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.cards,.times{grid-template-columns:1fr}.times{gap:6px}label{font-size:12px;padding:6px}}
+@media print{section{display:block!important}input,label{display:none}article{break-inside:avoid}}
+</style><header><strong>MOTION RELAY / RECEIVER HANDOFF</strong><h1>两次凌晨 1:30，哪次还缺数据？</h1><p>New York repeats 01:30 when daylight saving ends. Compare the UTC offsets. 纽约时钟回拨，两次交接实际相隔一小时。S02 补回 3 条，S03 收到了总数，S04 仍只有总数，S01 的冲突依旧。</p></header><main><input id="before" name="clock" type="radio" checked>
+<label for="before">05:30 UTC · 首次</label>
+<input id="after" name="clock" type="radio">
+<label for="after">06:30 UTC · +1h</label><section><div class="times"><div>UTC<br><strong>2026-11-01 05:30:00+00:00</strong></div><div>America/New_York<br><strong>2026-11-01 01:30:00-04:00</strong></div><div>Europe/London<br><strong>2026-11-01 05:30:00+00:00</strong></div><div>Asia/Hong_Kong<br><strong>2026-11-01 13:30:00+08:00</strong></div></div><div class="stats"><div class="CONFLICT">总数冲突<br><b>1</b></div><div class="INCOMPLETE">尚未收齐<br><b>2</b></div><div class="UNKNOWN">总数未知<br><b>1</b></div><div class="COMPLETE">已收齐<br><b>1</b></div></div><div class="cards"><article class="CONFLICT"><strong>S01</strong>
+<span>总数冲突 · CONFLICT</span><h3>Hold for reconciliation</h3>
+<p>Received / expected · 收到 / 声明 <b>2 / 2</b>　Extra · 超出 <b>1</b></p>
+<p>Missing · 缺号 <b>2</b>　共 1 条</p><small>有编号超过声明的总数。先核对来源，保留原记录。</small></article><article class="INCOMPLETE"><strong>S02</strong>
+<span>尚未收齐 · INCOMPLETE</span><h3>Check pending uploads</h3>
+<p>Received / expected · 收到 / 声明 <b>3 / 6</b>　Extra · 超出 <b>0</b></p>
+<p>Missing · 缺号 <b>2–3, 6</b>　共 3 条</p><small>核对缺号对应的待发记录，避免整批重传。</small></article><article class="INCOMPLETE"><strong>S04</strong>
+<span>尚未收齐 · INCOMPLETE</span><h3>Check pending uploads</h3>
+<p>Received / expected · 收到 / 声明 <b>0 / 4</b>　Extra · 超出 <b>0</b></p>
+<p>Missing · 缺号 <b>1–4</b>　共 4 条</p><small>核对缺号对应的待发记录，避免整批重传。</small></article><article class="UNKNOWN"><strong>S03</strong>
+<span>总数未知 · UNKNOWN</span><h3>Check recording status</h3>
+<p>Received / expected · 收到 / 声明 <b>2 / ?</b>　Extra · 超出 <b>0</b></p>
+<p>Missing · 已知缺号 <b>—</b>　共 0 条</p><small>确认是否仍在录制，结束后再核对总数。</small></article><article class="COMPLETE"><strong>S05</strong>
+<span>已收齐 · COMPLETE</span><h3>No receipt gap</h3>
+<p>Received / expected · 收到 / 声明 <b>2 / 2</b>　Extra · 超出 <b>0</b></p>
+<p>Missing · 缺号 <b>—</b>　共 0 条</p><small>所有预期编号均已到达，内容质量需另查。</small></article></div></section><section><div class="times"><div>UTC<br><strong>2026-11-01 06:30:00+00:00</strong></div><div>America/New_York<br><strong>2026-11-01 01:30:00-05:00</strong></div><div>Europe/London<br><strong>2026-11-01 06:30:00+00:00</strong></div><div>Asia/Hong_Kong<br><strong>2026-11-01 14:30:00+08:00</strong></div></div><div class="stats"><div class="CONFLICT">总数冲突<br><b>1</b></div><div class="INCOMPLETE">尚未收齐<br><b>1</b></div><div class="UNKNOWN">总数未知<br><b>0</b></div><div class="COMPLETE">已收齐<br><b>3</b></div></div><div class="cards"><article class="CONFLICT"><strong>S01</strong>
+<span>总数冲突 · CONFLICT</span><h3>Hold for reconciliation</h3>
+<p>Received / expected · 收到 / 声明 <b>2 / 2</b>　Extra · 超出 <b>1</b></p>
+<p>Missing · 缺号 <b>2</b>　共 1 条</p><small>有编号超过声明的总数。先核对来源，保留原记录。</small></article><article class="INCOMPLETE"><strong>S04</strong>
+<span>尚未收齐 · INCOMPLETE</span><h3>Check pending uploads</h3>
+<p>Received / expected · 收到 / 声明 <b>0 / 4</b>　Extra · 超出 <b>0</b></p>
+<p>Missing · 缺号 <b>1–4</b>　共 4 条</p><small>核对缺号对应的待发记录，避免整批重传。</small></article><article class="COMPLETE"><strong>S02</strong>
+<span>已收齐 · COMPLETE</span><h3>No receipt gap</h3>
+<p>Received / expected · 收到 / 声明 <b>6 / 6</b>　Extra · 超出 <b>0</b></p>
+<p>Missing · 缺号 <b>—</b>　共 0 条</p><small>所有预期编号均已到达，内容质量需另查。</small></article><article class="COMPLETE"><strong>S03</strong>
+<span>已收齐 · COMPLETE</span><h3>No receipt gap</h3>
+<p>Received / expected · 收到 / 声明 <b>2 / 2</b>　Extra · 超出 <b>0</b></p>
+<p>Missing · 缺号 <b>—</b>　共 0 条</p><small>所有预期编号均已到达，内容质量需另查。</small></article><article class="COMPLETE"><strong>S05</strong>
+<span>已收齐 · COMPLETE</span><h3>No receipt gap</h3>
+<p>Received / expected · 收到 / 声明 <b>2 / 2</b>　Extra · 超出 <b>0</b></p>
+<p>Missing · 缺号 <b>—</b>　共 0 条</p><small>所有预期编号均已到达，内容质量需另查。</small></article></div></section></main>
+<footer>AI-assisted · Synthetic replay · 模拟动作与时钟，真实 SQLite 读写。 Gaps without a final number are lower bounds. Only visible sessions are counted. 未声明总数时，只列已知缺号。省略号代表还有缺号区间。S 编号只在本次快照内有效。
+完全没有发来数据或结束编号的设备不会出现。收齐仅代表编号齐全。</footer></html>

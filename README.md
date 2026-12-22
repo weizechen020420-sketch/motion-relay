@@ -1,5 +1,20 @@
 # Motion Relay
 
+[**Eight stored, two visible**](timeline.html) · [Reproduce the receiver handoff](TIMELINE.md)
+
+[**Can one wrist tracker delay the others?**](fair.html) · [Reproduce the scheduling experiment](FAIR.md)
+
+[**Resume an interrupted release**](release.html) · [Check a source snapshot offline](RELEASE.md)
+
+[**Would you approve the neural model?**](regression.html) · [Reproduce the per-activity checks](REGRESSION.md)
+
+[**Wrist sensor orientation**](mount.html) · [Why 10% rotated clips can reverse the ranking](MOUNT.md)
+
+[**Interactive review forecast**](forecast.html) · [Reproduce the 579 vs 580 decision](FORECAST.md)
+
+[**Four decisions · EN / 中文**](https://weizechen020420-sketch.github.io/motion-relay/tour.html) · [How to reproduce the tour](TOUR.md)
+[Try locking one rule before the shift](tour.html#advance) to see why 558 review slots can fall short by 22.
+
 [**Run the lab**](https://weizechen020420-sketch.github.io/motion-relay/) · [**Sender recovery**](https://weizechen020420-sketch.github.io/motion-relay/restart.html) · [**Release review**](https://weizechen020420-sketch.github.io/motion-relay/review.html) · [**Robustness**](https://weizechen020420-sketch.github.io/motion-relay/shift.html) · [中文导读](GUIDE.md) · [Verification runs](https://github.com/weizechen020420-sketch/motion-relay/actions/workflows/check.yml)
 
 **What happens to a wrist-motion prediction when a device loses its connection?** A label can be correct and still arrive too late. Motion Relay follows a single, pre-cut wrist movement from three acceleration channels through a compact classifier, a bounded outbox and a receiver that must handle retries.
@@ -35,6 +50,10 @@ All three columns use the original 60-feature model with a 0.15 review threshold
 
 [Open three further experiments](https://weizechen020420-sketch.github.io/motion-relay/review.html). These comparisons leave the original classifier and delivery counts above unchanged.
 
+[Plan human review](https://weizechen020420-sketch.github.io/motion-relay/capacity.html) · [Reproduce the batch decision](CAPACITY.md). Of 12 tested settings, none can meet the example error limits with 424 review slots. One extra slot makes a guarded rule feasible.
+
+[Change the walking share](https://weizechen020420-sketch.github.io/motion-relay/mix.html) · [Reproduce the calculation](MIX.md). The network wins by 26 trials on the observed mix. If walking accounts for 80% of clips and class-specific rates stay fixed, the centroid leads by an estimated 1.44 percentage points.
+
 1. **Would a neural model help?** A 67 → 16 → 7 network correctly classifies 578/705 trials (81.99%). The cadence centroid gets 552 right. The network reduces pouring mistaken for drinking from 34 to 13, yet mistakes walking for stairs 21 times versus 15. [Compare the errors and storage budget](https://weizechen020420-sketch.github.io/motion-relay/review.html#neural). Packing weights into INT8 cuts the static array payload from 5,364 to 1,904 bytes. Zero class decisions change on these inputs. Arithmetic remains float32. [Design and limitations](NEURAL.md).
 2. **Does the queue decision depend on order?** [Reorder the same predictions 64 ways](https://weizechen020420-sketch.github.io/motion-relay/review.html#orders). Simulated review priority always gets more review requests in on time, with fewer correct automatic labels on time. Set a review request to three points and a correct label to ten. With an outage, review priority wins 46 of 64 orderings. With limited storage it wins four, with one tie. This scoring example assigns zero points to all other outcomes. [Sensitivity study](SENSITIVITY.md).
 3. **Can an AI report quote 100%?** [Judge the proposed facts](https://weizechen020420-sketch.github.io/motion-relay/review.html#claims). A small [Python tool](CLAIMS.md) verifies structured counts, source, metric and scope before rendering bilingual sentences. Ten handwritten examples pass and ten are rejected. The experiment measures these fixtures only. It makes no live model calls.
@@ -63,20 +82,41 @@ The Python receiver persists a unique device, session and sequence key. A failur
 
 ## If the sender restarts too
 
+[Move the sender without losing queued events](backup.html) · [SQLite backup and recovery drill](BACKUP.md)
+
 [Inspect nine forced exits](https://weizechen020420-sketch.github.io/motion-relay/restart.html). During a simulated outage, a fresh Python process recovers 20 pending events from SQLite. All 72 arrive, but **29 miss the five-second deadline**. Compare events 41 and 42. In a second run the sender exits after each of six lost replies. The receiver recognizes all six retries and keeps the original arrival times. A third run checks that a drained queue stays silent and the next ID survives.
 
 The [durable outbox](outbox.py) and [reproduction guide](RESTART.md) cover a single active sender. Each restart reads two database files. Inputs and time are synthetic. These results are separate from the 705-trial model comparison.
 
+## When two uploads leave an empty timeline
+
+[Investigate a missing event](https://weizechen020420-sketch.github.io/motion-relay/gap.html). The receiver sees #3, then #2, then a retry of #3. At five simulated seconds the read-only report flags #1 as missing. Compare the New York and UTC clocks. After #1 arrives, all three appear in sequence. The timestamp of the first receipt survives the retry. [Reproduce the incident](GAP.md).
+
+- **Device to server** · [Concurrent workers](LEASES.md) · [HTTP takeover](WIRE.md) · [Ordered events](ORDERED.md)
+- **Remote operations** · [Reconciliation](RECONCILE.md) · [Time zones](HANDOFF.md) · [Live review](LIVE.md) · [AI triage](TRIAGE.md) · [Does case order matter?](ORDER.md)
+
+**Which 01:30?** [Compare adjacent shifts](brief.html) as New York clocks turn back. Two alerts pass to the next shift. A recovery one minute after the cutoff stays out of that report. [Reproduce the boundary test](BRIEF.md).
+
+**Three alerts or two incidents?** [Read the shift journal](incidents.html) and [replay a crash and concurrent checks](INCIDENTS.md). A retry after commit creates no duplicate. A later recurrence opens a separate incident.
+
+**Can HTTP 200 hide a stalled upload?** [Compare three timeouts](progress.html) on the same lost reply and out-of-order recovery. At ten seconds a retry succeeds while storage still holds one of three events. [Reproduce the failure](PROGRESS.md).
+
+**Which scheduled recording never uploaded?** [Watch the first-upload deadline](arrival.html) for four synthetic sessions. A previous recording and a final count alone cannot clear the alert. [Run the read-only check](ARRIVAL.md).
+
+**Which device needs attention?** [Compare two handoffs](fleet.html) one hour apart at the same New York clock time. The [read-only receiver scan](FLEET.md) finds a missing event even when the row count matches the declared total.
+
+What if the final number also gets lost? [Replay the marker recovery](marker.html) and [run the HTTP failure experiment](MARKER.md). Four sender processes show why a receipt for the total can arrive while the last event is still missing.
+
+These AI-assisted labs use synthetic streams and local SQLite. An absent final event needs sender evidence. [Compare two idle receivers](https://weizechen020420-sketch.github.io/motion-relay/session.html) and [recreate the final event check](SESSION.md). An alert never authorizes a skip.
+
 ## Run locally
 
-Use Python 3.9+, Node.js 20+ and a C99 compiler named `cc` on Linux or macOS. The default experiments need no additional packages, account, device or API key. Optional neural training requires NumPy. The workflow runs 105 Python and 36 JavaScript tests, checks the compiler and rebuilds all three delivery reports. The UI tests use a DOM stand-in.
+Use Python 3.9+, Node.js 20+ and a C99 compiler named `cc` on Linux or macOS. The default experiments need no additional packages, account, device or API key. Optional neural training requires NumPy. The workflow runs the Python and JavaScript suites, checks the compiler and replays the report checks listed in `verify.py`. Allow child processes and IPv4 loopback ports. Install IANA time zone data if the host lacks it. The UI tests use a DOM stand-in.
 
 ```sh
 python3 -B -m unittest discover
-node --test test_edge.cjs test_lab.cjs
-python3 -B relay.py --check
-python3 -B receiver.py --check
-python3 -B restart.py --check
+node --test test_edge.cjs test_lab.cjs test_mix.cjs test_capacity.cjs
+python3 -B verify.py
 # Optional static preview, then open http://127.0.0.1:8080/
 python3 -m http.server 8080 --bind 127.0.0.1
 ```

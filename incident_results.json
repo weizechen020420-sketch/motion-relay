@@ -1,0 +1,114 @@
+{
+  "synthetic": true,
+  "timeout": 5,
+  "post_commit_exit": 71,
+  "changes_after_restart": 0,
+  "parallel_writes": [
+    0,
+    1
+  ],
+  "stale_rejected": true,
+  "samples": [
+    {
+      "seconds": 0,
+      "status": "ACTIVE",
+      "missing": 2,
+      "alarm": false,
+      "changes": []
+    },
+    {
+      "seconds": 9,
+      "status": "STALLED",
+      "missing": 2,
+      "alarm": true,
+      "changes": [
+        {
+          "ref": "A01",
+          "episode": 1,
+          "kind": "OPEN",
+          "status": "STALLED",
+          "at": 1797757209
+        }
+      ]
+    },
+    {
+      "seconds": 10,
+      "status": "STALLED",
+      "missing": 2,
+      "alarm": true,
+      "changes": []
+    },
+    {
+      "seconds": 13,
+      "status": "ACTIVE",
+      "missing": 1,
+      "alarm": false,
+      "changes": [
+        {
+          "ref": "A01",
+          "episode": 1,
+          "kind": "RECOVER",
+          "status": "ACTIVE",
+          "at": 1797757213
+        }
+      ]
+    },
+    {
+      "seconds": 19,
+      "status": "STALLED",
+      "missing": 1,
+      "alarm": true,
+      "changes": [
+        {
+          "ref": "A01",
+          "episode": 2,
+          "kind": "OPEN",
+          "status": "STALLED",
+          "at": 1797757219
+        }
+      ]
+    },
+    {
+      "seconds": 20,
+      "status": "COMPLETE",
+      "missing": 0,
+      "alarm": false,
+      "changes": [
+        {
+          "ref": "A01",
+          "episode": 2,
+          "kind": "RECOVER",
+          "status": "COMPLETE",
+          "at": 1797757220
+        }
+      ]
+    },
+    {
+      "seconds": 60,
+      "status": "COMPLETE",
+      "missing": 0,
+      "alarm": false,
+      "changes": []
+    }
+  ],
+  "episodes": [
+    {
+      "ref": "A01",
+      "episode": 1,
+      "opened": 1797757209,
+      "reason": "STALLED",
+      "recovered": 1797757213,
+      "seconds": 4,
+      "last_transition_status": "ACTIVE"
+    },
+    {
+      "ref": "A01",
+      "episode": 2,
+      "opened": 1797757219,
+      "reason": "STALLED",
+      "recovered": 1797757220,
+      "seconds": 1,
+      "last_transition_status": "COMPLETE"
+    }
+  ]
+}
