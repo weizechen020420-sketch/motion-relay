@@ -8,7 +8,11 @@ Motion Relay tests wrist activity recognition and message delivery. The model us
 
 The [baseline](MODEL.md) classifies seven activities from pre-cut, 32 Hz wrist recordings. Each of the 16 participants takes a turn as the test subject. The nearest-centroid classifier gets **499 of 705 trials right**. Accuracy drops from 70.78% to 65.09% when each person has equal weight because the number of recordings ranges from six to 245 per person.
 
-At a review threshold of 0.15, the model assigns 405 labels, 339 of them correct. It sends the remaining 300 cases for review. These 705 decisions form the input to the [queue simulation](pipeline.py).
+When two activities are nearly tied, the classifier can defer the decision. It compares the two smallest squared distances to distinct activity classes. The margin is `1 − nearest / second nearest`, or zero if both distances are zero. A small margin means a close call.
+
+The replay uses **0.15** as an example cutoff. Holding it fixed gives both queues the same workload. Below that margin, 300 cases go to review. Of the 405 automatic labels, 339 are correct. [Raising the cutoff to 0.25](MODEL.md#what-review-costs) increases accuracy among automatic labels from 83.70% to 90.07%, but leaves only 272 of them.
+
+These 705 decisions form the input to the [queue simulation](pipeline.py).
 
 ## Five seconds to deliver a decision
 
