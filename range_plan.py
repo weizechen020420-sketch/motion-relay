@@ -1,4 +1,4 @@
-"""AI-assisted review planning before the unfamiliar clip count is known."""
+"""Review planning before the unfamiliar clip count is known."""
 
 from fractions import Fraction
 from math import ceil

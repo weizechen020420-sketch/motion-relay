@@ -61,5 +61,5 @@ At +10s the server accepts a retry. The number of stored events stays at one.
 </header><main><p>Timeout · 多久没收到新数据才告警</p>""" + "".join(controls+panels) + """
 </main><footer>Counts refer to sampled checkpoints, not separate incidents. 同一次停滞可能在多个检查点出现。
 这项检查只能发现没有新记录，无法确定设备是否断网。<br>
-AI-assisted · Synthetic motion &amp; clock · Local HTTP + SQLite · 本地回放，无外部通知。</footer></html>
+Synthetic motion &amp; clock · Local HTTP + SQLite · 本地回放，无外部通知。</footer></html>
 """

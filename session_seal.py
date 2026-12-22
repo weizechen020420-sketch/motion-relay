@@ -1,6 +1,6 @@
 """Freeze the last allocated sequence for a nonempty Motion Relay session.
 
-AI-assisted lab. Use a trusted Outbox database and give each worker its own
+Use a trusted Outbox database and give each worker its own
 connection. The seal describes allocation, not delivery or payload integrity.
 Continue retries under the old key and open a new session for new recordings.
 """

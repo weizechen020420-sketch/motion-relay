@@ -1,4 +1,4 @@
-"""AI-assisted review planning from aggregate open-set trial counts."""
+"""Review planning from aggregate open-set trial counts."""
 
 from open_set import MARGINS
 

@@ -48,7 +48,7 @@ footer,details{font-size:14px;color:#41596a}footer{padding:0 14px}
 <p>名额与上限都是模拟的，每段复核占一个名额。每行四项数字相加都是 839。只在已测试的设置中挑选，不会自动放宽上限。</p>
 <p lang="en">Set all three limits above. The planner maximizes correct automatic decisions among the tested policies that fit. Margin compares the nearest two classes. Guarded adds an absolute distance check. Each deferral takes one slot. The unfamiliar clips come from only five participants. These replay counts cannot establish performance on future users or review turnaround.</p>
 </details>
-<footer>AI-assisted · UCI Dataset for ADL Recognition with Wrist-worn Accelerometer, Bruno et al. (2012) · Motion Relay / open_set.json · 公开汇总数据，未部署新模型，未经临床验证。</footer>
+<footer>UCI Dataset for ADL Recognition with Wrist-worn Accelerometer, Bruno et al. (2012) · Motion Relay / open_set.json · 公开汇总数据，未部署新模型，未经临床验证。</footer>
 </main><script>
 "use strict";
 const rows=$rows;

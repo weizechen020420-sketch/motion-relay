@@ -1,4 +1,4 @@
-"""AI-assisted first-event checks against a trusted receiver and a local roster.
+"""First-event checks against a trusted receiver and a local roster.
 
 Use fresh device/session pairs per recording. A marker alone cannot satisfy the
 first-event deadline. A late arrival clears silence but retains the delay.

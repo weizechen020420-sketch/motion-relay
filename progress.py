@@ -1,4 +1,4 @@
-"""AI-assisted on-demand receiver check for stalled scheduled uploads."""
+"""On-demand receiver check for stalled scheduled uploads."""
 import argparse
 import json
 import time

@@ -1,4 +1,4 @@
-"""AI-assisted round-robin scheduling for the local Motion Relay inbox.
+"""Round-robin scheduling for the local Motion Relay inbox.
 
 Each worker uses its own SQLite connection. All workers on the same database
 share a single turn marker, even if their lists of eligible streams differ.

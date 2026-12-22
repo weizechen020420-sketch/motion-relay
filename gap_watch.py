@@ -1,4 +1,4 @@
-"""AI-assisted, read-only gap inspection for one trusted Motion Relay stream."""
+"""Read-only gap inspection for one trusted Motion Relay stream."""
 import re
 import sqlite3
 

@@ -70,6 +70,6 @@ def render(data):
 {''.join(tabs)}{''.join(panels)}</fieldset>
 <h2>收齐和收到回执，为什么要分开看？</h2>
 <p>点第 2 步。接收端已收齐 3 条，发送端还在等最后一次确认。此时再次上传相同编号即可核对，无需生成第 4 条。</p>
-<footer>AI 辅助开发 · 模拟动作与时间，真实本机 HTTP 和 SQLite。需要可信的结束记录，缺少它就无法判断末条是否缺失。只核对编号，不验证动作识别是否正确。
-<p lang="en">AI-assisted lab with synthetic events. A trusted final marker is required. Key coverage cannot establish payload accuracy or clinical validity.</p></footer></main></body></html>
+<footer>模拟动作与时间，真实本机 HTTP 和 SQLite。需要可信的结束记录，缺少它就无法判断末条是否缺失。只核对编号，不验证动作识别是否正确。
+<p lang="en">This lab uses synthetic events. A trusted final marker is required. Key coverage cannot establish payload accuracy or clinical validity.</p></footer></main></body></html>
 """

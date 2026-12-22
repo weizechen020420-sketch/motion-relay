@@ -1,4 +1,4 @@
-"""AI-assisted offline cross-checks for the browser planner and its Python model."""
+"""Offline cross-checks for the browser planner and its Python model."""
 from copy import deepcopy
 import json
 from pathlib import Path

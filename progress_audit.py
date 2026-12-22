@@ -1,4 +1,4 @@
-"""AI-assisted delivery progress monitor for a trusted Motion Relay receiver.
+"""Delivery progress monitor for a trusted Motion Relay receiver.
 
 A newly committed event key advances progress, including a late gap fill.
 A duplicate leaves the receiver's original first_seen time intact. A period

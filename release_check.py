@@ -1,4 +1,4 @@
-"""AI-assisted offline comparison of a GitHub source ZIP with a trusted plan.
+"""Offline comparison of a GitHub source ZIP with a trusted plan.
 
 Run python3 -B release_check.py ZIP SHA PLAN. PLAN is a UTF-8 JSON file
 containing an ordered array of complete path-to-SHA256 objects. Success

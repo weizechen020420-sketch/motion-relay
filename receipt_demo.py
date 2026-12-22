@@ -106,7 +106,7 @@ footer{{margin-top:20px;font-size:.91rem;color:#496265}}a{{color:#116452}}
 {row("clean")}{row("substitution")}
 <h2>Five more decisions · 另外五种交接场景</h2>
 {''.join(row(k) for k in list(CASES)[2:])}
-<footer>AI-assisted offline study · Synthetic messages, real SQLite files, simulated acknowledgements. For cleared events we can compare keys only.
+<footer>Synthetic messages, real SQLite files, simulated acknowledgements. For cleared events we can compare keys only.
 <p lang="zh-CN">点击每项可查看交接单。已确认的消息从发件队列移除后，只能核对编号，不能证明内容一致或下游处理成功。</p>
 <p class="links"><a href="live.html">Live review</a> · <a href="triage.html">AI handoff evaluation</a> · <a href="RECONCILE.md">Reproduce / 中文上手</a> · <a href="receipts.json">Evidence</a> · <a href="handoff.html">Shift handoff</a></p></footer></main></body></html>
 """.encode()

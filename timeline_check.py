@@ -1,4 +1,4 @@
-"""AI-assisted, read-only check of one Motion Relay inbox and its local timeline."""
+"""Read-only check of one Motion Relay inbox and its local timeline."""
 from contextlib import closing
 import json
 from pathlib import Path

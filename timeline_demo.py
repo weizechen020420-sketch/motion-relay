@@ -1,4 +1,4 @@
-"""AI-assisted, synthetic cross-shift replay on disposable SQLite receivers."""
+"""Synthetic cross-shift replay on disposable SQLite receivers."""
 import argparse
 from contextlib import closing
 from datetime import datetime, timedelta, timezone

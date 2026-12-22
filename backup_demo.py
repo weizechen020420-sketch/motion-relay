@@ -160,7 +160,7 @@ function render(){
  put("clock",t("Second","秒"));put("event",t("Event ID","消息编号"));put("result",t("Receiver response","接收结果"));
  el("rows").innerHTML=r.attempts.map(([s,id,status])=>"<tr><td>"+s+"</td><td>"+(id||"—")+"</td><td>"+(status===201?t("201 · stored","201 · 新增"):status===200?t("200 · already stored","200 · 已有，未重复写入"):t("Wait for expiry","等待预留到期"))+"</td></tr>").join("");
  put("end",t("Unique events","接收端不同消息数")+" "+r.arrivals.length+" · "+t("Pending","待确认")+" "+r.remaining+" · "+t("Next ID","下个编号")+" "+r.next_id);
- put("limits",t("AI-assisted offline replay of real SQLite files and a process restart. Synthetic readings, virtual seconds and simulated reply loss. No hardware or live transfer.","AI 辅助制作。离线回放真实 SQLite 文件和新进程恢复结果。读数、时钟和丢回执为模拟，未用真实手环或跨机传输。"));
+ put("limits",t("Offline replay of real SQLite files and a process restart. Synthetic readings, virtual seconds and simulated reply loss. No hardware or live transfer.","离线回放真实 SQLite 文件和新进程恢复结果。读数、时钟和丢回执为模拟，未用真实手环或跨机传输。"));
 }
 for(let i=0;i<4;i++) el("s"+i).onclick=()=>{step=i;render()};
 el("lang").onclick=()=>{cn=!cn;render()};

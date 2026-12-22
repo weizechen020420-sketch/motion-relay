@@ -1,4 +1,4 @@
-"""AI-assisted regression tests for synthetic session markers, without a network."""
+"""Regression tests for synthetic session markers, without a network."""
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from pathlib import Path

@@ -1,4 +1,4 @@
-"""Independent AI-assisted checks with disposable receiver and ledger files."""
+"""Independent checks with disposable receiver and ledger files."""
 import json
 from pathlib import Path
 import sqlite3

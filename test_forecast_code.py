@@ -1,4 +1,4 @@
-"""AI-assisted offline checks of MR1 transcription and simulated handoff comparisons."""
+"""Offline checks of MR1 transcription and simulated handoff comparisons."""
 import json
 from pathlib import Path
 import subprocess

@@ -1,6 +1,6 @@
 """Build a contiguous local timeline from a trusted, append-only Motion Relay inbox.
 
-This AI-assisted example owns ordered_events and its triggers. Start with a fresh
+This example owns ordered_events and its triggers. Start with a fresh
 projection. It does not repair old tables, audit source edits or deliver events
 to external services. Each worker needs its own SQLite connection.
 """

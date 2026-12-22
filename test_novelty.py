@@ -1,4 +1,4 @@
-"""Independent checks of the AI-assisted scenario planner using aggregate data."""
+"""Independent checks of the scenario planner using aggregate data."""
 from copy import deepcopy
 from fractions import Fraction
 from pathlib import Path

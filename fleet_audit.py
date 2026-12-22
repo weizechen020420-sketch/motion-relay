@@ -1,4 +1,4 @@
-"""AI-assisted coverage audit across one trusted Motion Relay receiver.
+"""Coverage audit across one trusted Motion Relay receiver.
 
 Inspect sequence numbers and committed end markers only. No payloads, device
 timestamps or sender databases are needed. A session with neither a receipt

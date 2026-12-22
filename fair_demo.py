@@ -1,4 +1,4 @@
-"""AI-assisted replay of three synthetic wrist devices against local SQLite."""
+"""Replay of three synthetic wrist devices against local SQLite."""
 import argparse
 from contextlib import closing
 import json

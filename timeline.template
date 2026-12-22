@@ -47,7 +47,7 @@ h2{font-size:19px;margin:0}small,footer{font-size:14px}footer{color:#486267;marg
 <div class="line"><h2 data-zh="英文交接摘要">Shift note in English</h2><button id="select" data-zh="选中文字">Select text</button></div>
 <textarea id="brief" readonly rows="5" aria-label="Shift note / 交接摘要"></textarea>
 </article>
-<footer data-zh="AI 辅助。回放 3 次本地 SQLite 实验，进程真实退出，动作与时间均为模拟。可显示指有序表已写入，不代表用户屏幕已刷新。页面离线运行，不会发送消息。">AI-assisted replay of three local SQLite experiments with real process exits and synthetic events and clocks. Visible means present in the ordered table. Screen refresh is unmeasured. This offline page sends nothing.</footer>
+<footer data-zh="回放 3 次本地 SQLite 实验，进程真实退出，动作与时间均为模拟。可显示指有序表已写入，不代表用户屏幕已刷新。页面离线运行，不会发送消息。">Replay of three local SQLite experiments with real process exits and synthetic events and clocks. Visible means present in the ordered table. Screen refresh is unmeasured. This offline page sends nothing.</footer>
 </main>
 <script>
 "use strict";

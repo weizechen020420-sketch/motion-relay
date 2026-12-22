@@ -74,7 +74,7 @@ def render(data):
 {''.join(frame(f) for f in frames)}
 <aside><b>为什么纽约的时间倒退了？</b><p>对比 +4 秒和 +5 秒。纽约夏令时结束，时钟从 01:59:59 回拨到 01:00:00，实际只过了 1 秒。系统用统一时间计算，不用当地钟面相减。</p>
 <span lang="en">Compare +4 s with +5 s. New York repeats 01:00. UTC advances by one second.</span></aside>
-<footer>AI 辅助开发 · 本机 HTTP 与 SQLite 实验 · 模拟动作和时间。只读报告不会发送通知或跳号。若最后一条丢失且没有后续消息，接收端无法单独发现。
-<p lang="en">AI-assisted replay with synthetic events. No external alerts. A missing final event needs independent sender evidence.</p></footer>
+<footer>本机 HTTP 与 SQLite 实验 · 模拟动作和时间。只读报告不会发送通知或跳号。若最后一条丢失且没有后续消息，接收端无法单独发现。
+<p lang="en">Replay with synthetic events. No external alerts. A missing final event needs independent sender evidence.</p></footer>
 </main></body></html>
 """

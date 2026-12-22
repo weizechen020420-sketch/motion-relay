@@ -58,7 +58,7 @@ function show(){
  el("count").textContent=word(n+" files in snapshot","快照文件数为 "+n);
  el("action").textContent=hold?word("Keep the current files. Compare with the trusted plan before resuming.","保留原文件。对照可信清单查清差异后再继续。"):
  [word("Next review the code batch.","下一步核对代码批次。"),word("Next review the HTML report.","下一步核对网页报告。"),word("Nothing left to upload in this example.","此示例无需重复上传。")][stage];
- el("note").textContent=word("AI-assisted replay of seven local ZIP checks. Files come from the model review. Snapshots, commit IDs and faults are simulated. The explanations use known injected changes. No connection to GitHub, upload or authentication.","AI 辅助制作。回放七次本地 ZIP 检查，文件来自模型评测项目。快照、提交号和故障均为模拟，解释来自预设的故障。页面不会连接 GitHub、上传文件或验证身份。");
+ el("note").textContent=word("Replay of seven local ZIP checks. Files come from the model review. Snapshots, commit IDs and faults are simulated. The explanations use known injected changes. No connection to GitHub, upload or authentication.","回放七次本地 ZIP 检查，文件来自模型评测项目。快照、提交号和故障均为模拟，解释来自预设的故障。页面不会连接 GitHub、上传文件或验证身份。");
 }
 const buttons=cases.map((_,i)=>{
  const b=document.createElement("button");

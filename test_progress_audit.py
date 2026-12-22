@@ -1,4 +1,4 @@
-"""Independent AI-assisted checks of upload progress on synthetic SQLite records."""
+"""Independent checks of upload progress on synthetic SQLite records."""
 from itertools import product
 from pathlib import Path
 import sqlite3

@@ -118,8 +118,8 @@ li{{margin:8px 0}}footer{{padding:0 0 24px}}code{{font-size:1rem}}
 <p>程序刚看完队列，另一个进程就领走了任务。下面两次实验从相同状态开始，分别展示直接使用旧读数和检查数据库变化的结果。
 <small>One pending event, two possible owners. Both runs start from the same synthetic state. A second process commits a reservation between reads.</small></p>
 <section>{''.join(card(key) for key in labels)}</section>
-<footer>AI 辅助开发 · 本机 SQLite 双进程实测 · 合成消息与固定时钟。这里只展示建议，没有发送网络请求。最后一次检查后数据仍可能变化。
-<small>AI-assisted. Local processes, synthetic events and a fixed clock. No network dispatch or distributed snapshot guarantee. Run <code>python3 -B live_demo.py --check</code> to reproduce.</small></footer>
+<footer>本机 SQLite 双进程实测 · 合成消息与固定时钟。这里只展示建议，没有发送网络请求。最后一次检查后数据仍可能变化。
+<small>Local processes, synthetic events and a fixed clock. No network dispatch or distributed snapshot guarantee. Run <code>python3 -B live_demo.py --check</code> to reproduce.</small></footer>
 </main></body></html>
 """.encode()
 

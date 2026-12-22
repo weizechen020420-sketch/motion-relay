@@ -87,6 +87,6 @@ def render(data):
 {panel("refused",data["refused"])}
 {panel("lost",data["lost"])}
 </fieldset><footer><p>同一设备、同一次记录从 1 开始排。缺号一直不补，这条时间线就会一直等，其他设备仍可处理。这里的“显示”指写入可供读取的时间线。</p>
-<p lang="en">AI-assisted lab · Synthetic actions and clock · Real local HTTP, process exits and SQLite commits. This page replays saved results. A permanent gap stalls that stream. No clinical use or external delivery guarantee.</p>
-<p>AI 辅助开发。动作和时间均为模拟，页面展示实验记录，未连接真实手环。</p></footer></main></html>
+<p lang="en">Synthetic actions and clock · Real local HTTP, process exits and SQLite commits. This page replays saved results. A permanent gap stalls that stream. No clinical use or external delivery guarantee.</p>
+<p>动作和时间均为模拟，页面展示实验记录，未连接真实手环。</p></footer></main></html>
 """

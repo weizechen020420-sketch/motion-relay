@@ -100,7 +100,7 @@ How much work gets done in one round?</p>
 <p>Generation {retry['generation']} takes over. The receiver returns {retry['code']} for the identical event, keeps the first arrival at {retry['first_seen']} s and adds no row.
 Pending after confirmation: {retry['remaining']}.</p></details></section>
 {upgrade()}
-<footer>Recorded process runs · Synthetic events and virtual seconds · AI-assisted study. The receiver runs locally without network transport. This comparison measures one forced interleaving, not sustained throughput.
+<footer>Recorded process runs · Synthetic events and virtual seconds · The receiver runs locally without network transport. This comparison measures one forced interleaving, not sustained throughput.
 <p><a href="wire.html">HTTP recovery</a> · <a href="handoff.html">Cross-time-zone handoff</a> · <a href="leases.json">Raw results</a> · <a href="LEASES.md">Reproduce / 中文上手</a></p></footer></main></body></html>
 """.encode("utf-8")
 

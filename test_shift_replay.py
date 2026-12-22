@@ -1,4 +1,4 @@
-"""Check the AI-assisted shift replay, including offline controls under Node."""
+"""Check the shift replay, including offline controls under Node."""
 from datetime import datetime
 import json
 from pathlib import Path

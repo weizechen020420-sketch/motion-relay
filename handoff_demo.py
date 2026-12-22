@@ -101,7 +101,7 @@ a{{color:#126253}}footer{{border-top:1px solid #bdcfc4;padding:14px 0;margin-top
 <p>Expand a snapshot to see the next action. The first four belong to one queue. The last reproduces an older sender deleting a reserved event in a separate database.</p>
 {''.join(panels)}
 <p>The retry returned {data['retry_code']}. The receiver kept one event and its original time. A clear queue alone cannot establish delivery.</p>
-<footer>AI-assisted study · Local SQLite · Synthetic events and clock · Recorded decisions only. No live messages or alerts.
+<footer>Local SQLite · Synthetic events and clock · Recorded decisions only. No live messages or alerts.
 <p><a href="receipts.html">Compare receiver records</a> · <a href="handoff.json">Evidence</a> · <a href="HANDOFF.md">Reproduce / 中文上手</a> · <a href="leases.html">Concurrency lab</a></p></footer></main></body></html>
 """.encode()
 

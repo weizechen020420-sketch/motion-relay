@@ -1,4 +1,4 @@
-"""AI-assisted independent tour checks on disposable copies of four reports."""
+"""Independent tour checks on disposable copies of four reports."""
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory

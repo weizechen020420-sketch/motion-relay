@@ -1,4 +1,4 @@
-"""AI-assisted sensitivity analysis for simulated changes in unfamiliar activity."""
+"""Sensitivity analysis for simulated changes in unfamiliar activity."""
 
 from fractions import Fraction
 from math import ceil

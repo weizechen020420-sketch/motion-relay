@@ -179,7 +179,7 @@ button:disabled{opacity:.55;cursor:default}
 <div id="gateBox"><b id="gateTitle"></b><p id="gateAdvice"></p></div>
 <small id="gateProof"></small>
 </div>
-<small data-zh="AI 辅助开发。页面回放本地模拟实验的命令行结果。检查只读，不会切换数据库，也无法阻止后续写入。">AI-assisted replay of local command results with synthetic data. This read-only check cannot switch databases or stop later writes.</small>
+<small data-zh="页面回放本地模拟实验的命令行结果。检查只读，不会切换数据库，也无法阻止后续写入。">Replay of local command results with synthetic data. This read-only check cannot switch databases or stop later writes.</small>
 <details><summary data-zh="复现 5 个时刻与 2 份计划">Reproduce five moments and two plans</summary><code>python3 -B mount_demo.py --cutover-demo</code></details>
 </section>
 
@@ -201,7 +201,7 @@ button:disabled{opacity:.55;cursor:default}
 <div id="auditDecision"><b id="auditVerdict"></b><p id="auditDetail"></p></div>
 <small id="auditEvidence"></small>
 </div>
-<small data-zh="AI 辅助制作。回放本地 SQLite 模拟数据实验。核对只读，发现差异就停。页面展示全部 6 个位置，程序核对每行的 7 个字段。">AI-assisted replay with synthetic SQLite data. The display shows all six positions. The read-only audit compares seven fields per row and stops at the first difference.</small>
+<small data-zh="回放本地 SQLite 模拟数据实验。核对只读，发现差异就停。页面展示全部 6 个位置，程序核对每行的 7 个字段。">Replay with synthetic SQLite data. The display shows all six positions. The read-only audit compares seven fields per row and stops at the first difference.</small>
 <details><summary data-zh="重跑四种情况">Reproduce all four cases</summary><code>python3 -B mount_demo.py --audit-demo</code></details>
 </section>
 
@@ -220,7 +220,7 @@ button:disabled{opacity:.55;cursor:default}
 <div id="cpStatus"><b id="cpProgress"></b><p id="cpNote"></p></div>
 <p id="cpGroups"></p>
 </div>
-<small data-zh="AI 辅助开发。这里回放 Python 子进程在本地 SQLite 上的实测结果。使用模拟数据，未测试整机断电或外部通知投递。">AI-assisted replay of Python workers exiting against local SQLite with synthetic data. Power loss and external delivery were outside this test.</small>
+<small data-zh="这里回放 Python 子进程在本地 SQLite 上的实测结果。使用模拟数据，未测试整机断电或外部通知投递。">Replay of Python workers exiting against local SQLite with synthetic data. Power loss and external delivery were outside this test.</small>
 <details><summary data-zh="重跑实验">Reproduce both crashes</summary><code>python3 -B mount_demo.py --checkpoint-demo</code></details>
 </section>
 
@@ -245,7 +245,7 @@ button:disabled{opacity:.55;cursor:default}
 <button id="read2" data-zh="3 · 继续同步">3 · Continue</button>
 </nav>
 <div role="status" id="progressBox"><b id="position"></b><p id="readNote"></p></div>
-<small data-zh="AI 辅助开发。这里回放本地 SQLite 实验，比较未压缩的 JSON 字节数。未测量网速和耗时。历史数据仍保存在磁盘上。">AI-assisted replay from local SQLite runs. Sizes measure uncompressed JSON. Network throughput and latency were not measured. History stays on disk.</small>
+<small data-zh="这里回放本地 SQLite 实验，比较未压缩的 JSON 字节数。未测量网速和耗时。历史数据仍保存在磁盘上。">Replay from local SQLite runs. Sizes measure uncompressed JSON. Network throughput and latency were not measured. History stays on disk.</small>
 <details><summary data-zh="重跑实验">Reproduce this comparison</summary><code>python3 -B mount_demo.py --sync-demo</code></details>
 </section>
 
@@ -268,7 +268,7 @@ button:disabled{opacity:.55;cursor:default}
 </div><p id="stepExplain"></p></div>
 <small data-zh="每行一条已保存通知，依次为设备、会话、动作和原始编号。">Saved notifications by device, session, activity and source IDs</small>
 <div id="savedGroups"></div>
-<small data-zh="AI 辅助开发。页面回放真实子进程在临时 SQLite 数据库上的测试结果。动作与故障为模拟，窗口固定为 5 秒。未推送到外部设备。">AI-assisted offline replay of subprocess results from a temporary SQLite database. Movements and failures are simulated. The window is fixed at five seconds. No external delivery.</small>
+<small data-zh="页面回放真实子进程在临时 SQLite 数据库上的测试结果。动作与故障为模拟，窗口固定为 5 秒。未推送到外部设备。">Offline replay of subprocess results from a temporary SQLite database. Movements and failures are simulated. The window is fixed at five seconds. No external delivery.</small>
 <details><summary data-zh="用 Python 重跑这五步">Reproduce the five steps in Python</summary>
 <code>python3 -B mount_demo.py --restart-demo</code></details>
 </section>
@@ -403,10 +403,10 @@ button:disabled{opacity:.55;cursor:default}
 <details><summary data-zh="查看模拟输入和复现命令">Inspect synthetic input and replay command</summary>
 <p data-zh="把下方数组保存为 events.json，在项目目录运行命令。">Save the array as events.json and run the command in the project directory.</p>
 <code id="mergeCommand"></code><pre id="trace"></pre></details>
-<small data-zh="AI 辅助开发。此处回放的是 Python 生成的模拟结果，与上方 1,000 段预测独立。没有向外发送通知。">AI-assisted replay of Python results on synthetic messages, separate from the 1,000-clip projections. No notifications are sent.</small>
+<small data-zh="此处回放的是 Python 生成的模拟结果，与上方 1,000 段预测独立。没有向外发送通知。">Replay of Python results on synthetic messages, separate from the 1,000-clip projections. No notifications are sent.</small>
 </section>
 </main>
-<footer><p data-zh="AI 辅助开发。使用公开数据中 16 人的按人留出评测汇总。旋转和占比均为模拟，假定旋转与动作及难度无关。结果只适用于这六种变换，未做实际换戴或临床验证。">AI-assisted demo using held-out results from 16 participants. Rotations and proportions are synthetic, independent of activity and difficulty. Only six transforms were tested. Physical remounting and clinical performance remain untested.</p>
+<footer><p data-zh="使用公开数据中 16 人的按人留出评测汇总。旋转和占比均为模拟，假定旋转与动作及难度无关。结果只适用于这六种变换，未做实际换戴或临床验证。">Demo using held-out results from 16 participants. Rotations and proportions are synthetic, independent of activity and difficulty. Only six transforms were tested. Physical remounting and clinical performance remain untested.</p>
 <p>Bruno, Mastrogiovanni &amp; Sgorbissa · <a href="https://archive.ics.uci.edu/dataset/283/dataset+for+adl+recognition+with+wrist+worn+accelerometer">UCI 283</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://github.com/weizechen020420-sketch/motion-relay/blob/2e47ff37169239e4dc4bbf984891cfc4c69752dd/ROTATION.md" data-zh="原始评测说明">Original evaluation</a></p></footer>
 <script>
 "use strict";

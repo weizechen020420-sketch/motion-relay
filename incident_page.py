@@ -51,6 +51,6 @@ Repeated checks share one incident until the upload resumes.<br>
 <p>Exit {trace['post_commit_exit']} after commit · 重启重放新增 {trace['changes_after_restart']} 条<br>
 Two concurrent workers · 两个进程分别新增 {trace['parallel_writes']} 条<br>
 Stale report rejected · 过期报告被拒绝，历史保留。</p></details>
-<footer>AI-assisted · 20 Dec 2026 · Synthetic events and clock · Local HTTP + SQLite<br>
+<footer>20 Dec 2026 · Synthetic events and clock · Local HTTP + SQLite<br>
 时间取自程序模拟的检查点，观察间隔不代表实际中断时长。上传恢复时数据可能尚未收齐。只写本地记录，不发送消息。</footer></html>
 """

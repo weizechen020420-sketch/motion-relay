@@ -1,4 +1,4 @@
-"""Independent, AI-assisted tests using synthetic events and real SQLite files."""
+"""Independent tests using synthetic events and real SQLite files."""
 from itertools import groupby
 from pathlib import Path
 import sqlite3

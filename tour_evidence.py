@@ -1,4 +1,4 @@
-"""AI-assisted checks for a fixed tour of aggregate counts and synthetic replays."""
+"""Checks for a fixed tour of aggregate counts and synthetic replays."""
 from fractions import Fraction
 import json
 from pathlib import Path

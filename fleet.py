@@ -1,4 +1,4 @@
-"""AI-assisted, read-only handoff across Motion Relay receiver sessions."""
+"""Read-only handoff across Motion Relay receiver sessions."""
 import argparse
 from collections import Counter
 from html import escape
@@ -96,7 +96,7 @@ footer{font-size:14px;padding:12px 0;border-top:1px solid #b9c4d4}
 @media(max-width:600px){.cards,.times{grid-template-columns:1fr}.times{gap:6px}label{font-size:12px;padding:6px}}
 @media print{section{display:block!important}input,label{display:none}article{break-inside:avoid}}
 </style><header><strong>MOTION RELAY / RECEIVER HANDOFF</strong><h1>""" + title + "</h1><p>" + intro + "</p></header><main>" + body + """</main>
-<footer>AI-assisted · """ + source + """ Gaps without a final number are lower bounds. Only visible sessions are counted. 未声明总数时，只列已知缺号。省略号代表还有缺号区间。S 编号只在本次快照内有效。
+<footer>""" + source + """ Gaps without a final number are lower bounds. Only visible sessions are counted. 未声明总数时，只列已知缺号。省略号代表还有缺号区间。S 编号只在本次快照内有效。
 完全没有发来数据或结束编号的设备不会出现。收齐仅代表编号齐全。</footer></html>
 """
 

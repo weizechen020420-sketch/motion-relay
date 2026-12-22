@@ -1,4 +1,4 @@
-// AI-assisted offline handoff. The two check digits catch typos, not forgery.
+// Offline handoff. The two check digits catch typos, not forgery.
 function encodeCase(values) {
   if (!Array.isArray(values) || values.length !== 6) {
     throw new TypeError("Expected six forecast values");

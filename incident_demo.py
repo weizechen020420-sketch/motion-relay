@@ -1,4 +1,4 @@
-"""AI-assisted crash replay from live synthetic loopback measurements."""
+"""Crash replay from live synthetic loopback measurements."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import json

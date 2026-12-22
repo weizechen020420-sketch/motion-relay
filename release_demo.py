@@ -1,4 +1,4 @@
-"""AI-assisted offline rehearsal of a release interrupted during a shift change."""
+"""Offline rehearsal of a release interrupted during a shift change."""
 import argparse
 import hashlib
 import json

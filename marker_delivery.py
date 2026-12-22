@@ -1,4 +1,4 @@
-"""AI-assisted local HTTP lab for delivering a sealed stream's final number."""
+"""Local HTTP lab for delivering a sealed stream's final number."""
 from contextlib import closing
 import http.client
 import json

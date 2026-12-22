@@ -1,4 +1,4 @@
-"""Read a shift from the local incident ledger. AI-assisted engineering demo."""
+"""Read a shift from the local incident ledger. Engineering demo."""
 from contextlib import closing
 from pathlib import Path
 import re

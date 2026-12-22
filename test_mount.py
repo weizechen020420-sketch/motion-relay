@@ -1,4 +1,4 @@
-"""Independent checks for the AI-assisted sensor orientation simulation."""
+"""Independent checks for the sensor orientation simulation."""
 from contextlib import closing
 from copy import deepcopy
 from fractions import Fraction

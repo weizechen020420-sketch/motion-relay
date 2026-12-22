@@ -1,4 +1,4 @@
-"""AI-assisted sensitivity analysis of simulated wrist sensor rotations.
+"""Sensitivity analysis of simulated wrist sensor rotations.
 
 Use the published held-out aggregates. The hypothetical rotation is independent
 of the trial. Each direction is a separate extreme of the unknown mixture.

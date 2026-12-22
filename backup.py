@@ -1,4 +1,4 @@
-"""AI-assisted live snapshots of trusted Motion Relay SQLite outboxes.
+"""Live snapshots of trusted Motion Relay SQLite outboxes.
 
 Each reader sees one committed state, including the WAL. Readers start separately.
 Pause writers before a final comparison. A match cannot establish delivery or

@@ -97,7 +97,7 @@ section b{{color:#afeaa3}}summary{{cursor:pointer;font-weight:600;overflow-wrap:
 <h2>Inspect a decision · 展开查看动作和依据</h2>
 <p>Zero counts are hidden except for issued and stored. Each row is a separate database pair.</p>
 {''.join(panels)}
-<footer>AI-assisted project · Recorded predictions · Read-only results. No automated delivery.
+<footer>Recorded predictions · Read-only results. No automated delivery.
 <p lang="zh-CN">只评估合成案例中的建议。完整规则也能完成判断，实际执行仍需重新检查队列。</p>
 <p class="links"><a href="TRIAGE.md">Reproduce / 中文说明</a> · <a href="triage_results.json">Scores</a> · <a href="receipts.html">Delivery review</a></p>
 </footer></main></body></html>

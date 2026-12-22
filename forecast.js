@@ -1,4 +1,4 @@
-// AI-assisted simulation using fixed group rates from 705 familiar and 134 unfamiliar clips.
+// Simulation using fixed group rates from 705 familiar and 134 unfamiliar clips.
 function forecast(rows, low, high, slots, wrong, falseCap) {
   const known = 705, unknown = 134, size = known + unknown;
   const count = x => Number.isInteger(x) && x >= 0 && x <= size;

@@ -1,4 +1,4 @@
-"""AI-assisted read-only handoff. Write a private HTML note or JSON to stdout."""
+"""Read-only handoff. Write a private HTML note or JSON to stdout."""
 import argparse
 from datetime import datetime, timezone
 from html import escape
@@ -79,7 +79,7 @@ li{{border-top:1px solid #d8e3e7;padding:10px 0}}li b{{color:#086354;display:blo
 <p>Times show the last recorded transition for each entry. An alert can clear before all data arrives.<br>
 每条记录标注的是状态变化时间。告警解除时，数据可能还没收齐。交班时刻的变化只计入上一班。</p>
 {''.join(panels)}
-<footer>AI-assisted · Journal observations only. Gaps can hide incidents. 仅依据已有检查记录，未持续监控，也不发送通知。</footer></html>
+<footer>Journal observations only. Gaps can hide incidents. 仅依据已有检查记录，未持续监控，也不发送通知。</footer></html>
 """
 
 

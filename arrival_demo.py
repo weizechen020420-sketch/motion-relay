@@ -1,4 +1,4 @@
-"""AI-assisted synthetic shift replay using a real disposable Motion Relay inbox."""
+"""Synthetic shift replay using a real disposable Motion Relay inbox."""
 import argparse
 from contextlib import closing
 from datetime import datetime, timezone
@@ -103,7 +103,7 @@ A previous recording or an end marker alone cannot satisfy a new upload deadline
 <main>切换时间查看告警 · Select a checkpoint<br>""" + "".join(buttons+panels) + """
 </main><footer>最后一次检查，首条告警归零，仍有两次录制缺号。<br>
 First contact does not guarantee complete delivery. Two sessions still have known gaps.<br>
-AI-assisted · Simulated events and clock · SQLite · Offline replay · 本机模拟，无外部通知。</footer></html>
+Simulated events and clock · SQLite · Offline replay · 本机模拟，无外部通知。</footer></html>
 """
 
 

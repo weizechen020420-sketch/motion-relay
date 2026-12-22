@@ -1,4 +1,4 @@
-"""AI-assisted comparison of cadence and FP32 on the same recordings."""
+"""Comparison of cadence and FP32 on the same recordings."""
 import argparse
 import json
 from pathlib import Path

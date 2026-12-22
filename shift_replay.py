@@ -1,4 +1,4 @@
-"""Generate an AI-assisted, offline cutover rehearsal from synthetic SQLite data."""
+"""Generate an offline cutover rehearsal from synthetic SQLite data."""
 import argparse
 from contextlib import closing
 from datetime import datetime, timedelta

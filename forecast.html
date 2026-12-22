@@ -112,9 +112,9 @@ input[type=range]{accent-color:#087268;padding:0;margin:10px 0}
 <small data-zh="校验位仅用于发现误输，不验证来源。网页不会主动发送数据。">Check digits help catch typing errors. They do not prove origin. Nothing is sent automatically.</small>
 </div></section></div>
 </main><footer><p data-zh="先点“差 22 个名额”，再把可复核段数改为 579 或 580。预算会改变是否够用，但固定规则多需的名额与预算无关。">Start with 22 short. Change the budget to 579 and then 580. The shortfall changes while the extra cost of fixing the rule stays the same.</p>
-<p data-zh="AI 辅助开发。基于 UCI 手腕动作数据的 705 段已知动作、134 段陌生动作汇总结果，假设两组识别率各自不变。模拟不预测真实排班人数或临床表现。计算在本机完成，无需上传。">AI-assisted simulation using public UCI wrist activity aggregates for 705 familiar and 134 unfamiliar clips. Group rates are held constant. Actual demand and clinical performance are unknown. All calculations run offline.</p>
+<p data-zh="基于 UCI 手腕动作数据的 705 段已知动作、134 段陌生动作汇总结果，假设两组识别率各自不变。模拟不预测真实排班人数或临床表现。计算在本机完成，无需上传。">Simulation using public UCI wrist activity aggregates for 705 familiar and 134 unfamiliar clips. Group rates are held constant. Actual demand and clinical performance are unknown. All calculations run offline.</p>
 <a href="https://github.com/weizechen020420-sketch/motion-relay/blob/2e47ff37169239e4dc4bbf984891cfc4c69752dd/open_set.json" data-zh="查看原始汇总表">Source counts</a> · <a href="https://archive.ics.uci.edu/dataset/283/dataset+for+adl+recognition+with+wrist+worn+accelerometer">UCI 283</a></footer>
-<script id="engine">// AI-assisted simulation using fixed group rates from 705 familiar and 134 unfamiliar clips.
+<script id="engine">// Simulation using fixed group rates from 705 familiar and 134 unfamiliar clips.
 function forecast(rows, low, high, slots, wrong, falseCap) {
   const known = 705, unknown = 134, size = known + unknown;
   const count = x => Number.isInteger(x) && x >= 0 && x <= size;
@@ -222,7 +222,7 @@ function reviewBoundary(rows, low, slots, wrong, falseCap) {
           needed: failed?.minimum ?? null, shortfall: failed?.shortfall ?? null};
 }
 </script>
-<script id="codec">// AI-assisted offline handoff. The two check digits catch typos, not forgery.
+<script id="codec">// Offline handoff. The two check digits catch typos, not forgery.
 function encodeCase(values) {
   if (!Array.isArray(values) || values.length !== 6) {
     throw new TypeError("Expected six forecast values");

@@ -43,7 +43,7 @@ th{white-space:nowrap}td{vertical-align:top}td b{display:block}td small{display:
 <thead><tr><th data-zh="原号 / 新号">ID / alias</th><th data-zh="原顺序">Original</th><th data-zh="换序后">Shuffled</th><th data-zh="参考答案">Reference</th><th data-zh="复核结果">Verdict</th></tr></thead>
 <tbody id="rows"></tbody></table></div>
 <p id="empty" hidden data-zh="这组中没有错误或变化。">No errors or changes in this pair.</p>
-<footer data-zh="AI 辅助制作 · 14 组模拟数据 · 两次盲答仅代表本次记录。顺序、编号和答题轮次一起变了，无法单独归因。两个模拟选项按参考答案人为改错。离线回放，不调用模型，不发送设备消息。">AI-assisted · 14 synthetic cases · One recorded pair. IDs, order and runs differ together, so causes cannot be isolated. Both injected scenarios use altered reference answers. Offline replay only. No inference or device commands.</footer>
+<footer data-zh="14 组模拟数据 · 两次盲答仅代表本次记录。顺序、编号和答题轮次一起变了，无法单独归因。两个模拟选项按参考答案人为改错。离线回放，不调用模型，不发送设备消息。">14 synthetic cases · One recorded pair. IDs, order and runs differ together, so causes cannot be isolated. Both injected scenarios use altered reference answers. Offline replay only. No inference or device commands.</footer>
 </main>
 <script>
 const data=@@DATA@@;

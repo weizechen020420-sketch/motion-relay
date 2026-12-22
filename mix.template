@@ -50,7 +50,7 @@ summary{cursor:pointer}footer,aside{color:#40565e;font-size:14px}footer{padding:
 <p>原始测试取自 UCI 手腕动作数据，16 人、7 类动作、705 个已切分片段。走路占 100/705。模拟只改真实类别的占比，假设其余六类保持原比例，每类识别表现不变。每段只预测一次，未加入人工复核。</p>
 <p lang="en">Observed results use published counts from held-out participants. For walking share w, estimated network accuracy is w × 76/100 + (1 − w) × 502/605. The centroid uses 79/100 and 473/605. A negative difference favors the centroid. The crossing is descriptive. No new cohort, device benchmark or statistical significance test.</p>
 </details></aside>
-<footer>AI-assisted · UCI Dataset for ADL Recognition with Wrist-worn Accelerometer, Bruno et al. (2012) · Motion Relay / neural.json · 仅用汇总计数，未重新训练或进行医疗验证。</footer>
+<footer>UCI Dataset for ADL Recognition with Wrist-worn Accelerometer, Bruno et al. (2012) · Motion Relay / neural.json · 仅用汇总计数，未重新训练或进行医疗验证。</footer>
 </main><script>
 "use strict";
 const grid=$grid, observed=$observed;

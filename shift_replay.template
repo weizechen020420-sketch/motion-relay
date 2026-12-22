@@ -77,7 +77,7 @@ footer{padding:18px 0 36px}
 python3 -B -m unittest test_cutover_shift test_shift_replay</code></details>
 </section>
 </main>
-<footer data-zh="AI 辅助开发，使用模拟手环记录和本地 SQLite。这里只回放检查结果，不发送交接消息，不锁定或切换数据库。实际操作前需暂停写入并重新复核。">AI-assisted offline replay with synthetic wristband events and local SQLite. No messages are sent. The checks do not freeze writes or switch databases. Pause writes and rerun the check before acting.</footer>
+<footer data-zh="使用模拟手环记录和本地 SQLite。这里只回放检查结果，不发送交接消息，不锁定或切换数据库。实际操作前需暂停写入并重新复核。">Offline replay with synthetic wristband events and local SQLite. No messages are sent. The checks do not freeze writes or switch databases. Pause writes and rerun the check before acting.</footer>
 <script>
 const trace=@@TRACE@@;
 const get=id=>document.getElementById(id);

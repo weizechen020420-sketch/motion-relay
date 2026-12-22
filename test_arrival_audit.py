@@ -1,4 +1,4 @@
-"""AI-assisted, independent first-event checks on synthetic receiver files."""
+"""Independent first-event checks on synthetic receiver files."""
 from pathlib import Path
 import sqlite3
 from tempfile import TemporaryDirectory

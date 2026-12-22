@@ -1,4 +1,4 @@
-"""Durable sender receipts and receiver end markers for the AI-assisted lab.
+"""Durable sender receipts and receiver end markers for the lab.
 
 A sealed session remains eligible for retries until the matching receipt is
 committed. Reading pending work does not claim it. Concurrent senders may

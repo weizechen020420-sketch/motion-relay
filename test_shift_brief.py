@@ -1,4 +1,4 @@
-"""AI-assisted regression checks using synthetic observations and real SQLite."""
+"""Regression checks using synthetic observations and real SQLite."""
 from contextlib import closing
 from pathlib import Path
 import sqlite3

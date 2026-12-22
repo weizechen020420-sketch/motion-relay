@@ -76,7 +76,7 @@ function render(){
    el(id).innerHTML=rows.map((row,i)=>'<div class="row '+(i+1===n?'current':i>=n?'future':'')+'"><b>'+(i+1)+'</b>'+row.map(v=>'<span class="'+v[0].toLowerCase()+'">'+(i>=n?'·':v)+'</span>').join('')+'</div>').join('');
  }
  set("explain",gap?t("B2 is present but blocked until B1 arrives. A and C keep moving. B1 becomes eligible in round 3. Each tracker keeps its own sequence.","B2 已到，必须等 B1。A 和 C 继续处理，到第 3 轮 B1 才能加入。每台手环内部仍按编号显示。"):t("A fixed scan always starts at A. The rotating worker saves its position together with the events. After A1 and B1, the next worker starts at C1. A finishes later, while the total round count stays the same.","固定顺序每轮都从 A 开始。轮流处理会把进度和动作一起保存。上一轮处理完 A1、B1，重启后就从 C1 接着处理。代价是 A 更晚完成，总轮数相同。"));
- set("scope",t("AI-assisted offline replay of 12 local SQLite runs with real process exits. Device events and rounds are synthetic. Round counts measure scheduling, not elapsed time. No hardware or clinical validation.","AI 辅助。页面回放 12 次本地 SQLite 实验，进程真实退出。设备数据与轮次为模拟，轮次不能换算成真实耗时。未做硬件或临床验证。"));
+ set("scope",t("Offline replay of 12 local SQLite runs with real process exits. Device events and rounds are synthetic. Round counts measure scheduling, not elapsed time. No hardware or clinical validation.","页面回放 12 次本地 SQLite 实验，进程真实退出。设备数据与轮次为模拟，轮次不能换算成真实耗时。未做硬件或临床验证。"));
 }
 el("gap").onchange=el("burst").onchange=()=>{el("tick").value=2;render()};
 el("tick").oninput=render;

@@ -1,4 +1,4 @@
-"""AI-assisted sensitivity analysis for the aggregate wrist activity report.
+"""Sensitivity analysis for the aggregate wrist activity report.
 
 Only the mix of true activities changes. Each conditional prediction rate
 stays fixed at its observed value, so projections are hypothetical.

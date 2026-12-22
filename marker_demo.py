@@ -134,7 +134,7 @@ details p{font-size:.92rem} @media(min-width:640px){span{float:right;padding-top
 <h1>A receipt can arrive before the last event.</h1>
 <p>收到结束编号的回执，动作就收齐了吗？</p>
 <p>Follow one three-event session across four sender processes. Open each record for the measured counts.</p>
-</header><main>""" + "".join(cards) + """</main><footer>AI-assisted · Synthetic motion · Local HTTP and SQLite · Static replay<br>
+</header><main>""" + "".join(cards) + """</main><footer>Synthetic motion · Local HTTP and SQLite · Static replay<br>
 201 is the receiver decision before a deliberately lost reply. Exits 71–73 are deliberate.
 本机模拟故障，未使用真实设备。展开记录可看请求数与待发队列。</footer></html>
 """

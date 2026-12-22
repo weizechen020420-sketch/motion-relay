@@ -1,4 +1,4 @@
-"""AI-assisted, local incident history for trusted progress.report observations.
+"""Local incident history for trusted progress.report observations.
 
 Use a dedicated path for each receiver, schedule and timeout. The private
 ledger retains aliases, times, statuses and comparison digests. It does not
